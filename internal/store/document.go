@@ -98,6 +98,7 @@ func (f *Document) UpdateReferences(pathDecoder *decoder.PathDecoder, fileName s
 	}
 
 	targets = append(targets, references.CommonBuiltinReferences()...)
+	targets = append(targets, references.FileReferences(f.HCL())...)
 
 	origins, err := pathDecoder.CollectReferenceOrigins()
 	if err != nil {

@@ -3,8 +3,6 @@ package validation
 import (
 	"context"
 	"fmt"
-	"log"
-	"slices"
 
 	"github.com/hashicorp/hcl-lang/decoder"
 	"github.com/hashicorp/hcl-lang/lang"
@@ -12,65 +10,53 @@ import (
 	"github.com/hashicorp/hcl/v2"
 )
 
+// UnreferencedOrigins returns a diagnostic for every var.* or local.*
+// reference which has no matching declaration in the file.
+//
+// External variable files are not part of the current single-file scope, so
+// the diagnostic tells the user how to declare the value.
 func UnreferencedOrigins(ctx context.Context, pathCtx *decoder.PathContext) lang.DiagnosticsMap {
 	diagsMap := make(lang.DiagnosticsMap)
 
 	for _, origin := range pathCtx.ReferenceOrigins {
 		localOrigin, ok := origin.(reference.LocalOrigin)
-
 		if !ok {
 			continue
 		}
 
 		address := localOrigin.Address()
+		if len(address) == 0 {
+			continue
+		}
 
-		supported := []string{"var", "local"}
 		firstStep := address[0].String()
-		if !slices.Contains(supported, firstStep) {
+		if firstStep != "var" && firstStep != "local" {
 			continue
 		}
 
-		_, ok = pathCtx.ReferenceTargets.Match(localOrigin)
-		if !ok {
-			// target not found
-			fileName := origin.OriginRange().Filename
-			d := &hcl.Diagnostic{
-				Severity: hcl.DiagError,
-				Summary:  fmt.Sprintf("No declaration found for %q", address),
-				Subject:  origin.OriginRange().Ptr(),
-			}
-			diagsMap[fileName] = diagsMap[fileName].Append(d)
-
+		if _, ok := pathCtx.ReferenceTargets.Match(localOrigin); ok {
 			continue
 		}
+
+		fileName := origin.OriginRange().Filename
+		diagsMap[fileName] = diagsMap[fileName].Append(&hcl.Diagnostic{
+			Severity: hcl.DiagError,
+			Summary:  fmt.Sprintf("No declaration found for %q", address),
+			Detail:   missingDeclarationDetail(firstStep, address),
+			Subject:  origin.OriginRange().Ptr(),
+		})
 	}
 
 	return diagsMap
 }
 
-func DisplayUnreferencedOrigins(ctx context.Context, pathCtx *decoder.PathContext) lang.DiagnosticsMap {
-	diagsMap := make(lang.DiagnosticsMap)
-
-	for _, origin := range pathCtx.ReferenceOrigins {
-		localOrigin, ok := origin.(reference.LocalOrigin)
-
-		if !ok {
-			continue
-		}
-
-		address := localOrigin.Address()
-
-		_, ok = pathCtx.ReferenceTargets.Match(localOrigin)
-		fileName := origin.OriginRange().Filename
-		d := &hcl.Diagnostic{
-			Severity: hcl.DiagError,
-			Summary:  fmt.Sprintf("No declaration found for %q", address),
-			Subject:  origin.OriginRange().Ptr(),
-		}
-		diagsMap[fileName] = diagsMap[fileName].Append(d)
+func missingDeclarationDetail(kind string, address lang.Address) string {
+	switch kind {
+	case "var":
+		return fmt.Sprintf("An input variable named %q is not declared in this file. Declare it in a \"variable\" or \"variables\" block, or pass it with -var-file when running the job.", address[len(address)-1].String())
+	case "local":
+		return fmt.Sprintf("A local value named %q is not declared in this file. Declare it in a \"locals\" block.", address[len(address)-1].String())
+	default:
+		return fmt.Sprintf("No declaration was found for %q in this file.", address)
 	}
-
-	log.Printf("diagsMap: %+v", diagsMap)
-
-	return diagsMap
 }

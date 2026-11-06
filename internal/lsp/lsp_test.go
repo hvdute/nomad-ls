@@ -389,3 +389,225 @@ func (r *notificationRecorder) diagnosticsNotifications() []protocol.PublishDiag
 func discardLogger() slog.Logger {
 	return *slog.New(slog.NewTextHandler(io.Discard, nil))
 }
+
+func TestVariablesBlockDeclarationIsClean(t *testing.T) {
+	src := `
+variables {
+  dc = "dc1"
+}
+
+locals {
+  dcs = [var.dc]
+}
+
+job "example" {
+  datacenters = local.dcs
+}
+`
+	requireNoErrorDiagnostics(t, openSourceDiagnostics(t, src))
+}
+
+func TestVariableBlockDefaultIsClean(t *testing.T) {
+	src := `
+variable "dc" {
+  default = "dc1"
+}
+
+job "example" {
+  datacenters = [var.dc]
+}
+`
+	requireNoErrorDiagnostics(t, openSourceDiagnostics(t, src))
+}
+
+func TestUndeclaredVariableReportsOneDiagnostic(t *testing.T) {
+	src := `
+job "example" {
+  datacenters = [var.dc]
+}
+`
+	diags := openSourceDiagnostics(t, src)
+
+	var matches []protocol.Diagnostic
+	for _, diag := range diags {
+		if strings.Contains(diag.Message, `No declaration found for "var.dc"`) {
+			matches = append(matches, diag)
+		}
+	}
+
+	if len(matches) != 1 {
+		t.Fatalf("want one undeclared-variable diagnostic, got %d in %v", len(matches), diags)
+	}
+	if !strings.Contains(matches[0].Message, "-var-file") {
+		t.Fatalf("diagnostic does not mention -var-file: %q", matches[0].Message)
+	}
+}
+
+func TestBuiltinReferenceCompletion(t *testing.T) {
+	declarations := `
+variables {
+  dc = "dc1"
+}
+
+locals {
+  dcs = [var.dc]
+}
+
+job "example" {
+  meta {
+    owner = "platform"
+  }
+
+  region = __CURSOR__
+}
+`
+
+	tests := []struct {
+		name   string
+		marker string
+		want   []string
+	}{
+		{name: "variable", marker: "var.", want: []string{"var.dc"}},
+		{name: "local", marker: "local.", want: []string{"local.dcs"}},
+		{name: "node", marker: "node.", want: []string{"node.unique.id", "node.datacenter"}},
+		{name: "node attribute", marker: "attr.", want: []string{"attr.kernel.name", "attr.driver.docker"}},
+		{name: "node meta", marker: "meta.", want: []string{"meta.owner"}},
+		{name: "environment", marker: "NOMAD_", want: []string{"NOMAD_ALLOC_DIR", "NOMAD_TASK_DIR"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			src := strings.Replace(declarations, "__CURSOR__", tt.marker+"__CURSOR__", 1)
+			labels := completionLabelsAtCursor(t, src)
+
+			for _, want := range tt.want {
+				if !contains(labels, want) {
+					t.Errorf("candidate %q not offered, got %v", want, labels)
+				}
+			}
+		})
+	}
+}
+
+func TestReferenceCompletionInsideNestedBody(t *testing.T) {
+	src := `
+variables {
+  dc = "dc1"
+}
+
+job "example" {
+  group "cache" {
+    task "redis" {
+      driver = "docker"
+
+      config {
+        image = var.__CURSOR__
+      }
+    }
+  }
+}
+`
+	labels := completionLabelsAtCursor(t, src)
+	if !contains(labels, "var.dc") {
+		t.Fatalf("candidate %q not offered, got %v", "var.dc", labels)
+	}
+}
+
+func completionLabelsAtCursor(t *testing.T, src string) []string {
+	t.Helper()
+
+	offset := strings.Index(src, "__CURSOR__")
+	if offset < 0 {
+		t.Fatal("source has no __CURSOR__ marker")
+	}
+	clean := strings.Replace(src, "__CURSOR__", "", 1)
+	line, character := positionForOffset(clean, offset)
+
+	service := newTestService()
+	documentURI := protocol.DocumentURI(uri.File(filepath.Join(t.TempDir(), "completion.nomad")))
+	if _, err := service.HandleTextDocumentDidOpen(context.Background(), &protocol.DidOpenTextDocumentParams{
+		TextDocument: protocol.TextDocumentItem{
+			URI:        documentURI,
+			LanguageID: "nomad-job",
+			Version:    1,
+			Text:       clean,
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	list, err := service.HandleTextDocumentCompletion(context.Background(), &protocol.CompletionParams{
+		TextDocumentPositionParams: protocol.TextDocumentPositionParams{
+			TextDocument: protocol.TextDocumentIdentifier{URI: documentURI},
+			Position:     protocol.Position{Line: line, Character: character},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	labels := make([]string, 0, len(list.Items))
+	for _, item := range list.Items {
+		labels = append(labels, item.Label)
+	}
+
+	return labels
+}
+
+func positionForOffset(src string, offset int) (uint32, uint32) {
+	var line, character uint32
+	for i := 0; i < offset; i++ {
+		if src[i] == '\n' {
+			line++
+			character = 0
+			continue
+		}
+		character++
+	}
+
+	return line, character
+}
+
+func contains(values []string, want string) bool {
+	for _, value := range values {
+		if value == want {
+			return true
+		}
+	}
+
+	return false
+}
+
+func requireNoErrorDiagnostics(t *testing.T, diags []protocol.Diagnostic) {
+	t.Helper()
+
+	for _, diag := range diags {
+		if diag.Severity == protocol.DiagnosticSeverityError {
+			t.Errorf("unexpected diagnostic: %s", diag.Message)
+		}
+	}
+}
+
+func openSourceDiagnostics(t *testing.T, src string) []protocol.Diagnostic {
+	t.Helper()
+
+	service := newTestService()
+	documentURI := protocol.DocumentURI(uri.File(filepath.Join(t.TempDir(), "source.nomad")))
+
+	diags, err := service.HandleTextDocumentDidOpen(context.Background(), &protocol.DidOpenTextDocumentParams{
+		TextDocument: protocol.TextDocumentItem{
+			URI:        documentURI,
+			LanguageID: "nomad-job",
+			Version:    1,
+			Text:       src,
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if diags == nil {
+		return nil
+	}
+
+	return *diags
+}
