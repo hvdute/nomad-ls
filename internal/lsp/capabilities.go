@@ -182,6 +182,16 @@ func (s *Service) serverCapabilities() ServerCapabilities {
 		DocumentFormattingProvider: &protocol.DocumentFormattingOptions{},
 	}
 
+	if client.semanticTokens {
+		capabilities.SemanticTokensProvider = semanticTokensOptions{
+			Legend: protocol.SemanticTokensLegend{
+				TokenTypes:     semanticTokenTypes,
+				TokenModifiers: semanticTokenModifiers,
+			},
+			Full: true,
+		}
+	}
+
 	if !client.supportsPositionEncoding(positionEncodingUTF16) {
 		s.logger.Warn("client does not advertise utf-16 position encoding; using utf-16 anyway")
 	}

@@ -181,6 +181,14 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 		}
 
 		return s.HandleTextDocumentDocumentSymbol(ctx, &params)
+	case methodSemanticTokensFull:
+		params := protocol.SemanticTokensParams{}
+		err := json.Unmarshal(req.Params(), &params)
+		if err != nil {
+			return nil, err
+		}
+
+		return s.HandleTextDocumentSemanticTokensFull(ctx, &params)
 	case protocol.MethodTextDocumentFoldingRange:
 		params := protocol.FoldingRangeParams{}
 		err := json.Unmarshal(req.Params(), &params)

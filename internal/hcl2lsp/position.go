@@ -19,7 +19,7 @@ func Position(pos protocol.Position, src []byte) hcl.Pos {
 
 	return hcl.Pos{
 		Line:   int(pos.Line) + 1,
-		Column: offset - lineStart + 1,
+		Column: utf8.RuneCount(src[lineStart:offset]) + 1,
 		Byte:   offset,
 	}
 }
@@ -60,10 +60,9 @@ func PositionFromHCL(pos hcl.Pos, src []byte) protocol.Position {
 		byteOffset = len(src)
 	}
 
-	lineStart := byteOffset - (pos.Column - 1)
-	if pos.Column < 1 || lineStart < 0 || lineStart > byteOffset {
-		lineStart = lineStartOffset(src, uint32(line-1))
-	}
+	// HCL positions from the parser carry a rune-based column, not a byte
+	// based one, so the line start is derived from the line number instead.
+	lineStart := lineStartOffset(src, uint32(line-1))
 	if lineStart > byteOffset {
 		lineStart = byteOffset
 	}
