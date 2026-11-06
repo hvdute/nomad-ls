@@ -44,6 +44,14 @@ jobs:
           mkdir -p ./temp/${{ matrix.os }}_${{ matrix.arch }}
           mv ./bin/${{ matrix.os }}_${{ matrix.arch }}/* ./temp/${{ matrix.os }}_${{ matrix.arch }}/
 
+      - name: Include documentation
+        shell: bash
+        run: |
+          dest="./temp/${{ matrix.os }}_${{ matrix.arch }}"
+          cp README.md LICENSE NOTICE CHANGELOG.md FEATURES.md "$dest"/
+          mkdir -p "$dest/docs"
+          cp -R docs/. "$dest/docs/"
+
       - name: Package files for linux/darwin
         if: ${{ matrix.os == 'linux' || matrix.os == 'darwin' }}
         run: |
