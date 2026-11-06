@@ -151,7 +151,7 @@ func (s *Service) HandleTextDocumentCompletion(ctx context.Context, params *prot
 	completions := hcl2lsp.Completions(cands)
 
 	return &protocol.CompletionList{
-		IsIncomplete: cands.IsComplete,
+		IsIncomplete: hcl2lsp.IsIncomplete(cands),
 		Items:        completions,
 	}, nil
 }
