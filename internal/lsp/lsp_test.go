@@ -1,13 +1,16 @@
 package lsp
 
 import (
+	"context"
+	"io"
+	"log/slog"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
-	"github.com/hashicorp/hcl/v2"
-	"github.com/hashicorp/hcl/v2/hclparse"
 	"go.lsp.dev/protocol"
+	"go.lsp.dev/uri"
 )
 
 const (
@@ -40,130 +43,136 @@ func TestServiceBlockHoverInformation(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			hclFile := LoadSampleFile(tt.filePath)
+			service := newTestService()
+			documentURI := openDocument(t, service, tt.filePath)
 
-			predictedCount := CalculateByteOffset(tt.pos, hclFile.Bytes)
-
-			blocks := CollectHoverInfo(hclFile.Body, hcl.Pos{
-				Line:   int(tt.pos.Line),
-				Column: int(tt.pos.Character),
-				Byte:   int(predictedCount),
+			hover, err := service.HandleTextDocumentHover(context.Background(), &protocol.HoverParams{
+				TextDocumentPositionParams: protocol.TextDocumentPositionParams{
+					TextDocument: protocol.TextDocumentIdentifier{URI: documentURI},
+					Position:     tt.pos,
+				},
 			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if hover == nil {
+				t.Fatal("expected hover information, got nil")
+			}
 
-			t.Logf("blocks: %v", blocks)
-
-			x := blocks[len(blocks)-1]
-
-			if !strings.HasPrefix(x, tt.expectedPrefix) {
-				t.Errorf("wrong hover information '%s'", x)
+			if !strings.Contains(hover.Contents.Value, tt.expectedPrefix) {
+				t.Errorf("wrong hover information %q, want text containing %q", hover.Contents.Value, tt.expectedPrefix)
 			}
 		})
 	}
 }
 
 func TestBlockCompletion(t *testing.T) {
-	hclFile := LoadSampleFile(LOKI_NOMAD_FILE_PATH)
+	service := newTestService()
+	documentURI := openDocument(t, service, LOKI_NOMAD_FILE_PATH)
 
-	pos := protocol.Position{Line: 14, Character: 0}
-
-	predictedCount := CalculateByteOffset(pos, hclFile.Bytes)
-
-	blocks := CollectCompletions(hclFile.Body, hcl.Pos{
-		Line:   int(pos.Line),
-		Column: int(pos.Character),
-		Byte:   int(predictedCount),
+	completions, err := service.HandleTextDocumentCompletion(context.Background(), &protocol.CompletionParams{
+		TextDocumentPositionParams: protocol.TextDocumentPositionParams{
+			TextDocument: protocol.TextDocumentIdentifier{URI: documentURI},
+			Position:     protocol.Position{Line: 14, Character: 0},
+		},
 	})
-
-	t.Logf("blocks: %v", blocks)
-
-	if len(blocks) == 0 {
-		t.Errorf("blocks empty")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if completions == nil || len(completions.Items) == 0 {
+		t.Fatal("expected completion items, got none")
 	}
 }
 
 func TestMetaBlockAllowsAnyAttribute(t *testing.T) {
-	hclFile := LoadSampleFile(GENERIC_NOMAD_FILE_PATH)
-
-	diags := CollectDiagnostics(hclFile.Body)
-
-	// Filter for errors only (ignore warnings)
-	var errors hcl.Diagnostics
-	for _, d := range *diags {
-		if d.Severity == hcl.DiagError {
-			errors = append(errors, d)
-		}
-	}
-
-	if len(errors) > 0 {
-		for _, d := range errors {
-			t.Errorf("unexpected diagnostic: %s at %v", d.Summary, d.Subject)
-		}
-	}
+	assertNoErrorDiagnostics(t, GENERIC_NOMAD_FILE_PATH)
 }
 
 func TestDockerLoggingConfigBlock(t *testing.T) {
-	hclFile := LoadSampleFile(DOCKER_LOGGING_NOMAD_FILE_PATH)
-
-	diags := CollectDiagnostics(hclFile.Body)
-
-	// Filter for errors only (ignore warnings)
-	var errors hcl.Diagnostics
-	for _, d := range *diags {
-		if d.Severity == hcl.DiagError {
-			errors = append(errors, d)
-		}
-	}
-
-	if len(errors) > 0 {
-		for _, d := range errors {
-			t.Errorf("unexpected diagnostic: %s at %v", d.Summary, d.Subject)
-		}
-	}
+	assertNoErrorDiagnostics(t, DOCKER_LOGGING_NOMAD_FILE_PATH)
 }
 
 func TestInvalidAttributeGeneratesDiagnostic(t *testing.T) {
-	hclFile := LoadSampleFile(INVALID_ATTRIBUTE_NOMAD_FILE_PATH)
+	diags := openDocumentDiagnostics(t, INVALID_ATTRIBUTE_NOMAD_FILE_PATH)
 
-	diags := CollectDiagnostics(hclFile.Body)
-
-	// Filter for errors only
-	var errors hcl.Diagnostics
-	for _, d := range *diags {
-		if d.Severity == hcl.DiagError {
-			errors = append(errors, d)
+	var found bool
+	for _, diag := range diags {
+		if diag.Severity != protocol.DiagnosticSeverityError {
+			continue
 		}
-	}
-
-	if len(errors) == 0 {
-		t.Error("expected diagnostic error for invalid attribute, but got none")
-	}
-
-	// Verify the error is about an unsupported attribute
-	found := false
-	for _, d := range errors {
-		if strings.Contains(d.Summary, "Unsupported") || strings.Contains(d.Summary, "unsupported") {
+		if strings.Contains(diag.Message, "Unexpected attribute") ||
+			strings.Contains(diag.Message, "Unsupported attribute") {
 			found = true
-			t.Logf("correctly detected invalid attribute: %s", d.Summary)
+			t.Logf("correctly detected invalid attribute: %s", diag.Message)
 			break
 		}
 	}
 
 	if !found {
-		t.Errorf("expected 'unsupported attribute' error, got: %v", errors)
+		t.Errorf("expected an unsupported attribute error, got: %v", diags)
 	}
 }
 
-func LoadSampleFile(path string) *hcl.File {
-	parser := hclparse.NewParser()
+func assertNoErrorDiagnostics(t *testing.T, path string) {
+	t.Helper()
 
-	file, err := os.ReadFile(path)
+	for _, diag := range openDocumentDiagnostics(t, path) {
+		if diag.Severity == protocol.DiagnosticSeverityError {
+			t.Errorf("unexpected diagnostic: %s", diag.Message)
+		}
+	}
+}
+
+func openDocumentDiagnostics(t *testing.T, path string) []protocol.Diagnostic {
+	t.Helper()
+	return openDocumentWithDiagnostics(t, newTestService(), path)
+}
+
+func openDocument(t *testing.T, service *Service, path string) protocol.DocumentURI {
+	t.Helper()
+	documentURI, _ := openDocumentWithDiagnosticsAndURI(t, service, path)
+	return documentURI
+}
+
+func openDocumentWithDiagnostics(t *testing.T, service *Service, path string) []protocol.Diagnostic {
+	t.Helper()
+	_, diags := openDocumentWithDiagnosticsAndURI(t, service, path)
+	return diags
+}
+
+func openDocumentWithDiagnosticsAndURI(t *testing.T, service *Service, path string) (protocol.DocumentURI, []protocol.Diagnostic) {
+	t.Helper()
+
+	absPath, err := filepath.Abs(path)
 	if err != nil {
-		panic(err)
+		t.Fatal(err)
+	}
+	src, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
 	}
 
-	parser.ParseHCL(file, "nomad-job")
+	documentURI := protocol.DocumentURI(uri.File(absPath))
+	diags, err := service.HandleTextDocumentDidOpen(context.Background(), &protocol.DidOpenTextDocumentParams{
+		TextDocument: protocol.TextDocumentItem{
+			URI:        documentURI,
+			LanguageID: "nomad-job",
+			Version:    1,
+			Text:       string(src),
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	hclFile := parser.Files()["nomad-job"]
+	if diags == nil {
+		return documentURI, nil
+	}
 
-	return hclFile
+	return documentURI, *diags
+}
+
+func newTestService() *Service {
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	return New(nil, *logger)
 }

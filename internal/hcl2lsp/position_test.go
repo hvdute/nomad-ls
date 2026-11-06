@@ -17,11 +17,13 @@ const (
 func TestConvertProtocolPosition(t *testing.T) {
 	hclFile := LoadSampleFile(GENERIC_NOMAD_FILE_PATH)
 
-	actuallPos := hcl.Pos{Line: 14, Column: 3, Byte: 182}
+	// The fixture is ASCII, so the HCL byte offset for line 14, column 3 is
+	// the number of bytes before that position.
+	actualPos := hcl.Pos{Line: 14, Column: 3, Byte: 169}
 	predictedPos := Position(protocol.Position{Line: 13, Character: 2}, hclFile.Bytes)
 
-	if actuallPos != predictedPos {
-		t.Errorf("expected: %v, recieved: %v", actuallPos, predictedPos)
+	if actualPos != predictedPos {
+		t.Errorf("expected: %v, received: %v", actualPos, predictedPos)
 	}
 }
 
@@ -35,5 +37,5 @@ func LoadSampleFile(path string) *hcl.File {
 
 	doc.ParseHCL(file, "name")
 
-	return doc.HCLFile
+	return doc.HCL()
 }
