@@ -178,6 +178,7 @@ func (s *Service) serverCapabilities() ServerCapabilities {
 			RetriggerCharacters: []string{")"},
 		},
 		DocumentSymbolProvider:     true,
+		FoldingRangeProvider:       true,
 		DocumentFormattingProvider: &protocol.DocumentFormattingOptions{},
 	}
 
