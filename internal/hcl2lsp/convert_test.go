@@ -197,3 +197,42 @@ func TestIsIncomplete(t *testing.T) {
 		t.Error("incomplete candidate list reported as complete")
 	}
 }
+
+func TestDiagnosticsDeduplicates(t *testing.T) {
+	subject := hcl.Range{
+		Filename: "test.hcl",
+		Start:    hcl.Pos{Line: 2, Column: 3},
+		End:      hcl.Pos{Line: 2, Column: 8},
+	}
+	diag := &hcl.Diagnostic{Severity: hcl.DiagError, Summary: "same", Subject: &subject}
+
+	got := Diagnostics(hcl.Diagnostics{diag, diag})
+	if len(got) != 1 {
+		t.Fatalf("got %d diagnostics, want 1", len(got))
+	}
+}
+
+func TestDiagnosticsSortsByRange(t *testing.T) {
+	later := hcl.Range{
+		Filename: "test.hcl",
+		Start:    hcl.Pos{Line: 5, Column: 1},
+		End:      hcl.Pos{Line: 5, Column: 4},
+	}
+	earlier := hcl.Range{
+		Filename: "test.hcl",
+		Start:    hcl.Pos{Line: 1, Column: 2},
+		End:      hcl.Pos{Line: 1, Column: 6},
+	}
+
+	got := Diagnostics(hcl.Diagnostics{
+		{Severity: hcl.DiagError, Summary: "later", Subject: &later},
+		{Severity: hcl.DiagError, Summary: "earlier", Subject: &earlier},
+	})
+
+	if len(got) != 2 {
+		t.Fatalf("got %d diagnostics, want 2", len(got))
+	}
+	if got[0].Message != "earlier" || got[1].Message != "later" {
+		t.Fatalf("diagnostics not sorted by range: %q, %q", got[0].Message, got[1].Message)
+	}
+}

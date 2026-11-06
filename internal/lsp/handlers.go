@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"fmt"
 	"log/slog"
 	"runtime/debug"
 	"strings"
@@ -45,6 +44,7 @@ func (s *Service) HandleInitialize(ctx context.Context, params *protocol.Initial
 			TextDocumentSync: &protocol.TextDocumentSyncOptions{
 				Change:    protocol.TextDocumentSyncKindFull,
 				OpenClose: true,
+				Save:      &protocol.SaveOptions{},
 			},
 			SignatureHelpProvider: &protocol.SignatureHelpOptions{
 				TriggerCharacters:   []string{"(", ","},
@@ -168,60 +168,83 @@ func (s *Service) HandleTextDocumentDidOpen(ctx context.Context, params *protoco
 
 	newFile := store.NewDocument(langID)
 	newFile.SetVersion(params.TextDocument.Version)
-	_, diags := newFile.ParseHCL([]byte(params.TextDocument.Text), fileName)
+	_, parseDiags := newFile.ParseHCL([]byte(params.TextDocument.Text), fileName)
 	file := s.store.AddFile(fileName, newFile)
 
-	dec := decoder.NewDecoder(&s.store)
-	langPath := lang.Path{
-		Path:       fileName,
-		LanguageID: langID.String(),
-	}
-
-	dec.SetContext(decoder.NewDecoderContext())
-
-	pathDec, err := dec.Path(langPath)
+	diags, err := s.validateDocument(ctx, fileName, file, parseDiags)
 	if err != nil {
 		return nil, err
 	}
 
-	if err := file.UpdateReferences(pathDec, fileName); err != nil {
-		return nil, err
-	}
-
-	diagsPath, err := pathDec.ValidateFile(ctx, fileName)
-	if err != nil {
-		return nil, err
-	}
-
-	diags = diags.Extend(diagsPath)
-
-	lspDiags := hcl2lsp.Diagnostics(diags)
-
-	return &lspDiags, nil
+	return &diags, nil
 }
 
 func (s *Service) HandleTextDocumentDidChange(ctx context.Context, params *protocol.DidChangeTextDocumentParams) (*[]protocol.Diagnostic, error) {
-	changesCount := len(params.ContentChanges)
-
-	if changesCount == 0 {
+	fileName, file, parseDiags, err := s.applyTextDocumentChange(params)
+	if err != nil {
+		return nil, err
+	}
+	if file == nil {
 		return nil, nil
+	}
+
+	diags, err := s.validateDocument(ctx, fileName, file, parseDiags)
+	if err != nil {
+		return nil, err
+	}
+
+	return &diags, nil
+}
+
+// applyTextDocumentChange stores the latest content of the document and
+// returns the parse diagnostics together with the updated document.
+func (s *Service) applyTextDocumentChange(params *protocol.DidChangeTextDocumentParams) (string, *store.Document, hcl.Diagnostics, error) {
+	changesCount := len(params.ContentChanges)
+	if changesCount == 0 {
+		return "", nil, nil, nil
 	}
 
 	fileName := hcl2lsp.FileNameVersioned(params.TextDocument)
 	file, err := s.store.GetFile(fileName)
 	if err != nil {
-		return nil, err
+		return "", nil, nil, err
 	}
 
 	file.SetVersion(params.TextDocument.Version)
 	_, diags := file.UpdateHCL([]byte(params.ContentChanges[changesCount-1].Text), fileName)
 
-	dec := decoder.NewDecoder(&s.store)
+	return fileName, file, diags, nil
+}
+
+func (s *Service) HandleTextDocumentDidSave(ctx context.Context, params *protocol.DidSaveTextDocumentParams) (*[]protocol.Diagnostic, error) {
+	fileName := hcl2lsp.FileName(params.TextDocument)
+	file, err := s.store.GetFile(fileName)
+	if err != nil {
+		return nil, err
+	}
+
+	var parseDiags hcl.Diagnostics
+	if params.Text != "" {
+		_, parseDiags = file.UpdateHCL([]byte(params.Text), fileName)
+	}
+
+	diags, err := s.validateDocument(ctx, fileName, file, parseDiags)
+	if err != nil {
+		return nil, err
+	}
+
+	return &diags, nil
+}
+
+// validateDocument runs the full validation pipeline for one document:
+// reference validation, the missing-declaration check and schema validation.
+func (s *Service) validateDocument(ctx context.Context, fileName string, file *store.Document, parseDiags hcl.Diagnostics) ([]protocol.Diagnostic, error) {
 	langPath := lang.Path{
 		Path:       fileName,
 		LanguageID: string(file.LanguageID()),
 	}
 
+	dec := decoder.NewDecoder(&s.store)
 	dec.SetContext(decoder.NewDecoderContext())
 
 	pathDec, err := dec.Path(langPath)
@@ -232,19 +255,18 @@ func (s *Service) HandleTextDocumentDidChange(ctx context.Context, params *proto
 	if err := file.UpdateReferences(pathDec, fileName); err != nil {
 		return nil, err
 	}
+
+	diags := parseDiags
 
 	pathContext, err := s.store.PathContext(langPath)
 	if err != nil {
 		return nil, err
 	}
 
-	diagMap := validation.UnreferencedOrigins(ctx, pathContext)
-	originsDiags := hcl.Diagnostics{}
-	for _, v := range diagMap {
-		originsDiags = originsDiags.Extend(v)
+	originDiags := validation.UnreferencedOrigins(ctx, pathContext)
+	for _, originDiag := range originDiags {
+		diags = diags.Extend(originDiag)
 	}
-
-	diags = diags.Extend(originsDiags)
 
 	schemaDiags, err := pathDec.ValidateFile(ctx, fileName)
 	if err != nil {
@@ -253,11 +275,12 @@ func (s *Service) HandleTextDocumentDidChange(ctx context.Context, params *proto
 
 	diags = diags.Extend(schemaDiags)
 
-	s.logger.Info(fmt.Sprintf("diags: %+v", diags))
+	s.logger.Debug("validated document",
+		slog.String("file", fileName),
+		slog.Int("diagnostics", len(diags)),
+	)
 
-	lspDiags := hcl2lsp.Diagnostics(diags)
-
-	return &lspDiags, nil
+	return hcl2lsp.Diagnostics(diags), nil
 }
 
 func (s *Service) HandleTextDocumentDidClose(ctx context.Context, params *protocol.DidCloseTextDocumentParams) error {

@@ -101,16 +101,17 @@ func main() {
 
 	con.Go(context.Background(), func(ctx context.Context, reply jsonrpc2.Replier, req jsonrpc2.Request) error {
 		go func() {
-			logger.Info("Received request", slog.String("method", req.Method()))
+			logger.Debug("received request", slog.String("method", req.Method()))
 
 			resp, err := service.Handle(ctx, reply, req)
-
-			logger.Info("response", "data", resp)
 
 			reply(ctx, resp, err)
 
 			if err != nil {
-				logger.Error("Received error from handler", "error", err.Error())
+				logger.Error("received error from handler",
+					slog.String("method", req.Method()),
+					slog.String("error", err.Error()),
+				)
 			}
 		}()
 		return nil

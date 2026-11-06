@@ -2,6 +2,9 @@
 package hcl2lsp
 
 import (
+	"fmt"
+	"sort"
+
 	"github.com/hashicorp/hcl-lang/lang"
 	"github.com/hashicorp/hcl/v2"
 	"go.lsp.dev/protocol"
@@ -124,6 +127,7 @@ func Signature(signatireData *lang.FunctionSignature) protocol.SignatureHelp {
 
 func Diagnostics(diag hcl.Diagnostics) []protocol.Diagnostic {
 	protocolDiagnostics := make([]protocol.Diagnostic, 0, len(diag))
+	seen := make(map[string]struct{}, len(diag))
 
 	for _, v := range diag {
 		message := v.Summary
@@ -135,15 +139,54 @@ func Diagnostics(diag hcl.Diagnostics) []protocol.Diagnostic {
 			}
 		}
 
-		protocolDiagnostics = append(protocolDiagnostics, protocol.Diagnostic{
+		diagnostic := protocol.Diagnostic{
 			Source:   "nomad-ls",
 			Severity: severity(v.Severity),
 			Range:    diagnosticRange(v),
 			Message:  message,
-		})
+		}
+
+		key := diagnosticKey(diagnostic)
+		if _, ok := seen[key]; ok {
+			continue
+		}
+		seen[key] = struct{}{}
+
+		protocolDiagnostics = append(protocolDiagnostics, diagnostic)
 	}
 
+	// The same mistake can be reported by more than one validator or by both
+	// the parser and the schema. Send a stable, position-sorted list.
+	sort.SliceStable(protocolDiagnostics, func(i, j int) bool {
+		return rangeLess(protocolDiagnostics[i].Range, protocolDiagnostics[j].Range)
+	})
+
 	return protocolDiagnostics
+}
+
+func diagnosticKey(diagnostic protocol.Diagnostic) string {
+	r := diagnostic.Range
+
+	return fmt.Sprintf("%v|%d:%d-%d:%d|%s",
+		diagnostic.Severity,
+		r.Start.Line, r.Start.Character,
+		r.End.Line, r.End.Character,
+		diagnostic.Message,
+	)
+}
+
+func rangeLess(a, b protocol.Range) bool {
+	if a.Start.Line != b.Start.Line {
+		return a.Start.Line < b.Start.Line
+	}
+	if a.Start.Character != b.Start.Character {
+		return a.Start.Character < b.Start.Character
+	}
+	if a.End.Line != b.End.Line {
+		return a.End.Line < b.End.Line
+	}
+
+	return a.End.Character < b.End.Character
 }
 
 func severity(severity hcl.DiagnosticSeverity) protocol.DiagnosticSeverity {

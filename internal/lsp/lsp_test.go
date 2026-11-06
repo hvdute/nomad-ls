@@ -6,9 +6,13 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
+	"go.lsp.dev/jsonrpc2"
 	"go.lsp.dev/protocol"
 	"go.lsp.dev/uri"
 )
@@ -175,4 +179,213 @@ func openDocumentWithDiagnosticsAndURI(t *testing.T, service *Service, path stri
 func newTestService() *Service {
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	return New(nil, *logger)
+}
+
+func TestDidOpenReportsUndeclaredVariable(t *testing.T) {
+	service := newTestService()
+	uri := protocol.DocumentURI(uri.File(filepath.Join(t.TempDir(), "undeclared.nomad")))
+
+	diags, err := service.HandleTextDocumentDidOpen(context.Background(), &protocol.DidOpenTextDocumentParams{
+		TextDocument: protocol.TextDocumentItem{
+			URI:        uri,
+			LanguageID: "nomad-job",
+			Version:    1,
+			Text:       "job \"example\" {\n  datacenters = [var.dc]\n}\n",
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	requireDiagnosticContaining(t, *diags, "No declaration found")
+}
+
+func TestDidOpenAndDidChangeProduceSameDiagnostics(t *testing.T) {
+	service := newTestService()
+	uri := protocol.DocumentURI(uri.File(filepath.Join(t.TempDir(), "same.nomad")))
+	src := "job \"example\" {\n  datacenters = [var.dc]\n  unknown    = true\n}\n"
+
+	openDiags, err := service.HandleTextDocumentDidOpen(context.Background(), &protocol.DidOpenTextDocumentParams{
+		TextDocument: protocol.TextDocumentItem{
+			URI:        uri,
+			LanguageID: "nomad-job",
+			Version:    1,
+			Text:       src,
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	changeDiags, err := service.HandleTextDocumentDidChange(context.Background(), &protocol.DidChangeTextDocumentParams{
+		TextDocument: protocol.VersionedTextDocumentIdentifier{
+			TextDocumentIdentifier: protocol.TextDocumentIdentifier{URI: uri},
+			Version:                2,
+		},
+		ContentChanges: []protocol.TextDocumentContentChangeEvent{{Text: src}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !reflect.DeepEqual(*openDiags, *changeDiags) {
+		t.Fatalf("open and change diagnostics differ:\nopen: %v\nchange: %v", *openDiags, *changeDiags)
+	}
+	if len(*openDiags) == 0 {
+		t.Fatal("expected diagnostics for the test document")
+	}
+}
+
+func TestDidClosePublishesEmptyDiagnostics(t *testing.T) {
+	recorder := &notificationRecorder{}
+	service := New(recorder, discardLogger())
+
+	uri, _ := openDocumentWithDiagnosticsAndURI(t, service, INVALID_ATTRIBUTE_NOMAD_FILE_PATH)
+
+	req, err := jsonrpc2.NewNotification(protocol.MethodTextDocumentDidClose, protocol.DidCloseTextDocumentParams{
+		TextDocument: protocol.TextDocumentIdentifier{URI: uri},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := service.Handle(context.Background(), nil, req); err != nil {
+		t.Fatal(err)
+	}
+
+	notifications := recorder.diagnosticsNotifications()
+	if len(notifications) != 1 {
+		t.Fatalf("got %d diagnostic notifications, want 1", len(notifications))
+	}
+	if len(notifications[0].Diagnostics) != 0 {
+		t.Fatalf("expected an empty diagnostic list, got %v", notifications[0].Diagnostics)
+	}
+
+	if _, err := service.store.GetFile(uri.Filename()); err == nil {
+		t.Fatal("closed document is still in the store")
+	}
+}
+
+func TestDidChangeIsDebounced(t *testing.T) {
+	recorder := &notificationRecorder{}
+	service := New(recorder, discardLogger())
+	service.debounce = 150 * time.Millisecond
+
+	uri := protocol.DocumentURI(uri.File(filepath.Join(t.TempDir(), "debounce.nomad")))
+	src := "job \"example\" {\n  datacenters = [\"dc1\"]\n}\n"
+
+	openReq, err := jsonrpc2.NewNotification(protocol.MethodTextDocumentDidOpen, protocol.DidOpenTextDocumentParams{
+		TextDocument: protocol.TextDocumentItem{
+			URI:        uri,
+			LanguageID: "nomad-job",
+			Version:    1,
+			Text:       src,
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := service.Handle(context.Background(), nil, openReq); err != nil {
+		t.Fatal(err)
+	}
+
+	// Three edits in quick succession must collapse into one validation.
+	for version := int32(2); version <= 4; version++ {
+		req, err := jsonrpc2.NewNotification(protocol.MethodTextDocumentDidChange, protocol.DidChangeTextDocumentParams{
+			TextDocument: protocol.VersionedTextDocumentIdentifier{
+				TextDocumentIdentifier: protocol.TextDocumentIdentifier{URI: uri},
+				Version:                version,
+			},
+			ContentChanges: []protocol.TextDocumentContentChangeEvent{{Text: src}},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := service.Handle(context.Background(), nil, req); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) && len(recorder.diagnosticsNotifications()) < 2 {
+		time.Sleep(10 * time.Millisecond)
+	}
+
+	// Give a stale timer a chance to fire before counting.
+	time.Sleep(2 * service.debounce)
+
+	notifications := recorder.diagnosticsNotifications()
+	if len(notifications) != 2 {
+		t.Fatalf("got %d diagnostic notifications, want open + one debounced change, got %+v", len(notifications), notifications)
+	}
+	if notifications[1].Version != 4 {
+		t.Fatalf("debounced diagnostics published for version %d, want 4", notifications[1].Version)
+	}
+}
+
+func requireDiagnosticContaining(t *testing.T, diags []protocol.Diagnostic, substring string) {
+	t.Helper()
+
+	for _, diag := range diags {
+		if strings.Contains(diag.Message, substring) {
+			return
+		}
+	}
+
+	t.Fatalf("no diagnostic contains %q: %v", substring, diags)
+}
+
+type recordedNotification struct {
+	method string
+	params interface{}
+}
+
+type notificationRecorder struct {
+	mu            sync.Mutex
+	notifications []recordedNotification
+}
+
+func (r *notificationRecorder) Notify(ctx context.Context, method string, params interface{}) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	r.notifications = append(r.notifications, recordedNotification{method: method, params: params})
+
+	return nil
+}
+
+func (r *notificationRecorder) Call(ctx context.Context, method string, params, result interface{}) (jsonrpc2.ID, error) {
+	var id jsonrpc2.ID
+	return id, nil
+}
+
+func (r *notificationRecorder) Go(ctx context.Context, handler jsonrpc2.Handler) {}
+
+func (r *notificationRecorder) Close() error { return nil }
+
+func (r *notificationRecorder) Done() <-chan struct{} { return nil }
+
+func (r *notificationRecorder) Err() error { return nil }
+
+func (r *notificationRecorder) diagnosticsNotifications() []protocol.PublishDiagnosticsParams {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	var diagnostics []protocol.PublishDiagnosticsParams
+	for _, notification := range r.notifications {
+		if notification.method != protocol.MethodTextDocumentPublishDiagnostics {
+			continue
+		}
+		params, ok := notification.params.(protocol.PublishDiagnosticsParams)
+		if !ok {
+			continue
+		}
+		diagnostics = append(diagnostics, params)
+	}
+
+	return diagnostics
+}
+
+func discardLogger() slog.Logger {
+	return *slog.New(slog.NewTextHandler(io.Discard, nil))
 }
