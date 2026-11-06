@@ -136,7 +136,7 @@ var TemplateSchema = &schema.BodySchema{
 			IsOptional: true,
 		},
 		"vault_grace": {
-			Description:  lang.Markdown("deprecated"),
+			Description:  lang.Markdown("**Deprecated:** this option has no effect since Nomad 0.12.\n\nSpecifies the duration for which the Vault token used to render the template is kept after the template is rendered. See the [template block documentation](https://developer.hashicorp.com/nomad/docs/job-specification/template) for details."),
 			DefaultValue: schema.DefaultValue{Value: cty.StringVal("15s")},
 			Constraint: schema.OneOf{
 				schema.LiteralType{Type: cty.String},

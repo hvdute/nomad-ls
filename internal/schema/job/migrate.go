@@ -19,13 +19,14 @@ var MigrateSchema = &schema.BodySchema{
 			},
 			IsOptional: true,
 		},
-		"health_checks": {
-			Description: lang.Markdown("Specifies the mechanism in which allocations health is determined. The potential values are:\n- \"checks\" - Specifies that the allocation should be considered healthy when all of its tasks are running and their associated checks are healthy, and unhealthy if any of the tasks fail or not all checks become healthy. This is a superset of \"task_states\" mode.\n- \"task_states\" - Specifies that the allocation should be considered healthy when all its tasks are running unhealthy if tasks fail."),
+		"health_check": {
+			Description: lang.Markdown("Specifies the mechanism in which allocations health is determined. The potential values are:\n\n- [`checks`](https://developer.hashicorp.com/nomad/docs/job-specification/migrate#health_check) - Specifies that the allocation should be considered healthy when all of its tasks are running and their associated checks are healthy, and unhealthy if any of the tasks fail or not all checks become healthy. This is a superset of `task_states` mode.\n- [`task_states`](https://developer.hashicorp.com/nomad/docs/job-specification/migrate#health_check) - Specifies that the allocation should be considered healthy when all its tasks are running and unhealthy if tasks fail."),
 			DefaultValue: schema.DefaultValue{
 				Value: cty.StringVal("checks"),
 			},
 			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
+				schema.LiteralValue{Value: cty.StringVal("checks")},
+				schema.LiteralValue{Value: cty.StringVal("task_states")},
 				schema.AnyExpression{OfType: cty.String},
 			},
 			IsOptional: true,

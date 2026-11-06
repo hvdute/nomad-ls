@@ -148,20 +148,6 @@
       "task": "SPEC-04"
     },
     {
-      "body": "job.group.migrate",
-      "field": "health_check",
-      "kind": "missing_in_schema",
-      "reason": "Nomad field is `health_check`; the schema uses `health_checks`.",
-      "task": "SPEC-08"
-    },
-    {
-      "body": "job.group.migrate",
-      "field": "health_checks",
-      "kind": "extra_in_schema",
-      "reason": "Nomad field is `health_check`; the schema uses `health_checks`.",
-      "task": "SPEC-08"
-    },
-    {
       "body": "job.group.network",
       "field": "mbits",
       "kind": "deprecation_mismatch",
@@ -641,7 +627,21 @@
       "body": "job.group.task.template",
       "field": "vault_grace",
       "kind": "deprecation_mismatch",
-      "reason": "Nomad does not deprecate `vault_grace`.",
+      "reason": "Nomad documents `vault_grace` as deprecated; the api struct only carries a COMPAT comment, so the manifest reports it as not deprecated.",
+      "task": "SPEC-08"
+    },
+    {
+      "body": "job.group.task.vault",
+      "field": "policies",
+      "kind": "deprecation_mismatch",
+      "reason": "Nomad documents `policies` as deprecated in favor of `role`; the api struct has no Deprecated comment.",
+      "task": "SPEC-08"
+    },
+    {
+      "body": "job.group.vault",
+      "field": "policies",
+      "kind": "deprecation_mismatch",
+      "reason": "Nomad documents `policies` as deprecated in favor of `role`; the api struct has no Deprecated comment.",
       "task": "SPEC-08"
     },
     {
@@ -650,20 +650,6 @@
       "kind": "shape_mismatch",
       "reason": "Nomad decodes `mount_options` as a block with fs_type and mount_flags.",
       "task": "SPEC-10"
-    },
-    {
-      "body": "job.migrate",
-      "field": "health_check",
-      "kind": "missing_in_schema",
-      "reason": "Nomad field is `health_check`; the schema uses `health_checks`.",
-      "task": "SPEC-08"
-    },
-    {
-      "body": "job.migrate",
-      "field": "health_checks",
-      "kind": "extra_in_schema",
-      "reason": "Nomad field is `health_check`; the schema uses `health_checks`.",
-      "task": "SPEC-08"
     },
     {
       "body": "job.multiregion.region",
@@ -734,6 +720,13 @@
       "kind": "missing_in_schema",
       "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
       "task": "SPEC-09"
+    },
+    {
+      "body": "job.vault",
+      "field": "policies",
+      "kind": "deprecation_mismatch",
+      "reason": "Nomad documents `policies` as deprecated in favor of `role`; the api struct has no Deprecated comment.",
+      "task": "SPEC-08"
     }
   ]
 }

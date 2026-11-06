@@ -7,14 +7,6 @@
         "task": "SPEC-09",
         "reason": "The multiregion region block is missing its name label in the schema."
       }
-    ],
-    "authored/update-disconnect.nomad": [
-      {
-        "summary": "Unexpected attribute",
-        "detail": "An attribute named \"health_check\" is not expected here",
-        "task": "SPEC-08",
-        "reason": "The schema models `migrate.health_check` as `health_checks`."
-      }
     ]
   },
   "invalid": {
