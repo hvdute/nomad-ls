@@ -49,6 +49,27 @@ recognized as an agent configuration.
 A file that matches no supported kind is reported as unsupported. It does not receive
 job diagnostics.
 
+### Workspace support
+
+On `initialize`, `nomad-ls` indexes the workspace folders (`workspaceFolders`, or
+`rootUri`/`rootPath` for older clients). It watches the indexed files through
+`workspace/didChangeWatchedFiles` and keeps the index current when a file is opened,
+edited, saved, or closed.
+
+Variable files (`*.vars.hcl` by default) declare input variables for job files in the
+same workspace folder. A variable declared there is not reported as undeclared, and
+hovering a `var.` reference points at its declaration.
+
+`*.vars.hcl` is the default; configure the glob patterns in `initializationOptions`:
+
+```json
+{
+  "nomad-ls": {
+    "variableFiles": ["**/*.vars.hcl", "**/*.tfvars"]
+  }
+}
+```
+
 ### Building
 
 ```shell

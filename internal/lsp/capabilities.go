@@ -31,19 +31,22 @@ type settings struct {
 	InlayHints struct {
 		Enabled *bool `json:"enabled,omitempty"`
 	} `json:"inlayHints,omitempty"`
+	VariableFiles []string `json:"variableFiles,omitempty"`
 }
 
 type rawInitializeOptions struct {
 	Diagnostics *struct {
 		Mode string `json:"mode,omitempty"`
 	} `json:"diagnostics,omitempty"`
-	NomadLS *struct {
+	VariableFiles []string `json:"variableFiles,omitempty"`
+	NomadLS       *struct {
 		Diagnostics *struct {
 			Mode string `json:"mode,omitempty"`
 		} `json:"diagnostics,omitempty"`
 		InlayHints *struct {
 			Enabled *bool `json:"enabled,omitempty"`
 		} `json:"inlayHints,omitempty"`
+		VariableFiles []string `json:"variableFiles,omitempty"`
 	} `json:"nomad-ls,omitempty"`
 	InlayHints *struct {
 		Enabled *bool `json:"enabled,omitempty"`
@@ -81,6 +84,12 @@ func parseSettings(raw json.RawMessage) settings {
 		result.InlayHints.Enabled = options.NomadLS.InlayHints.Enabled
 	}
 
+	if len(options.VariableFiles) > 0 {
+		result.VariableFiles = options.VariableFiles
+	} else if options.NomadLS != nil {
+		result.VariableFiles = options.NomadLS.VariableFiles
+	}
+
 	return result
 }
 
@@ -112,8 +121,12 @@ type clientCapabilities struct {
 // rawInitializeParams mirrors the parts of the initialize request that the
 // protocol types do not model, or that the server tracks as feature gates.
 type rawInitializeParams struct {
-	Capabilities          rawClientCapabilities `json:"capabilities"`
-	InitializationOptions json.RawMessage       `json:"initializationOptions,omitempty"`
+	Capabilities          rawClientCapabilities      `json:"capabilities"`
+	InitializationOptions json.RawMessage            `json:"initializationOptions,omitempty"`
+	RootURI               *protocol.DocumentURI      `json:"rootUri,omitempty"`
+	RootPath              string                     `json:"rootPath,omitempty"`
+	WorkspaceFolders      []protocol.WorkspaceFolder `json:"workspaceFolders,omitempty"`
+	VariableFiles         []string                   `json:"variableFiles,omitempty"`
 }
 
 type rawClientCapabilities struct {

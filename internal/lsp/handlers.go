@@ -273,6 +273,12 @@ func (s *Service) HandleTextDocumentDidOpen(ctx context.Context, params *protoco
 	_, parseDiags := newFile.ParseHCL(src, fileName)
 	file := s.store.AddFile(fileName, newFile)
 
+	// A variable file can declare input variables for other documents, so
+	// the index must see the open content before anything is revalidated.
+	if s.refreshVariableIndex(fileName) {
+		s.revalidateOtherDocuments(fileName)
+	}
+
 	diags, err := s.validateDocument(ctx, fileName, file, parseDiags)
 	if err != nil {
 		return nil, err
@@ -346,6 +352,13 @@ func (s *Service) applyTextDocumentChange(document *protocol.VersionedTextDocume
 		return hcl2lsp.ApplyContentChanges(src, changes)
 	})
 
+	// Variable declarations belong to the workspace, not to one document.
+	// Keep the index in sync so that the documents referencing them are
+	// validated against the edited values.
+	if s.refreshVariableIndex(fileName) {
+		s.revalidateOtherDocuments(fileName)
+	}
+
 	return fileName, file, diags, nil
 }
 
@@ -359,6 +372,10 @@ func (s *Service) HandleTextDocumentDidSave(ctx context.Context, params *protoco
 	var parseDiags hcl.Diagnostics
 	if params.Text != "" {
 		_, parseDiags = file.UpdateHCL([]byte(params.Text), fileName)
+	}
+
+	if s.refreshVariableIndex(fileName) {
+		s.revalidateOtherDocuments(fileName)
 	}
 
 	diags, err := s.validateDocument(ctx, fileName, file, parseDiags)
@@ -417,7 +434,19 @@ func (s *Service) validateDocument(ctx context.Context, fileName string, file *s
 }
 
 func (s *Service) HandleTextDocumentDidClose(ctx context.Context, params *protocol.DidCloseTextDocumentParams) error {
-	s.store.RemoveFile(hcl2lsp.FileName(params.TextDocument))
+	fileName := hcl2lsp.FileName(params.TextDocument)
+	wasVariableFile := s.store.IsVariableFile(fileName)
+
+	s.store.RemoveFile(fileName)
+
+	if wasVariableFile {
+		// The document is gone, so the index must fall back to the file on
+		// disk, and other documents may no longer see its declarations.
+		if err := s.store.IndexFile(fileName); err != nil {
+			s.store.RemoveIndexedFile(fileName)
+		}
+		s.revalidateOtherDocuments(fileName)
+	}
 
 	return nil
 }

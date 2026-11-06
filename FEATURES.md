@@ -25,11 +25,14 @@ The schemas model the Nomad specification of the release pinned in
   document content. See the file-suffix table in `README.md`.
 - Files that match no supported kind are reported as unsupported instead of being
   validated against the job schema
+- Workspace folders are indexed on initialize and kept current through file watchers
+- Variable files (`*.vars.hcl`, configurable) declare `var.` references for job files
+  in the same workspace folder
 
 ## Known limitations
 
 - The server is offline: it does not query a Nomad cluster, plugins, or node state.
 - Only the built-in driver configurations are modeled.
 - JSON job specifications are parsed with the HCL parser and are not supported yet.
-- Variable files are recognized as documents, but they are not loaded into the job
-  that references them yet.
+- Variable file values are not evaluated: a `var.` reference is treated as declared,
+  not as a known constant.

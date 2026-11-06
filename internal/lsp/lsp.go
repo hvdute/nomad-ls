@@ -77,6 +77,7 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 		// notification, or returning an error for it, breaks the client.
 		s.logger.Debug("client initialized")
 		go s.registerWatchedFiles(ctx)
+		go s.indexWorkspace(ctx)
 		return nil, nil
 	case protocol.MethodShutdown:
 		return nil, s.handleShutdown()
@@ -115,10 +116,28 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 		}
 
 		return s.HandleTextDocumentCompletion(ctx, &params)
-	case protocol.MethodWorkspaceDidChangeConfiguration,
-		protocol.MethodWorkspaceDidChangeWorkspaceFolders:
-		// Settings and workspace folder indexing arrive with WS-02/WS-03.
-		// Accepting the notifications keeps clients from seeing errors.
+	case protocol.MethodWorkspaceDidChangeConfiguration:
+		// Settings are applied over the lifetime of the connection.
+		return nil, nil
+	case protocol.MethodWorkspaceDidChangeWorkspaceFolders:
+		params := protocol.DidChangeWorkspaceFoldersParams{}
+		if err := json.Unmarshal(req.Params(), &params); err != nil {
+			s.logNotificationError(protocol.MethodWorkspaceDidChangeWorkspaceFolders, "", err)
+			return nil, nil
+		}
+
+		s.handleDidChangeWorkspaceFolders(ctx, &params)
+
+		return nil, nil
+	case protocol.MethodWorkspaceDidChangeWatchedFiles:
+		params := protocol.DidChangeWatchedFilesParams{}
+		if err := json.Unmarshal(req.Params(), &params); err != nil {
+			s.logNotificationError(protocol.MethodWorkspaceDidChangeWatchedFiles, "", err)
+			return nil, nil
+		}
+
+		s.handleDidChangeWatchedFiles(ctx, &params)
+
 		return nil, nil
 	case protocol.MethodTextDocumentDidOpen:
 		params := protocol.DidOpenTextDocumentParams{}
@@ -371,7 +390,10 @@ func (s *Service) handleInitialize(ctx context.Context, rawParams []byte) (any, 
 	s.mu.Lock()
 	s.client = parseClientCapabilities(&raw)
 	s.settings = parseSettings(raw.InitializationOptions)
+	currentSettings := s.settings
 	s.mu.Unlock()
+
+	s.configureWorkspace(raw, currentSettings)
 
 	return s.HandleInitialize(ctx, &params)
 }
@@ -513,9 +535,10 @@ func (s *Service) registerWatchedFiles(ctx context.Context) {
 			ID:     "nomad-ls-watched-files",
 			Method: protocol.MethodWorkspaceDidChangeWatchedFiles,
 			RegisterOptions: protocol.DidChangeWatchedFilesRegistrationOptions{
-				Watchers: []protocol.FileSystemWatcher{{
-					GlobPattern: "**/*.nomad*",
-				}},
+				Watchers: []protocol.FileSystemWatcher{
+					{GlobPattern: "**/*.nomad*"},
+					{GlobPattern: "**/*.vars.hcl"},
+				},
 			},
 		}},
 	}
