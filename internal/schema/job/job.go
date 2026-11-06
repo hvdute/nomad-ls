@@ -6,8 +6,7 @@ import (
 	"github.com/zclconf/go-cty/cty"
 )
 
-var JobSchema = &schema.BodySchema{
-	Extensions: &schema.BodyExtensions{DynamicBlocks: true},
+var JobSchema = withDynamicBlocks(&schema.BodySchema{
 	Attributes: map[string]*schema.AttributeSchema{
 		"all_at_once": {
 			Description:  lang.PlainText("Controls whether the scheduler can make partial placements if optimistic scheduling resulted in an oversubscribed node. This does not control whether all allocations for the job, where all would be the desired count for each task group, must be placed atomically. This should only be used for special circumstances."),
@@ -165,4 +164,4 @@ var JobSchema = &schema.BodySchema{
 		},
 	},
 	Description: lang.Markdown("The `job` block is the top-most configuration option in the job specification. A job is a declarative specification of tasks that Nomad should run. Jobs have one or more task groups, which are themselves collections of one or more tasks. Job names are unique per [region](https://nomad/docs/deploy/clusters/federate-regions) or [namespace](https://developer.hashicorp.com/nomad/docs/govern/namespaces)."),
-}
+})
