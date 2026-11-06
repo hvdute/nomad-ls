@@ -11,8 +11,8 @@ var JavaDriverSchema = &schema.BodySchema{
 		"class": {
 			Description: lang.Markdown("The name of the class to run. If `jar_path` is specified and the manifest specifies a main class, this is optional. If shipping classes rather than a Jar, please specify the class to run and the `class_path`."),
 			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.List(cty.String)},
-				schema.AnyExpression{OfType: cty.List(cty.String)},
+				schema.LiteralType{Type: cty.String},
+				schema.AnyExpression{OfType: cty.String},
 			},
 			IsOptional: true,
 		},

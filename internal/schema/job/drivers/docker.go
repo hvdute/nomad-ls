@@ -94,8 +94,8 @@ var DockerDriverSchema = &schema.BodySchema{
 		"entrypoint": {
 			Description: lang.Markdown("A string list overriding the image's entrypoint."),
 			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
+				schema.LiteralType{Type: cty.List(cty.String)},
+				schema.AnyExpression{OfType: cty.List(cty.String)},
 			},
 			IsOptional: true,
 		},
@@ -426,8 +426,25 @@ var DockerDriverSchema = &schema.BodySchema{
 		"devices": {
 			Description: lang.Markdown("A list of [devices](https://docs.docker.com/engine/reference/commandline/run/#add-host-device-to-container-device) to be exposed the container. `host_path` is the only required field. By default, the container will be able to `read`, `write` and `mknod` these devices. Use the optional `cgroup_permissions` field to restrict permissions."),
 			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.List(cty.String)},
-				schema.AnyExpression{OfType: cty.List(cty.String)},
+				schema.List{
+					Elem: schema.Object{
+						Attributes: schema.ObjectAttributes{
+							"host_path": {
+								Constraint: schema.LiteralType{Type: cty.String},
+								IsRequired: true,
+							},
+							"container_path": {
+								Constraint: schema.LiteralType{Type: cty.String},
+								IsOptional: true,
+							},
+							"cgroup_permissions": {
+								Constraint: schema.LiteralType{Type: cty.String},
+								IsOptional: true,
+							},
+						},
+					},
+				},
+				schema.AnyExpression{OfType: cty.List(cty.DynamicPseudoType)},
 			},
 			IsOptional: true,
 		},

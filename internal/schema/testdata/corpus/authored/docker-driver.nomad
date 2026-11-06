@@ -24,7 +24,7 @@ job "docker" {
         volumes           = ["/tmp:/tmp"]
         network_mode      = "host"
         image_pull_timeout = "5m"
-        labels            = [{ "app" = "demo" }]
+        labels            = { app = "demo" }
       }
 
       resources {

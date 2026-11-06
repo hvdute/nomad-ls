@@ -165,6 +165,7 @@ var CheckSchema = &schema.BodySchema{
 			Description: lang.Markdown("Specifies the label of the port on which the check will be performed. Note this is the _label_ of the port and not the port number unless `address_mode = driver`. The port label must match one defined in the [`network`](https://developer.hashicorp.com/nomad/docs/job-specification/network) block. If a port value was declared on the `service`, this will inherit from that value if not supplied. If supplied, this value takes precedence over the `service.port` value. This is useful for services which operate on multiple ports. `grpc`, `http`, and `tcp` checks require a port while `script` checks do not. Checks will use the host IP and ports by default. Numeric ports may be used if `address_mode=\"driver\"` is set on the check."),
 			Constraint: schema.OneOf{
 				schema.LiteralType{Type: cty.String},
+				schema.LiteralType{Type: cty.Number},
 				schema.AnyExpression{OfType: cty.String},
 			},
 			IsOptional: true,

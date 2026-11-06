@@ -53,6 +53,7 @@ var ServiceSchema = &schema.BodySchema{
 			Description: lang.Markdown("Specifies the port to advertise for this service. The value of `port` depends on which [`address_mode`](https://developer.hashicorp.com/nomad/docs/job-specification/service#address_mode) is being used:\n\n- [`alloc`](https://developer.hashicorp.com/nomad/docs/job-specification/service#alloc) - Advertise the mapped `to` value of the labeled port and the allocation address. If a `to` value is not set, the port falls back to using the allocated host port. The `port` field may be a numeric port or a port label specified in the same group's network block.\n- [`alloc_ipv6`](https://developer.hashicorp.com/nomad/docs/job-specification/service#alloc_ipv6) - Same as `alloc` but use the IPv6 address in case of dual-stack or IPv6-only.\n- [`driver`](https://developer.hashicorp.com/nomad/docs/job-specification/service#driver) - Advertise the port determined by the driver (e.g. Docker). The `port` may be a numeric port or a port label specified in the driver's `ports` field.\n- [`host`](https://developer.hashicorp.com/nomad/docs/job-specification/service#host) - Advertise the host port for this service. `port` must match a port _label_ specified in the [`network`](https://developer.hashicorp.com/nomad/docs/job-specification/network) block."),
 			Constraint: schema.OneOf{
 				schema.LiteralType{Type: cty.String},
+				schema.LiteralType{Type: cty.Number},
 				schema.AnyExpression{OfType: cty.String},
 			},
 			IsOptional: true,
