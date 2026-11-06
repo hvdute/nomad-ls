@@ -14,19 +14,56 @@ import (
 	"github.com/hashicorp/hcl/v2"
 	"github.com/loczek/nomad-ls/internal/languages"
 	"github.com/loczek/nomad-ls/internal/store"
+	"github.com/loczek/nomad-ls/internal/validation"
 )
 
 const (
-	corpusDir        = "testdata/corpus"
-	corpusInvalidDir = "invalid"
-	minCorpusFiles   = 30
+	corpusDir          = "testdata/corpus"
+	corpusInvalidDir   = "invalid"
+	minCorpusFiles     = 30
+	minInvalidCorpus   = 20
+	minNoFalsePositive = 4
 )
 
 type expectedDiagnostic struct {
-	Summary string `json:"summary"`
-	Detail  string `json:"detail"`
-	Task    string `json:"task,omitempty"`
-	Reason  string `json:"reason,omitempty"`
+	Summary  string         `json:"summary"`
+	Detail   string         `json:"detail"`
+	Severity string         `json:"severity,omitempty"`
+	Range    *expectedRange `json:"range,omitempty"`
+	Task     string         `json:"task,omitempty"`
+	Reason   string         `json:"reason,omitempty"`
+}
+
+type expectedRange struct {
+	Start expectedPosition `json:"start"`
+	End   expectedPosition `json:"end"`
+}
+
+type expectedPosition struct {
+	Line      uint32 `json:"line"`
+	Character uint32 `json:"character"`
+}
+
+func (e expectedDiagnostic) diagnosticSeverity() hcl.DiagnosticSeverity {
+	switch strings.ToLower(e.Severity) {
+	case "", "error":
+		return hcl.DiagError
+	case "warning", "warn":
+		return hcl.DiagWarning
+	case "info", "information":
+		return hcl.DiagInvalid
+	default:
+		return hcl.DiagError
+	}
+}
+
+func validSeverity(severity string) bool {
+	switch strings.ToLower(severity) {
+	case "", "error", "warning", "warn", "info", "information":
+		return true
+	default:
+		return false
+	}
 }
 
 type corpusExpectations struct {
@@ -61,6 +98,9 @@ func TestJobCorpus(t *testing.T) {
 			if !corpusTaskPattern.MatchString(diag.Task) {
 				t.Errorf("%s: expected diagnostic has invalid task %q", rel, diag.Task)
 			}
+			if !validSeverity(diag.Severity) {
+				t.Errorf("%s: expected diagnostic has invalid severity %q", rel, diag.Severity)
+			}
 		}
 
 		assertDiagnostics(t, rel, validateJobFile(t, file), expected)
@@ -77,8 +117,13 @@ func TestInvalidJobCorpus(t *testing.T) {
 	expectations := loadCorpusExpectations(t)
 
 	files := corpusFiles(t, filepath.Join(corpusDir, corpusInvalidDir), true)
-	if len(files) == 0 {
-		t.Fatal("invalid corpus is empty")
+	if len(files) < minInvalidCorpus {
+		t.Fatalf("invalid corpus has %d files, want at least %d", len(files), minInvalidCorpus)
+	}
+
+	noFalsePositives := corpusFiles(t, filepath.Join(corpusDir, "no-false-positives"), false)
+	if len(noFalsePositives) < minNoFalsePositive {
+		t.Fatalf("no-false-positives corpus has %d files, want at least %d", len(noFalsePositives), minNoFalsePositive)
 	}
 
 	seen := make(map[string]struct{}, len(files))
@@ -94,6 +139,18 @@ func TestInvalidJobCorpus(t *testing.T) {
 		if len(expected) == 0 {
 			t.Errorf("%s: invalid fixture has no expected diagnostics", rel)
 			continue
+		}
+
+		for _, diag := range expected {
+			if strings.TrimSpace(diag.Reason) == "" {
+				t.Errorf("%s: expected diagnostic has no reason: %s", rel, diag.Summary)
+			}
+			if !corpusTaskPattern.MatchString(diag.Task) {
+				t.Errorf("%s: expected diagnostic has invalid task %q", rel, diag.Task)
+			}
+			if !validSeverity(diag.Severity) {
+				t.Errorf("%s: expected diagnostic has invalid severity %q", rel, diag.Severity)
+			}
 		}
 
 		assertDiagnostics(t, rel, validateJobFile(t, file), expected)
@@ -151,36 +208,103 @@ func corpusFiles(t *testing.T, root string, invalid bool) []string {
 	return files
 }
 
+// assertDiagnostics compares the diagnostics of one file with the expected
+// list. Missing and unexpected diagnostics both fail the test. Warnings are
+// only compared for files that opt in by expecting at least one warning, so
+// the valid corpus can still contain deprecated fields.
 func assertDiagnostics(t *testing.T, rel string, diags hcl.Diagnostics, expected []expectedDiagnostic) {
 	t.Helper()
 
-	current := make(map[string]int)
+	includeWarnings := false
+	for _, want := range expected {
+		if want.diagnosticSeverity() == hcl.DiagWarning {
+			includeWarnings = true
+		}
+	}
+
+	type actualDiagnostic struct {
+		diag *hcl.Diagnostic
+		used bool
+	}
+
+	actual := make([]*actualDiagnostic, 0, len(diags))
 	for _, diag := range diags {
-		if diag.Severity != hcl.DiagError {
+		switch diag.Severity {
+		case hcl.DiagError:
+			actual = append(actual, &actualDiagnostic{diag: diag})
+		case hcl.DiagWarning:
+			if includeWarnings {
+				actual = append(actual, &actualDiagnostic{diag: diag})
+			}
+		}
+	}
+
+	for _, want := range expected {
+		matched := false
+		for _, got := range actual {
+			if got.used {
+				continue
+			}
+			if got.diag.Severity != want.diagnosticSeverity() {
+				continue
+			}
+			if got.diag.Summary != want.Summary || got.diag.Detail != want.Detail {
+				continue
+			}
+
+			got.used = true
+			matched = true
+			assertDiagnosticRange(t, rel, want, got.diag)
+			break
+		}
+
+		if !matched {
+			t.Errorf("%s: stale expected %s diagnostic: %s\n\n%s",
+				rel, severityName(want.diagnosticSeverity()), want.Summary, want.Detail)
+		}
+	}
+
+	for _, got := range actual {
+		if got.used {
 			continue
 		}
-		current[diagnosticKey(diag.Summary, diag.Detail)]++
-	}
-
-	want := make(map[string]int)
-	for _, diag := range expected {
-		want[diagnosticKey(diag.Summary, diag.Detail)]++
-	}
-
-	for key, count := range current {
-		if want[key] < count {
-			t.Errorf("%s: unexpected diagnostic (%d): %s", rel, count-want[key], key)
-		}
-	}
-	for key, count := range want {
-		if current[key] < count {
-			t.Errorf("%s: stale expected diagnostic (%d): %s", rel, count-current[key], key)
-		}
+		t.Errorf("%s: unexpected %s diagnostic: %s\n\n%s",
+			rel, severityName(got.diag.Severity), got.diag.Summary, got.diag.Detail)
 	}
 }
 
-func diagnosticKey(summary, detail string) string {
-	return summary + "\x00" + detail
+func assertDiagnosticRange(t *testing.T, rel string, want expectedDiagnostic, diag *hcl.Diagnostic) {
+	t.Helper()
+
+	if want.Range == nil {
+		return
+	}
+	if diag.Subject == nil {
+		t.Errorf("%s: %s has no subject range", rel, want.Summary)
+		return
+	}
+
+	start := diag.Subject.Start
+	end := diag.Subject.End
+	got := expectedRange{
+		Start: expectedPosition{Line: uint32(start.Line - 1), Character: uint32(start.Column - 1)},
+		End:   expectedPosition{Line: uint32(end.Line - 1), Character: uint32(end.Column - 1)},
+	}
+
+	if got != *want.Range {
+		t.Errorf("%s: %s range = %+v, want %+v", rel, want.Summary, got, *want.Range)
+	}
+}
+
+func severityName(severity hcl.DiagnosticSeverity) string {
+	switch severity {
+	case hcl.DiagError:
+		return "error"
+	case hcl.DiagWarning:
+		return "warning"
+	default:
+		return "info"
+	}
 }
 
 func validateJobFile(t *testing.T, path string) hcl.Diagnostics {
@@ -214,6 +338,15 @@ func validateJobFile(t *testing.T, path string) hcl.Diagnostics {
 	if err != nil {
 		t.Fatal(err)
 	}
+	diags = diags.Extend(schemaDiags)
 
-	return diags.Extend(schemaDiags)
+	pathContext, err := st.PathContext(lang.Path{Path: fileName, LanguageID: languages.NomadJob.String()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, originDiags := range validation.UnreferencedOrigins(context.Background(), pathContext) {
+		diags = diags.Extend(originDiags)
+	}
+
+	return diags
 }

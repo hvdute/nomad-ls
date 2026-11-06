@@ -10,40 +10,553 @@
     ]
   },
   "invalid": {
+    "invalid/check-expose-wrong-type.nomad": [
+      {
+        "summary": "Invalid \"check\" block",
+        "detail": "`expose` requires an `http` or `grpc` check, but this check has type \"tcp\".",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 9,
+            "character": 8
+          },
+          "end": {
+            "line": 9,
+            "character": 23
+          }
+        },
+        "task": "VAL-03",
+        "reason": "expose is only valid for http and grpc checks."
+      }
+    ],
+    "invalid/check-grpc-without-port.nomad": [
+      {
+        "summary": "Invalid \"check\" block",
+        "detail": "A \"grpc\" check requires a `port`, either on the check or on the service.",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 5,
+            "character": 6
+          },
+          "end": {
+            "line": 5,
+            "character": 11
+          }
+        },
+        "task": "VAL-03",
+        "reason": "A gRPC check needs a port on the check or the service."
+      }
+    ],
+    "invalid/check-http-without-path.nomad": [
+      {
+        "summary": "Invalid \"check\" block",
+        "detail": "An HTTP check requires a `path` attribute.",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 12,
+            "character": 6
+          },
+          "end": {
+            "line": 12,
+            "character": 11
+          }
+        },
+        "task": "VAL-03",
+        "reason": "An HTTP check needs a path."
+      }
+    ],
+    "invalid/check-script-without-command.nomad": [
+      {
+        "summary": "Invalid \"check\" block",
+        "detail": "A script check requires a `command` attribute.",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 5,
+            "character": 6
+          },
+          "end": {
+            "line": 5,
+            "character": 11
+          }
+        },
+        "task": "VAL-03",
+        "reason": "A script check needs a command."
+      }
+    ],
+    "invalid/csi-volume-missing-modes.nomad": [
+      {
+        "summary": "Invalid \"volume\" block",
+        "detail": "A CSI volume requires the \"access_mode\" attribute.",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 2,
+            "character": 4
+          },
+          "end": {
+            "line": 2,
+            "character": 10
+          }
+        },
+        "task": "VAL-03",
+        "reason": "A CSI volume needs access_mode and attachment_mode."
+      },
+      {
+        "summary": "Invalid \"volume\" block",
+        "detail": "A CSI volume requires the \"attachment_mode\" attribute.",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 2,
+            "character": 4
+          },
+          "end": {
+            "line": 2,
+            "character": 10
+          }
+        },
+        "task": "VAL-03",
+        "reason": "A CSI volume needs access_mode and attachment_mode."
+      }
+    ],
+    "invalid/deprecated-field.nomad": [
+      {
+        "summary": "\"iops\" is deprecated",
+        "detail": "**Deprecated:** this attribute is deprecated and is only kept for compatibility with old job files.\n\nSpecifies the IOPS required by the task.",
+        "severity": "warning",
+        "range": {
+          "start": {
+            "line": 6,
+            "character": 8
+          },
+          "end": {
+            "line": 6,
+            "character": 12
+          }
+        },
+        "task": "VAL-04",
+        "reason": "Deprecated fields are warnings, not errors."
+      }
+    ],
+    "invalid/disconnect-both-durations.nomad": [
+      {
+        "summary": "Invalid \"disconnect\" block",
+        "detail": "`lost_after` and `stop_on_client_after` cannot be set in the same disconnect block.",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 4,
+            "character": 6
+          },
+          "end": {
+            "line": 4,
+            "character": 34
+          }
+        },
+        "task": "VAL-03",
+        "reason": "lost_after and stop_on_client_after are mutually exclusive."
+      }
+    ],
     "invalid/duplicate-attribute.nomad": [
       {
         "summary": "Attribute redefined",
-        "detail": "The argument \"datacenters\" was already set at duplicate-attribute.nomad:2,3-14. Each argument may be set only once."
+        "detail": "The argument \"datacenters\" was already set at duplicate-attribute.nomad:2,3-14. Each argument may be set only once.",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 2,
+            "character": 2
+          },
+          "end": {
+            "line": 2,
+            "character": 13
+          }
+        },
+        "task": "FND-04",
+        "reason": "The HCL parser rejects a duplicate attribute."
+      }
+    ],
+    "invalid/duplicate-group-label.nomad": [
+      {
+        "summary": "Duplicate block label",
+        "detail": "Two \"group\" blocks are named \"cache\"; block labels must be unique.",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 7,
+            "character": 8
+          },
+          "end": {
+            "line": 7,
+            "character": 15
+          }
+        },
+        "task": "VAL-03",
+        "reason": "Group labels must be unique within a job."
+      }
+    ],
+    "invalid/duplicate-task-label.nomad": [
+      {
+        "summary": "Duplicate block label",
+        "detail": "Two \"task\" blocks are named \"web\"; block labels must be unique.",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 6,
+            "character": 9
+          },
+          "end": {
+            "line": 6,
+            "character": 14
+          }
+        },
+        "task": "VAL-03",
+        "reason": "Task labels must be unique within a group."
+      }
+    ],
+    "invalid/duplicate-volume-label.nomad": [
+      {
+        "summary": "Duplicate block label",
+        "detail": "Two \"volume\" blocks are named \"data\"; block labels must be unique.",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 9,
+            "character": 11
+          },
+          "end": {
+            "line": 9,
+            "character": 17
+          }
+        },
+        "task": "VAL-03",
+        "reason": "Volume labels must be unique within a group."
       }
     ],
     "invalid/group-without-task.nomad": [
       {
         "summary": "Too few blocks specified for \"task\"",
-        "detail": "At least 1 block(s) are expected for \"task\""
+        "detail": "At least 1 block(s) are expected for \"task\"",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 3,
+            "character": 16
+          },
+          "end": {
+            "line": 5,
+            "character": 3
+          }
+        },
+        "task": "FND-04",
+        "reason": "A group must contain at least one task."
+      }
+    ],
+    "invalid/host-volume-csi-mode.nomad": [
+      {
+        "summary": "Invalid \"volume\" block",
+        "detail": "\"access_mode\" is only valid for CSI volumes, but this is a host volume.",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 5,
+            "character": 6
+          },
+          "end": {
+            "line": 5,
+            "character": 40
+          }
+        },
+        "task": "VAL-03",
+        "reason": "A host volume does not accept the CSI access_mode field."
+      }
+    ],
+    "invalid/invalid-enum.nomad": [
+      {
+        "summary": "Invalid attribute value",
+        "detail": "Incorrect value for attribute \"type\": \"services\" is not one of \"service\", \"system\", \"batch\" or \"sysbatch\".",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 1,
+            "character": 9
+          },
+          "end": {
+            "line": 1,
+            "character": 19
+          }
+        },
+        "task": "VAL-02",
+        "reason": "The value is not part of the job type enum."
+      }
+    ],
+    "invalid/max-run-duration-service-job.nomad": [
+      {
+        "summary": "Invalid \"group\" block",
+        "detail": "`max_run_duration` is only valid for `batch` and `sysbatch` jobs, but this job has type \"service\".",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 4,
+            "character": 4
+          },
+          "end": {
+            "line": 4,
+            "character": 27
+          }
+        },
+        "task": "VAL-03",
+        "reason": "max_run_duration is only valid for batch and sysbatch jobs."
       }
     ],
     "invalid/missing-job-name.nomad": [
       {
         "summary": "Not enough labels specified for \"job\"",
-        "detail": "All \"job\" blocks must have 1 label(s)"
+        "detail": "All \"job\" blocks must have 1 label(s)",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 0,
+            "character": 0
+          },
+          "end": {
+            "line": 0,
+            "character": 3
+          }
+        },
+        "task": "FND-04",
+        "reason": "A job block needs a name label."
+      }
+    ],
+    "invalid/resources-cpu-cores.nomad": [
+      {
+        "summary": "Invalid \"resources\" block",
+        "detail": "`cpu` and `cores` cannot be set in the same resources block.",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 7,
+            "character": 8
+          },
+          "end": {
+            "line": 7,
+            "character": 18
+          }
+        },
+        "task": "VAL-03",
+        "reason": "cpu and cores are mutually exclusive."
+      }
+    ],
+    "invalid/task-missing-driver.nomad": [
+      {
+        "summary": "Required attribute \"driver\" not specified",
+        "detail": "An attribute named \"driver\" is required here",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 2,
+            "character": 19
+          },
+          "end": {
+            "line": 3,
+            "character": 5
+          }
+        },
+        "task": "VAL-03",
+        "reason": "Every task needs a driver."
+      }
+    ],
+    "invalid/task-missing-label.nomad": [
+      {
+        "summary": "Not enough labels specified for \"task\"",
+        "detail": "All \"task\" blocks must have 1 label(s)",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 2,
+            "character": 4
+          },
+          "end": {
+            "line": 2,
+            "character": 8
+          }
+        },
+        "task": "VAL-03",
+        "reason": "Every task block needs a name label."
+      }
+    ],
+    "invalid/template-both-source-data.nomad": [
+      {
+        "summary": "Invalid \"template\" block",
+        "detail": "A template block must set exactly one of `source` or `data`, not both.",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 11,
+            "character": 8
+          },
+          "end": {
+            "line": 11,
+            "character": 35
+          }
+        },
+        "task": "VAL-03",
+        "reason": "A template must set exactly one of source or data."
+      }
+    ],
+    "invalid/template-script-without-command.nomad": [
+      {
+        "summary": "Invalid \"template\" block",
+        "detail": "`change_mode = \"script\"` requires a `change_script` block with a `command` attribute.",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 12,
+            "character": 8
+          },
+          "end": {
+            "line": 12,
+            "character": 30
+          }
+        },
+        "task": "VAL-03",
+        "reason": "change_mode = script needs a change_script command."
+      }
+    ],
+    "invalid/type-mismatch.nomad": [
+      {
+        "summary": "Incorrect attribute value type",
+        "detail": "Incorrect value for attribute \"datacenters\": list of string required.",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 1,
+            "character": 16
+          },
+          "end": {
+            "line": 1,
+            "character": 21
+          }
+        },
+        "task": "VAL-01",
+        "reason": "A string is not assignable to the list of strings type of datacenters."
       }
     ],
     "invalid/unclosed-block.nomad": [
       {
         "summary": "Unclosed configuration block",
-        "detail": "There is no closing brace for this block before the end of the file. This may be caused by incorrect brace nesting elsewhere in this file."
+        "detail": "There is no closing brace for this block before the end of the file. This may be caused by incorrect brace nesting elsewhere in this file.",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 0,
+            "character": 21
+          },
+          "end": {
+            "line": 0,
+            "character": 22
+          }
+        },
+        "task": "FND-04",
+        "reason": "The HCL parser requires a closing brace."
+      }
+    ],
+    "invalid/undeclared-variable.nomad": [
+      {
+        "summary": "No declaration found for \"var.dc\"",
+        "detail": "An input variable named \"dc\" is not declared in this file. Declare it in a \"variable\" or \"variables\" block, or pass it with -var-file when running the job.",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 1,
+            "character": 17
+          },
+          "end": {
+            "line": 1,
+            "character": 23
+          }
+        },
+        "task": "VAL-06",
+        "reason": "The input variable is not declared in this file."
       }
     ],
     "invalid/unknown-attribute.nomad": [
       {
         "summary": "Unexpected attribute",
-        "detail": "An attribute named \"datacenter\" is not expected here"
+        "detail": "An attribute named \"datacenter\" is not expected here",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 2,
+            "character": 2
+          },
+          "end": {
+            "line": 2,
+            "character": 23
+          }
+        },
+        "task": "FND-04",
+        "reason": "The schema reports an unexpected attribute."
       }
     ],
     "invalid/unknown-block.nomad": [
       {
         "summary": "Unexpected block",
-        "detail": "Blocks of type \"frobnicate\" are not expected here"
+        "detail": "Blocks of type \"frobnicate\" are not expected here",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 3,
+            "character": 2
+          },
+          "end": {
+            "line": 3,
+            "character": 12
+          }
+        },
+        "task": "FND-04",
+        "reason": "The schema reports an unexpected block."
+      }
+    ],
+    "invalid/unknown-driver.nomad": [
+      {
+        "summary": "Unknown task driver \"podman\"",
+        "detail": "\"podman\" is not a built-in Nomad task driver. The driver configuration is not validated. Built-in drivers are \"docker\", \"exec\", \"java\", \"qemu\", \"raw_exec\".",
+        "severity": "warning",
+        "range": {
+          "start": {
+            "line": 3,
+            "character": 15
+          },
+          "end": {
+            "line": 3,
+            "character": 23
+          }
+        },
+        "task": "VAL-04",
+        "reason": "Third-party drivers are accepted with a warning."
+      }
+    ],
+    "invalid/volume-per-alloc-sticky.nomad": [
+      {
+        "summary": "Invalid \"volume\" block",
+        "detail": "`per_alloc` and `sticky` cannot both be true.",
+        "severity": "error",
+        "range": {
+          "start": {
+            "line": 8,
+            "character": 6
+          },
+          "end": {
+            "line": 8,
+            "character": 28
+          }
+        },
+        "task": "VAL-03",
+        "reason": "per_alloc and sticky are mutually exclusive."
       }
     ]
   }
