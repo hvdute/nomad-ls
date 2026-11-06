@@ -135,7 +135,10 @@ func (s *Service) HandleTextDocumentCodeAction(ctx context.Context, params *prot
 		return nil, nil
 	}
 
-	bodySchema := languages.ToSchema(file.LanguageID())
+	bodySchema, err := languages.ToSchema(file.LanguageID())
+	if err != nil {
+		return nil, err
+	}
 	index := newCodeActionIndex(body, &bodySchema)
 	documentURI := locationURI(fileName)
 

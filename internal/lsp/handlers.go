@@ -253,14 +253,24 @@ func additionalCompletionText(edit lang.TextEdit, snippetSupport bool) string {
 
 func (s *Service) HandleTextDocumentDidOpen(ctx context.Context, params *protocol.DidOpenTextDocumentParams) (*[]protocol.Diagnostic, error) {
 	fileName := hcl2lsp.FileNameItem(params.TextDocument)
-	langID, err := languages.NewFromString(string(params.TextDocument.LanguageID))
+	src := []byte(params.TextDocument.Text)
+
+	langID, err := languages.Detect(string(params.TextDocument.LanguageID), fileName, src)
 	if err != nil {
-		return nil, err
+		s.logger.Warn("unsupported document",
+			slog.String("file", fileName),
+			slog.String("language_id", string(params.TextDocument.LanguageID)),
+			slog.String("error", err.Error()),
+		)
+
+		diags := []protocol.Diagnostic{unsupportedDocumentDiagnostic(err)}
+
+		return &diags, nil
 	}
 
 	newFile := store.NewDocument(langID)
 	newFile.SetVersion(params.TextDocument.Version)
-	_, parseDiags := newFile.ParseHCL([]byte(params.TextDocument.Text), fileName)
+	_, parseDiags := newFile.ParseHCL(src, fileName)
 	file := s.store.AddFile(fileName, newFile)
 
 	diags, err := s.validateDocument(ctx, fileName, file, parseDiags)
@@ -269,6 +279,21 @@ func (s *Service) HandleTextDocumentDidOpen(ctx context.Context, params *protoco
 	}
 
 	return &diags, nil
+}
+
+// unsupportedDocumentDiagnostic tells the user that nomad-ls does not know
+// how to handle the document. It replaces the job diagnostics that an
+// unknown file used to receive.
+func unsupportedDocumentDiagnostic(err error) protocol.Diagnostic {
+	return protocol.Diagnostic{
+		Range: protocol.Range{
+			Start: protocol.Position{Line: 0, Character: 0},
+			End:   protocol.Position{Line: 0, Character: 0},
+		},
+		Severity: protocol.DiagnosticSeverityWarning,
+		Source:   "nomad-ls",
+		Message:  "nomad-ls: " + err.Error(),
+	}
 }
 
 func (s *Service) HandleTextDocumentDidChange(ctx context.Context, params *protocol.DidChangeTextDocumentParams) (*[]protocol.Diagnostic, error) {

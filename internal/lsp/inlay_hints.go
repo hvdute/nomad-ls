@@ -55,7 +55,10 @@ func (s *Service) HandleTextDocumentInlayHint(ctx context.Context, params *inlay
 	}
 
 	src := file.Content()
-	bodySchema := languages.ToSchema(file.LanguageID())
+	bodySchema, err := languages.ToSchema(file.LanguageID())
+	if err != nil {
+		return nil, err
+	}
 
 	hints := make([]inlayHint, 0)
 	collectInlayHints(body, &bodySchema, params.Range, src, &hints)

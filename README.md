@@ -27,6 +27,28 @@ Regenerate the spec manifest from a Nomad checkout at the pinned tag:
 $ go run ./tools/specgen -nomad-dir /path/to/nomad
 ```
 
+### Supported files
+
+`nomad-ls` detects the document kind in this order: the language identifier the client
+sends, the file suffix, and then the document content. A generic identifier such as `hcl`
+therefore falls back to the file name or the content; `agent.hcl`, for example, is
+recognized as an agent configuration.
+
+| Document kind        | Suffixes                                                   |
+| -------------------- | ---------------------------------------------------------- |
+| Job                  | `.nomad`, `.nomad.hcl`, `.nomad.json`, `.json`             |
+| Agent configuration  | `.nomad.agent`                                             |
+| ACL policy           | `.nomad.acl`                                               |
+| Namespace            | `.nomad.ns`                                                |
+| Node pool            | `.nomad.np`                                                |
+| Resource quota       | `.nomad.rq`                                                |
+| CSI volume           | `.nomad.csi`                                               |
+| Dynamic host volume  | `.nomad.dyn`                                               |
+| Variable file        | `.nomad.var`, `.nomad.vars`, `.vars.hcl`                   |
+
+A file that matches no supported kind is reported as unsupported. It does not receive
+job diagnostics.
+
 ### Building
 
 ```shell

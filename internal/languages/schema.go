@@ -17,9 +17,12 @@ var schemaMap = map[LanguageID]*hclSchema.BodySchema{
 	NomadVariable:          schema.NomadVariable,
 }
 
-func ToSchema(lang LanguageID) hclSchema.BodySchema {
+// ToSchema returns the body schema for a document kind. There is no fallback:
+// an unknown kind reports an error instead of receiving the job schema.
+func ToSchema(lang LanguageID) (hclSchema.BodySchema, error) {
 	if schema, ok := schemaMap[lang]; ok {
-		return *schema
+		return *schema, nil
 	}
-	return *schema.NomadJob
+
+	return hclSchema.BodySchema{}, &UnsupportedFileError{LanguageID: string(lang)}
 }

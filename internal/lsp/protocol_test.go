@@ -7,6 +7,7 @@ import (
 	"flag"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -411,6 +412,47 @@ func clientCapabilities() map[string]interface{} {
 			"configuration":         true,
 			"didChangeWatchedFiles": map[string]interface{}{},
 		},
+	}
+}
+
+func TestProtocolUnsupportedFilePublishesWarning(t *testing.T) {
+	ctx := context.Background()
+	server := testserver.Start(t)
+
+	if _, err := server.Initialize(ctx, clientCapabilitiesWithoutPull()); err != nil {
+		t.Fatal(err)
+	}
+
+	unsupportedURI := protocol.DocumentURI(uri.File(filepath.Join(t.TempDir(), "notes.txt")))
+	if err := server.DidOpen(ctx, unsupportedURI, "plaintext", "just some notes"); err != nil {
+		t.Fatal(err)
+	}
+
+	diagnostics, ok := server.NextDiagnostics(2 * time.Second)
+	if !ok {
+		t.Fatal("no diagnostics for the unsupported file")
+	}
+	if len(diagnostics.Diagnostics) != 1 {
+		t.Fatalf("got %d diagnostics, want 1: %v", len(diagnostics.Diagnostics), diagnostics.Diagnostics)
+	}
+	if !strings.Contains(diagnostics.Diagnostics[0].Message, "unsupported file kind") {
+		t.Errorf("message %q does not mention the unsupported file kind", diagnostics.Diagnostics[0].Message)
+	}
+
+	// An unsupported notification must not close the connection.
+	jobURI := protocol.DocumentURI(uri.File(filepath.Join(t.TempDir(), "job.nomad")))
+	if err := server.DidOpen(ctx, jobURI, "nomad-job", protocolSource); err != nil {
+		t.Fatal(err)
+	}
+
+	var hover protocol.Hover
+	if err := server.Call(ctx, protocol.MethodTextDocumentHover, protocol.HoverParams{
+		TextDocumentPositionParams: protocol.TextDocumentPositionParams{
+			TextDocument: protocol.TextDocumentIdentifier{URI: jobURI},
+			Position:     protocol.Position{Line: 4, Character: 4},
+		},
+	}, &hover); err != nil {
+		t.Fatalf("request after an unsupported file failed: %v", err)
 	}
 }
 

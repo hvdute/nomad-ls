@@ -21,9 +21,15 @@ The schemas model the Nomad specification of the release pinned in
 - Driver support (docker, exec, raw_exec, qemu, java)
 - Supported document kinds: job, agent, ACL, namespace, node pool, resource quota,
   CSI volume, dynamic host volume, and Nomad Variables
+- File-kind detection from the client language identifier, the file suffix, and the
+  document content. See the file-suffix table in `README.md`.
+- Files that match no supported kind are reported as unsupported instead of being
+  validated against the job schema
 
 ## Known limitations
 
 - The server is offline: it does not query a Nomad cluster, plugins, or node state.
 - Only the built-in driver configurations are modeled.
-- JSON job specifications and `-var-file` files are not supported yet.
+- JSON job specifications are parsed with the HCL parser and are not supported yet.
+- Variable files are recognized as documents, but they are not loaded into the job
+  that references them yet.

@@ -1,5 +1,10 @@
 package languages
 
+import (
+	"errors"
+	"fmt"
+)
+
 type LanguageID string
 
 const (
@@ -14,7 +19,31 @@ const (
 	NomadVariable          LanguageID = "nomad-variable"
 )
 
-var langs = map[string]LanguageID{
+// ErrUnsupportedFileKind is returned when a document cannot be mapped to a
+// supported Nomad document kind.
+var ErrUnsupportedFileKind = errors.New("unsupported file kind")
+
+// UnsupportedFileError reports a document whose kind could not be detected.
+type UnsupportedFileError struct {
+	Filename   string
+	LanguageID string
+}
+
+func (e *UnsupportedFileError) Error() string {
+	if e.Filename == "" {
+		return fmt.Sprintf("%s: language id %q is not supported", ErrUnsupportedFileKind, e.LanguageID)
+	}
+
+	return fmt.Sprintf("%s: %q is not a supported Nomad file", ErrUnsupportedFileKind, e.Filename)
+}
+
+func (e *UnsupportedFileError) Is(target error) bool {
+	return target == ErrUnsupportedFileKind
+}
+
+// languageIDs maps the language identifiers announced by clients to the
+// document kind they describe.
+var languageIDs = map[string]LanguageID{
 	"nomad-acl":                 NomadACL,
 	"nomad-agent":               NomadAgent,
 	"nomad-csi-volume":          NomadCSIVolume,
@@ -30,13 +59,12 @@ func (l LanguageID) String() string {
 	return string(l)
 }
 
-func NewFromString(id string) (LanguageID, error) {
-	if val, ok := langs[id]; ok {
-		return val, nil
-	}
+// FromString returns the language ID for a known client language identifier.
+// Unknown identifiers, including the generic "hcl" and "plaintext" ones, are
+// reported as not known so that the caller can fall back to other detection
+// methods.
+func FromString(id string) (LanguageID, bool) {
+	lang, ok := languageIDs[id]
 
-	// TODO: remove this in the future
-	return NomadJob, nil
-
-	// return "", fmt.Errorf("LanguageID: \"%s\" is not a valid language id", id)
+	return lang, ok
 }

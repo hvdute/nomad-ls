@@ -17,7 +17,10 @@ var _ decoder.PathReader = (*Store)(nil)
 // PathContext implements [decoder.PathReader].
 func (p *Store) PathContext(path lang.Path) (*decoder.PathContext, error) {
 	langID := languages.LanguageID(path.LanguageID)
-	langSchema := languages.ToSchema(langID)
+	langSchema, err := languages.ToSchema(langID)
+	if err != nil {
+		return nil, err
+	}
 
 	file, err := p.GetFile(path.Path)
 	if err != nil {
