@@ -8,6 +8,9 @@ import (
 )
 
 var GroupSchema = &schema.BodySchema{
+	DocsLink: &schema.DocsLink{
+		URL: "https://developer.hashicorp.com/nomad/docs/job-specification/group",
+	},
 	Attributes: map[string]*schema.AttributeSchema{
 		"count": {
 			Description: lang.Markdown("Specifies the number of instances that should be running under for this group. This value must be non-negative. This defaults to the `min` value specified in the [`scaling`](https://developer.hashicorp.com/nomad/docs/job-specification/scaling) block, if present; otherwise, this defaults to `1`."),
@@ -30,6 +33,41 @@ var GroupSchema = &schema.BodySchema{
 				schema.AnyExpression{OfType: cty.String},
 			},
 			IsOptional: true,
+		},
+		"max_run_duration": {
+			Description: lang.Markdown("Specifies the maximum duration a task group is allowed to run before Nomad stops it. This is only valid for `batch` and `sysbatch` jobs, and the value is a duration string such as `\"1h\"` or `\"30m\"`. See the [group block documentation](https://developer.hashicorp.com/nomad/docs/job-specification/group#max_run_duration) for more details."),
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.String},
+				schema.AnyExpression{OfType: cty.String},
+			},
+			IsOptional: true,
+		},
+		"max_client_disconnect": {
+			Description: lang.Markdown("**Deprecated:** this attribute is deprecated since Nomad 1.8 and ignored since Nomad 1.10. Use [`disconnect.lost_after`](https://developer.hashicorp.com/nomad/docs/job-specification/disconnect#lost-after) instead.\n\nSpecifies the maximum duration a client can be disconnected before Nomad considers the allocation lost."),
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.String},
+				schema.AnyExpression{OfType: cty.String},
+			},
+			IsOptional:   true,
+			IsDeprecated: true,
+		},
+		"stop_after_client_disconnect": {
+			Description: lang.Markdown("**Deprecated:** this attribute is deprecated since Nomad 1.8 and ignored since Nomad 1.10. Use [`disconnect.stop_on_client_after`](https://developer.hashicorp.com/nomad/docs/job-specification/disconnect#stop-after) instead.\n\nSpecifies the duration after which a disconnected client stops its allocations."),
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.String},
+				schema.AnyExpression{OfType: cty.String},
+			},
+			IsOptional:   true,
+			IsDeprecated: true,
+		},
+		"prevent_reschedule_on_lost": {
+			Description: lang.Markdown("**Deprecated:** this attribute is deprecated since Nomad 1.8 and ignored since Nomad 1.10. Use [`disconnect.replace`](https://developer.hashicorp.com/nomad/docs/job-specification/disconnect#replace) instead.\n\nSpecifies whether Nomad is prevented from rescheduling an allocation after the client that runs it is lost."),
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.Bool},
+				schema.AnyExpression{OfType: cty.Bool},
+			},
+			IsOptional:   true,
+			IsDeprecated: true,
 		},
 	},
 	Blocks: map[string]*schema.BlockSchema{

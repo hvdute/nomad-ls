@@ -86,38 +86,10 @@
     },
     {
       "body": "job.group",
-      "field": "max_client_disconnect",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-01"
-    },
-    {
-      "body": "job.group",
-      "field": "max_run_duration",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-01"
-    },
-    {
-      "body": "job.group",
-      "field": "prevent_reschedule_on_lost",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-01"
-    },
-    {
-      "body": "job.group",
       "field": "secret",
       "kind": "extra_in_schema",
       "reason": "Job groups have no `secret` block in Nomad; secrets belong to tasks.",
       "task": "SPEC-09"
-    },
-    {
-      "body": "job.group",
-      "field": "stop_after_client_disconnect",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-01"
     },
     {
       "body": "job.group",
