@@ -3,6 +3,8 @@ package store
 import (
 	"errors"
 	"sync"
+
+	"github.com/hashicorp/hcl-lang/decoder"
 )
 
 // Store holds open documents and the workspace index. All methods are safe
@@ -22,6 +24,24 @@ type Store struct {
 
 	// validation selects the enabled validator groups.
 	validation ValidationSettings
+
+	// indexRevision changes whenever the workspace index changes.
+	indexRevision uint64
+
+	// settingsRevision changes whenever the validator settings change.
+	settingsRevision uint64
+
+	// pathContexts caches the decoder path context per document. The entry is
+	// invalidated by the document, index, and settings revisions.
+	pathContexts map[string]cachedPathContext
+}
+
+type cachedPathContext struct {
+	documentRevision   uint64
+	referencesRevision uint64
+	indexRevision      uint64
+	settingsRevision   uint64
+	context            *decoder.PathContext
 }
 
 // ValidationSettings selects the validator groups that run for a document.
@@ -46,19 +66,36 @@ func DefaultValidationSettings() ValidationSettings {
 	}
 }
 
+// Revisions reports the workspace index and validator settings revisions.
+// They change whenever data that contributes to validation changes.
+func (s *Store) Revisions() (uint64, uint64) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	return s.indexRevision, s.settingsRevision
+}
+
 // SetValidationSettings replaces the enabled validator groups.
 func (s *Store) SetValidationSettings(settings ValidationSettings) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	s.validation = settings
+	s.settingsRevision++
+}
+
+func (s *Store) dropPathContexts() {
+	for path := range s.pathContexts {
+		delete(s.pathContexts, path)
+	}
 }
 
 func NewStore() Store {
 	return Store{
-		files:      make(map[string]*Document),
-		index:      make(map[string]*IndexedFile),
-		validation: DefaultValidationSettings(),
+		files:        make(map[string]*Document),
+		index:        make(map[string]*IndexedFile),
+		validation:   DefaultValidationSettings(),
+		pathContexts: make(map[string]cachedPathContext),
 	}
 }
 
@@ -87,6 +124,7 @@ func (s *Store) RemoveFile(path string) {
 	defer s.mu.Unlock()
 
 	delete(s.files, path)
+	delete(s.pathContexts, path)
 }
 
 func (s *Store) Contains(path string) bool {

@@ -21,6 +21,12 @@ type Document struct {
 	Language languages.LanguageID
 	Version  int32
 
+	// revision changes whenever the parsed content or the version changes.
+	// referencesRevision changes whenever the collected references change.
+	// Both are used to invalidate derived data.
+	revision           uint64
+	referencesRevision uint64
+
 	src []byte
 
 	mu sync.RWMutex
@@ -55,6 +61,25 @@ func (f *Document) SetVersion(version int32) {
 	defer f.mu.Unlock()
 
 	f.Version = version
+	f.revision++
+}
+
+// Revision reports the current revision of the parsed document. It changes on
+// every content or version update.
+func (f *Document) Revision() uint64 {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+
+	return f.revision
+}
+
+// ReferencesRevision reports the revision of the collected references. It
+// changes whenever the references are updated.
+func (f *Document) ReferencesRevision() uint64 {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+
+	return f.referencesRevision
 }
 
 func (f *Document) GetVersion() int32 {
@@ -79,6 +104,7 @@ func (f *Document) ParseHCL(src []byte, filename string) (*hcl.File, hcl.Diagnos
 	f.mu.Lock()
 	f.HCLFile = file
 	f.src = src
+	f.revision++
 	f.mu.Unlock()
 
 	return file, diags
@@ -90,6 +116,7 @@ func (f *Document) UpdateHCL(src []byte, filename string) (*hcl.File, hcl.Diagno
 	f.mu.Lock()
 	f.HCLFile = file
 	f.src = src
+	f.revision++
 	f.mu.Unlock()
 
 	return file, diags
@@ -122,6 +149,7 @@ func (f *Document) UpdateContent(filename string, update func(src []byte) []byte
 
 	f.HCLFile = file
 	f.src = src
+	f.revision++
 
 	return file, diags
 }
@@ -143,6 +171,7 @@ func (f *Document) UpdateReferences(pathDecoder *decoder.PathDecoder, fileName s
 	f.mu.Lock()
 	f.RefTargets = targets
 	f.RefOrigins = origins
+	f.referencesRevision++
 	f.mu.Unlock()
 
 	return nil

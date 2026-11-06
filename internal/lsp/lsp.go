@@ -32,6 +32,7 @@ type Service struct {
 	client            clientCapabilities
 	settings          config.Config
 	lastDiagnostics   map[protocol.DocumentURI]string
+	validations       map[string]cachedValidation
 	shutdownRequested bool
 	exitCode          int
 	exited            chan struct{}
@@ -48,8 +49,20 @@ func New(con jsonrpc2.Conn, logger slog.Logger) *Service {
 		debounce:        config.DefaultDebounce,
 		timers:          make(map[protocol.DocumentURI]*time.Timer),
 		lastDiagnostics: make(map[protocol.DocumentURI]string),
+		validations:     make(map[string]cachedValidation),
 		exited:          make(chan struct{}),
 	}
+}
+
+// cachedValidation is a validation result and the revisions it was produced
+// from. A result is only reused while the document, the workspace index, and
+// the validator settings are unchanged.
+type cachedValidation struct {
+	documentRevision   uint64
+	referencesRevision uint64
+	indexRevision      uint64
+	settingsRevision   uint64
+	diagnostics        []protocol.Diagnostic
 }
 
 // ExitChannel is closed when the client sends the exit notification.

@@ -389,7 +389,25 @@ func (s *Service) HandleTextDocumentDidSave(ctx context.Context, params *protoco
 
 // validateDocument runs the full validation pipeline for one document:
 // reference validation, the missing-declaration check and schema validation.
+// The result is cached while the document, the workspace index, and the
+// validator settings are unchanged.
 func (s *Service) validateDocument(ctx context.Context, fileName string, file *store.Document, parseDiags hcl.Diagnostics) ([]protocol.Diagnostic, error) {
+	documentRevision := file.Revision()
+	referencesRevision := file.ReferencesRevision()
+	indexRevision, settingsRevision := s.store.Revisions()
+
+	s.mu.RLock()
+	cached, cacheable := s.validations[fileName]
+	s.mu.RUnlock()
+
+	if cacheable && parseDiags == nil &&
+		cached.documentRevision == documentRevision &&
+		cached.referencesRevision == referencesRevision &&
+		cached.indexRevision == indexRevision &&
+		cached.settingsRevision == settingsRevision {
+		return cached.diagnostics, nil
+	}
+
 	langPath := lang.Path{
 		Path:       fileName,
 		LanguageID: string(file.LanguageID()),
@@ -439,7 +457,21 @@ func (s *Service) validateDocument(ctx context.Context, fileName string, file *s
 		slog.Int("diagnostics", len(diags)),
 	)
 
-	return hcl2lsp.DiagnosticsWithSource(diags, file.Content()), nil
+	result := hcl2lsp.DiagnosticsWithSource(diags, file.Content())
+
+	if parseDiags == nil && file.Revision() == documentRevision {
+		s.mu.Lock()
+		s.validations[fileName] = cachedValidation{
+			documentRevision:   documentRevision,
+			referencesRevision: file.ReferencesRevision(),
+			indexRevision:      indexRevision,
+			settingsRevision:   settingsRevision,
+			diagnostics:        result,
+		}
+		s.mu.Unlock()
+	}
+
+	return result, nil
 }
 
 func (s *Service) HandleTextDocumentDidClose(ctx context.Context, params *protocol.DidCloseTextDocumentParams) error {

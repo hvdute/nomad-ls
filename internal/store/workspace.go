@@ -83,6 +83,8 @@ func (s *Store) SetWorkspaceFolders(folders []string) {
 		}
 		indexed.Folder = folder
 	}
+
+	s.indexRevision++
 }
 
 // AddWorkspaceFolder adds a folder to the workspace and reports whether it
@@ -103,6 +105,7 @@ func (s *Store) AddWorkspaceFolder(folder string) bool {
 	}
 
 	s.folders = append(s.folders, folder)
+	s.indexRevision++
 
 	return true
 }
@@ -127,6 +130,8 @@ func (s *Store) RemoveWorkspaceFolder(folder string) {
 			delete(s.index, filePath)
 		}
 	}
+
+	s.indexRevision++
 }
 
 // WorkspaceFolders returns a copy of the indexed workspace folders.
@@ -156,6 +161,7 @@ func (s *Store) SetVariableFilePatterns(patterns []string) {
 	defer s.mu.Unlock()
 
 	s.variableFilePatterns = valid
+	s.indexRevision++
 }
 
 // VariableFilePatterns returns the effective variable file patterns.
@@ -256,6 +262,7 @@ func (s *Store) IndexFile(filePath string) error {
 			Language:        language,
 			VariableTargets: variableTargets(filePath, src),
 		}
+		s.indexRevision++
 
 		return nil
 	}
@@ -316,6 +323,7 @@ func (s *Store) IndexFile(filePath string) error {
 		Language:        language,
 		VariableTargets: variableTargets(filePath, src),
 	}
+	s.indexRevision++
 
 	return nil
 }
@@ -325,7 +333,10 @@ func (s *Store) RemoveIndexedFile(filePath string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	delete(s.index, filePath)
+	if _, ok := s.index[filePath]; ok {
+		delete(s.index, filePath)
+		s.indexRevision++
+	}
 }
 
 // VariableTargets returns the var.* reference targets declared in the

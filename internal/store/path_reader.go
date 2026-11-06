@@ -14,15 +14,53 @@ import (
 
 var _ decoder.PathReader = (*Store)(nil)
 
-// PathContext implements [decoder.PathReader].
+// PathContext implements [decoder.PathReader]. It returns a cached context
+// while the document, the workspace index, and the validator settings are
+// unchanged.
 func (p *Store) PathContext(path lang.Path) (*decoder.PathContext, error) {
-	langID := languages.LanguageID(path.LanguageID)
-	langSchema, err := languages.ToSchema(langID)
+	file, err := p.GetFile(path.Path)
 	if err != nil {
 		return nil, err
 	}
 
-	file, err := p.GetFile(path.Path)
+	documentRevision := file.Revision()
+	referencesRevision := file.ReferencesRevision()
+
+	p.mu.RLock()
+	cached, ok := p.pathContexts[path.Path]
+	indexRevision := p.indexRevision
+	settingsRevision := p.settingsRevision
+	p.mu.RUnlock()
+
+	if ok && cached.documentRevision == documentRevision &&
+		cached.referencesRevision == referencesRevision &&
+		cached.indexRevision == indexRevision && cached.settingsRevision == settingsRevision {
+		return cached.context, nil
+	}
+
+	context, err := p.buildPathContext(path, file)
+	if err != nil {
+		return nil, err
+	}
+
+	p.mu.Lock()
+	if p.indexRevision == indexRevision && p.settingsRevision == settingsRevision {
+		p.pathContexts[path.Path] = cachedPathContext{
+			documentRevision:   documentRevision,
+			referencesRevision: referencesRevision,
+			indexRevision:      indexRevision,
+			settingsRevision:   settingsRevision,
+			context:            context,
+		}
+	}
+	p.mu.Unlock()
+
+	return context, nil
+}
+
+func (p *Store) buildPathContext(path lang.Path, file *Document) (*decoder.PathContext, error) {
+	langID := languages.LanguageID(path.LanguageID)
+	langSchema, err := languages.ToSchema(langID)
 	if err != nil {
 		return nil, err
 	}
