@@ -212,38 +212,10 @@
     },
     {
       "body": "job.group.service",
-      "field": "check_restart",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this block; the schema does not model it.",
-      "task": "SPEC-05"
-    },
-    {
-      "body": "job.group.service",
       "field": "tagged_addresses",
       "kind": "shape_mismatch",
       "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
       "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.service.check",
-      "field": "advertise",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-05"
-    },
-    {
-      "body": "job.group.service.check",
-      "field": "header",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this block; the schema does not model it.",
-      "task": "SPEC-05"
-    },
-    {
-      "body": "job.group.service.check",
-      "field": "notes",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-05"
     },
     {
       "body": "job.group.service.connect.gateway.ingress.listener.service.request_headers",
@@ -555,38 +527,10 @@
     },
     {
       "body": "job.group.task.service",
-      "field": "check_restart",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this block; the schema does not model it.",
-      "task": "SPEC-05"
-    },
-    {
-      "body": "job.group.task.service",
       "field": "tagged_addresses",
       "kind": "shape_mismatch",
       "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
       "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.task.service.check",
-      "field": "advertise",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-05"
-    },
-    {
-      "body": "job.group.task.service.check",
-      "field": "header",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this block; the schema does not model it.",
-      "task": "SPEC-05"
-    },
-    {
-      "body": "job.group.task.service.check",
-      "field": "notes",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-05"
     },
     {
       "body": "job.group.task.service.connect.gateway.ingress.listener.service.request_headers",

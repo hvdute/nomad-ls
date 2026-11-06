@@ -8,6 +8,9 @@ import (
 )
 
 var ServiceSchema = &schema.BodySchema{
+	DocsLink: &schema.DocsLink{
+		URL: "https://developer.hashicorp.com/nomad/docs/job-specification/service",
+	},
 	Attributes: map[string]*schema.AttributeSchema{
 		"provider": {
 			Description:  lang.Markdown("Specifies the service registration provider to use for service registrations. Valid options are either `consul` or `nomad`. All services within a single task group must utilise the same provider value."),
@@ -98,7 +101,11 @@ var ServiceSchema = &schema.BodySchema{
 			Description:  lang.Markdown("Specifies which address (host, alloc, alloc_ipv6 or driver-specific) this service should advertise. See [below for examples.](https://developer.hashicorp.com/nomad/docs/job-specification/service#using-driver-address-mode) Valid options are:\n\n- [`alloc`](https://developer.hashicorp.com/nomad/docs/job-specification/service#alloc-1) - For allocations which create a network namespace, this address mode uses the IP address inside the namespace. Can only be used with \"bridge\" and \"cni\" [networking modes](https://developer.hashicorp.com/nomad/docs/job-specification/network#mode). A numeric port may be specified for situations where no port mapping is necessary. This mode can only be set for services which are defined in a \"group\" block.\n- [`alloc_ipv6`](https://developer.hashicorp.com/nomad/docs/job-specification/service#alloc_ipv6-1) - Same as `alloc` but use the IPv6 address in case of dual-stack or IPv6-only.\n- [`auto`](https://developer.hashicorp.com/nomad/docs/job-specification/service#auto) - Allows the driver to determine whether the host or driver address should be used. Defaults to `host` and only implemented by Docker. If you use a Docker network plugin such as weave, Docker will automatically use its address.\n- [`driver`](https://developer.hashicorp.com/nomad/docs/job-specification/service#driver-1) - Use the IP specified by the driver, and the port specified in a port map. A numeric port may be specified since port maps aren't required by all network plugins. Useful for advertising SDN and overlay network addresses. Task will fail if driver network cannot be determined. Only implemented for Docker. This mode can only be set for services which are defined in a \"task\" block.\n- [`host`](https://developer.hashicorp.com/nomad/docs/job-specification/service#host-1) - Use the host IP and port."),
 			DefaultValue: schema.DefaultValue{Value: cty.StringVal("auto")},
 			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
+				schema.LiteralValue{Value: cty.StringVal("auto")},
+				schema.LiteralValue{Value: cty.StringVal("host")},
+				schema.LiteralValue{Value: cty.StringVal("alloc")},
+				schema.LiteralValue{Value: cty.StringVal("alloc_ipv6")},
+				schema.LiteralValue{Value: cty.StringVal("driver")},
 				schema.AnyExpression{OfType: cty.String},
 			},
 			IsOptional: true,
@@ -116,7 +123,9 @@ var ServiceSchema = &schema.BodySchema{
 			Description:  lang.Markdown("Specifies how checks should be evaluated when determining deployment health (including a job's initial deployment). This allows job submitters to define certain checks as readiness checks, progressing a deployment even if the Service's checks are not yet healthy. Checks inherit the Service's value by default. The check status is not altered in Consul and is only used to determine the check's health during an update.\n\n- [`require_healthy`](https://developer.hashicorp.com/nomad/docs/job-specification/service#require_healthy) - In order for Nomad to consider the check healthy during an update it must report as healthy.\n[`ignore_warnings`](https://developer.hashicorp.com/nomad/docs/job-specification/service#ignore_warnings) - If a Service Check reports as warning, Nomad will treat the check as healthy. The Check will still be in a warning state in Consul.\n- [`ignore`](https://developer.hashicorp.com/nomad/docs/job-specification/service#ignore) - Any status will be treated as healthy.\n\n**Caveat:** `on_update` is only compatible with certain [`check_restart`](https://developer.hashicorp.com/nomad/docs/job-specification/check_restart) configurations. `on_update = \"ignore_warnings\"` requires that `check_restart.ignore_warnings = true`. `check_restart` can however specify `ignore_warnings = true` with `on_update = \"require_healthy\"`. If `on_update` is set to `ignore`, `check_restart` must be omitted entirely."),
 			DefaultValue: schema.DefaultValue{Value: cty.StringVal("require_healthy")},
 			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
+				schema.LiteralValue{Value: cty.StringVal("require_healthy")},
+				schema.LiteralValue{Value: cty.StringVal("ignore_warnings")},
+				schema.LiteralValue{Value: cty.StringVal("ignore")},
 				schema.AnyExpression{OfType: cty.String},
 			},
 			IsOptional: true,
@@ -126,6 +135,10 @@ var ServiceSchema = &schema.BodySchema{
 		"check": {
 			Description: lang.PlainText("Specifies a health check associated with the service. This can be specified multiple times to define multiple checks for the service. At this time, a check using the Nomad provider supports `tcp` and `http` checks. The Consul integration supports the `grpc`, `http`, `script`1, and `tcp` checks."),
 			Body:        CheckSchema,
+		},
+		"check_restart": {
+			Description: lang.Markdown("Sets a default `check_restart` policy for every check in this service. Each check inherits these values unless the check defines its own `check_restart` block.\n\nThis is an undocumented API field: it is accepted by Nomad but is not described in the job specification documentation. See the [`check_restart`](https://developer.hashicorp.com/nomad/docs/job-specification/check_restart) block documentation for the body."),
+			Body:        CheckRestartSchema,
 		},
 		"weights": {
 			Description: lang.PlainText("Specifies how a service instance is weighted in a DNS SRV request based on the service's health status, as described in the Consul [weights](https://developer.hashicorp.com/consul/docs/services/configuration/services-configuration-reference#weights) documentation. Only available where `provider = \"consul\"` The `weight` block supports the following fields:\n\n- `passing`: 1 - The weight of services in passing state.\n- `warning`: 1 - The weight of services in warning state."),
