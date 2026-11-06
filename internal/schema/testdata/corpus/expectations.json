@@ -1,0 +1,86 @@
+{
+  "valid": {
+    "authored/multiregion.nomad": [
+      {
+        "summary": "Too many labels specified for \"region\"",
+        "detail": "Only 0 label(s) are expected for \"region\" blocks",
+        "task": "SPEC-09",
+        "reason": "The multiregion region block is missing its name label in the schema."
+      }
+    ],
+    "authored/resources-device.nomad": [
+      {
+        "summary": "Unexpected attribute",
+        "detail": "An attribute named \"secrets\" is not expected here",
+        "task": "SPEC-02",
+        "reason": "The schema models the Nomad field as `secret` instead of `secrets`."
+      }
+    ],
+    "authored/update-disconnect.nomad": [
+      {
+        "summary": "Unexpected attribute",
+        "detail": "An attribute named \"health_check\" is not expected here",
+        "task": "SPEC-08",
+        "reason": "The schema models `migrate.health_check` as `health_checks`."
+      }
+    ]
+  },
+  "invalid": {
+    "invalid/duplicate-attribute.nomad": [
+      {
+        "summary": "Attribute redefined",
+        "detail": "The argument \"datacenters\" was already set at duplicate-attribute.nomad:2,3-14. Each argument may be set only once."
+      },
+      {
+        "summary": "Too few blocks specified for \"group\"",
+        "detail": "At least 1 block(s) are expected for \"group\""
+      }
+    ],
+    "invalid/group-without-task.nomad": [
+      {
+        "summary": "Too few blocks specified for \"task\"",
+        "detail": "At least 1 block(s) are expected for \"task\""
+      }
+    ],
+    "invalid/missing-job-name.nomad": [
+      {
+        "summary": "Not enough labels specified for \"job\"",
+        "detail": "All \"job\" blocks must have 1 label(s)"
+      },
+      {
+        "summary": "Too few blocks specified for \"group\"",
+        "detail": "At least 1 block(s) are expected for \"group\""
+      }
+    ],
+    "invalid/unclosed-block.nomad": [
+      {
+        "summary": "Unclosed configuration block",
+        "detail": "There is no closing brace for this block before the end of the file. This may be caused by incorrect brace nesting elsewhere in this file."
+      },
+      {
+        "summary": "Too few blocks specified for \"group\"",
+        "detail": "At least 1 block(s) are expected for \"group\""
+      }
+    ],
+    "invalid/unknown-attribute.nomad": [
+      {
+        "summary": "Unexpected attribute",
+        "detail": "An attribute named \"datacenter\" is not expected here"
+      },
+      {
+        "summary": "Too few blocks specified for \"group\"",
+        "detail": "At least 1 block(s) are expected for \"group\""
+      }
+    ],
+    "invalid/unknown-block.nomad": [
+      {
+        "summary": "Unexpected block",
+        "detail": "Blocks of type \"frobnicate\" are not expected here"
+      },
+      {
+        "summary": "Too few blocks specified for \"group\"",
+        "detail": "At least 1 block(s) are expected for \"group\""
+      }
+    ]
+  }
+}

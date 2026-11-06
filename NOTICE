@@ -1,0 +1,41 @@
+nomad-ls
+========
+
+Third-party material
+--------------------
+
+The job specification files under
+`internal/schema/testdata/corpus/upstream/demo/` are copied from the
+HashiCorp Nomad repository at tag v2.1.1 (commit
+d0f21042997689c7690421ede8849be694e2ce46).
+
+They are licensed under the Mozilla Public License, version 2.0
+(MPL-2.0). The original copyright and SPDX headers are retained in each
+file, and the upstream license text is included at
+`internal/schema/testdata/corpus/upstream/demo/LICENSE`.
+
+Vendored files:
+
+- demo/snapshotagent/snapshot-agent.nomad.hcl
+- demo/csi/ceph-csi-plugin/ceph.nomad
+- demo/csi/ceph-csi-plugin/plugin-cephrbd-controller-vagrant.nomad
+- demo/csi/ceph-csi-plugin/plugin-cephrbd-controller.nomad
+- demo/csi/ceph-csi-plugin/plugin-cephrbd-node.nomad
+- demo/csi/cinder-csi-plugin/cinder-csi-plugin.hcl
+- demo/csi/digitalocean/plugin.nomad
+- demo/csi/hostpath/plugin.nomad
+- demo/csi/hostpath/redis.nomad
+- demo/csi/kadalu-csi/app.nomad
+- demo/csi/kadalu-csi/controller.nomad
+- demo/csi/kadalu-csi/nodeplugin.nomad
+- demo/csi/nfs/jobs/controller-plugin.nomad.hcl
+- demo/csi/nfs/jobs/nfs.nomad.hcl
+- demo/csi/nfs/jobs/node-plugin.nomad.hcl
+- demo/csi/nfs/jobs/web.nomad.hcl
+- demo/csi/portworx-csi-plugin/portworx-csi-plugin.hcl
+
+HashiCorp Nomad files outside the `demo/` directory (including `command/`
+and `e2e/`) carry a BUSL-1.1 header in v2.1.1 and are therefore not
+vendored. The fixtures under `internal/schema/testdata/corpus/authored/`
+were written for this repository to cover job-spec features that the
+MPL-2.0 demo files do not exercise.
