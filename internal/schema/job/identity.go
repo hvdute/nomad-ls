@@ -29,12 +29,14 @@ var IdentitySchema = &schema.BodySchema{
 		},
 		// TODO: update default values
 		"change_mode": {
-			Description: lang.Markdown("Specifies the behavior Nomad should take when the token changes."),
+			Description: lang.Markdown("Specifies the behavior Nomad should take when the token changes. The possible values are:\n\n- [`noop`](https://developer.hashicorp.com/nomad/docs/job-specification/identity#noop) - take no action. The default since tasks may choose to reload tokens only when their current token gets rejected or implement their own change detection.\n- [`restart`](https://developer.hashicorp.com/nomad/docs/job-specification/identity#restart) - restart the task.\n- [`signal`](https://developer.hashicorp.com/nomad/docs/job-specification/identity#signal) - send a configurable signal to the task. Must set `change_signal`."),
 			DefaultValue: schema.DefaultValue{
 				Value: cty.StringVal("noop"),
 			},
 			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
+				schema.LiteralValue{Value: cty.StringVal("noop")},
+				schema.LiteralValue{Value: cty.StringVal("restart")},
+				schema.LiteralValue{Value: cty.StringVal("signal")},
 				schema.AnyExpression{OfType: cty.String},
 			},
 			IsOptional: true,
@@ -74,7 +76,7 @@ var IdentitySchema = &schema.BodySchema{
 			IsOptional: true,
 		},
 		"filepath": {
-			Description: lang.Markdown("If not empty and file is `true`, the workload identity is available at the specified location relative to the [task working directory](https://developer.hashicorp.com/nomad/docs/reference/runtime-environment-settings#task-directories) instead of the `NOMAD_SECRETS_DIR`.\"30s\" or \"1h\". You may not set a TTL on the default identity. You should always set a TTL for non-default identities.\"30s\" or \"1h\". You may not set a TTL on the default identity. You should always set a TTL for non-default identities."),
+			Description: lang.Markdown("If not empty and `file` is `true`, the workload identity is available at the specified location relative to the [task working directory](https://developer.hashicorp.com/nomad/docs/reference/runtime-environment-settings#task-directories) instead of the `NOMAD_SECRETS_DIR`."),
 			DefaultValue: schema.DefaultValue{
 				Value: cty.StringVal(""),
 			},
@@ -84,8 +86,24 @@ var IdentitySchema = &schema.BodySchema{
 			},
 			IsOptional: true,
 		},
+		"extra_claims": {
+			Description: lang.Markdown("Specifies additional claims to include in the workload identity JWT.\n\nThis is an undocumented API field: it is accepted by Nomad but is not described in the job specification documentation."),
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.List(cty.String)},
+				schema.AnyExpression{OfType: cty.List(cty.String)},
+			},
+			IsOptional: true,
+		},
+		"service_name": {
+			Description: lang.Markdown("Specifies the name of the service this identity is created for.\n\nThis is an undocumented API field: it is accepted by Nomad but is not described in the job specification documentation."),
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.String},
+				schema.AnyExpression{OfType: cty.String},
+			},
+			IsOptional: true,
+		},
 		"ttl": {
-			Description: lang.Markdown("The lifetime of the identity before it expires. The client will renew the identity at roughly half the TTL. This is specified using a label suffix like \"30s\" or \"1h\". You may not set a TTL on the default identity. You should always set a TTL for non-default identities.\"30s\" or \"1h\". You may not set a TTL on the default identity. You should always set a TTL for non-default identities."),
+			Description: lang.Markdown("The lifetime of the identity before it expires. The client will renew the identity at roughly half the TTL. This is specified using a label suffix like \"30s\" or \"1h\". You may not set a TTL on the default identity. You should always set a TTL for non-default identities."),
 			DefaultValue: schema.DefaultValue{
 				Value: cty.StringVal(""),
 			},

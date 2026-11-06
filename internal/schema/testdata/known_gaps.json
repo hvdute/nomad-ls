@@ -351,20 +351,6 @@
       "task": "SPEC-10"
     },
     {
-      "body": "job.group.service.identity",
-      "field": "extra_claims",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-06"
-    },
-    {
-      "body": "job.group.service.identity",
-      "field": "service_name",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-06"
-    },
-    {
       "body": "job.group.spread.target",
       "field": "value",
       "kind": "extra_in_schema",
@@ -447,20 +433,6 @@
       "kind": "extra_in_schema",
       "reason": "Schema-only attribute; Nomad v2.1.1 does not have this field.",
       "task": "SPEC-04"
-    },
-    {
-      "body": "job.group.task.identity",
-      "field": "extra_claims",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-06"
-    },
-    {
-      "body": "job.group.task.identity",
-      "field": "service_name",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-06"
     },
     {
       "body": "job.group.task.logs",
@@ -664,20 +636,6 @@
       "kind": "shape_mismatch",
       "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
       "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.task.service.identity",
-      "field": "extra_claims",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-06"
-    },
-    {
-      "body": "job.group.task.service.identity",
-      "field": "service_name",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-06"
     },
     {
       "body": "job.group.task.template",
