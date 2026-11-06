@@ -51,12 +51,27 @@ func UnreferencedOrigins(ctx context.Context, pathCtx *decoder.PathContext) lang
 }
 
 func missingDeclarationDetail(kind string, address lang.Address) string {
+	name := addressStepName(address[len(address)-1])
+
 	switch kind {
 	case "var":
-		return fmt.Sprintf("An input variable named %q is not declared in this file. Declare it in a \"variable\" or \"variables\" block, or pass it with -var-file when running the job.", address[len(address)-1].String())
+		return fmt.Sprintf("An input variable named %q is not declared in this file. Declare it in a \"variable\" or \"variables\" block, or pass it with -var-file when running the job.", name)
 	case "local":
-		return fmt.Sprintf("A local value named %q is not declared in this file. Declare it in a \"locals\" block.", address[len(address)-1].String())
+		return fmt.Sprintf("A local value named %q is not declared in this file. Declare it in a \"locals\" block.", name)
 	default:
 		return fmt.Sprintf("No declaration was found for %q in this file.", address)
+	}
+}
+
+// addressStepName returns the bare name of an address step, without the dot
+// that AttrStep.String adds.
+func addressStepName(step lang.AddressStep) string {
+	switch s := step.(type) {
+	case lang.RootStep:
+		return s.Name
+	case lang.AttrStep:
+		return s.Name
+	default:
+		return step.String()
 	}
 }
