@@ -4,28 +4,33 @@ A simple language server for [nomad](https://developer.hashicorp.com/nomad).
 
 ### Features
 
-- Autocomplete
-- Diagnostics
-- Formatting
-- Hover information
+- Autocomplete for blocks, attributes, values, and references
+- Diagnostics from the parser, the schema, and static validators
+- Document formatting
+- Hover information and signature help
 - Driver support (docker, exec, raw_exec, qemu, java)
+- Supported document kinds: job, agent, ACL, namespace, node pool, resource quota, CSI
+  volume, dynamic host volume, and Nomad Variables
+
+The full feature list, the supported LSP methods, and the limitations are in
+[`FEATURES.md`](FEATURES.md).
 
 ### Compatibility
 
-`nomad-ls` models the Nomad specification of one pinned Nomad release at a time. The
-pin lives in [`internal/nomad/version.go`](internal/nomad/version.go) and the bundled
-schema is checked against that release with a generated spec manifest.
+`nomad-ls` models the Nomad specification of one pinned Nomad release at a time. The pin lives
+in [`internal/nomad/version.go`](internal/nomad/version.go) and the bundled schema is checked
+against that release with a generated spec manifest.
 
 | nomad-ls version | Nomad spec version | Nomad release date | Notes |
 | ---------------- | ------------------ | ------------------ | ----- |
 | unreleased       | 2.1.1              | 2026-10-29         | Current pin. |
 | v0.0.8           | not pinned         |                    | Released before the specification was pinned. |
 
-Regenerate the spec manifest from a Nomad checkout at the pinned tag:
+The [compatibility matrix](docs/compatibility.md) records the known gaps per document kind and
+the file kinds the server understands.
 
-```shell
-$ go run ./tools/specgen -nomad-dir /path/to/nomad
-```
+To regenerate the spec manifest from a Nomad checkout at the pinned tag, and to update the pin
+itself, follow the workflow in [`CONTRIBUTING.md`](CONTRIBUTING.md#updating-the-pinned-nomad-specification).
 
 ### Building
 
