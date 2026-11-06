@@ -8,14 +8,6 @@
         "reason": "The multiregion region block is missing its name label in the schema."
       }
     ],
-    "authored/resources-device.nomad": [
-      {
-        "summary": "Unexpected attribute",
-        "detail": "An attribute named \"secrets\" is not expected here",
-        "task": "SPEC-02",
-        "reason": "The schema models the Nomad field as `secret` instead of `secrets`."
-      }
-    ],
     "authored/update-disconnect.nomad": [
       {
         "summary": "Unexpected attribute",

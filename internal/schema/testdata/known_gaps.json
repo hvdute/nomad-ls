@@ -535,43 +535,22 @@
     {
       "body": "job.group.task.resources",
       "field": "disk",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
+      "kind": "deprecation_mismatch",
+      "reason": "Nomad documents and marks these fields as deprecated; the schema deprecates them to warn users, while the api struct has no Deprecated comment.",
       "task": "SPEC-02"
     },
     {
       "body": "job.group.task.resources",
       "field": "iops",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
+      "kind": "deprecation_mismatch",
+      "reason": "Nomad documents and marks these fields as deprecated; the schema deprecates them to warn users, while the api struct has no Deprecated comment.",
       "task": "SPEC-02"
     },
     {
       "body": "job.group.task.resources",
       "field": "network",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this block; the schema does not model it.",
-      "task": "SPEC-02"
-    },
-    {
-      "body": "job.group.task.resources",
-      "field": "secret",
-      "kind": "extra_in_schema",
-      "reason": "Nomad field is `secrets`; the schema uses `secret`.",
-      "task": "SPEC-02"
-    },
-    {
-      "body": "job.group.task.resources",
-      "field": "secrets",
-      "kind": "missing_in_schema",
-      "reason": "Nomad field is `secrets`; the schema uses `secret`.",
-      "task": "SPEC-02"
-    },
-    {
-      "body": "job.group.task.resources.device",
-      "field": "name",
-      "kind": "extra_in_schema",
-      "reason": "Schema-only attribute; Nomad v2.1.1 does not have this field.",
+      "kind": "deprecation_mismatch",
+      "reason": "Nomad documents and marks these fields as deprecated; the schema deprecates them to warn users, while the api struct has no Deprecated comment.",
       "task": "SPEC-02"
     },
     {
