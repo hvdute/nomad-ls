@@ -33,6 +33,8 @@ type Service struct {
 
 	mu                sync.RWMutex
 	client            clientCapabilities
+	settings          settings
+	lastDiagnostics   map[protocol.DocumentURI]string
 	shutdownRequested bool
 	exitCode          int
 	exited            chan struct{}
@@ -42,12 +44,13 @@ type Service struct {
 // do not inspect notifications.
 func New(con jsonrpc2.Conn, logger slog.Logger) *Service {
 	return &Service{
-		con:      con,
-		store:    store.NewStore(),
-		logger:   logger,
-		debounce: defaultDebounce,
-		timers:   make(map[protocol.DocumentURI]*time.Timer),
-		exited:   make(chan struct{}),
+		con:             con,
+		store:           store.NewStore(),
+		logger:          logger,
+		debounce:        defaultDebounce,
+		timers:          make(map[protocol.DocumentURI]*time.Timer),
+		lastDiagnostics: make(map[protocol.DocumentURI]string),
+		exited:          make(chan struct{}),
 	}
 }
 
@@ -168,6 +171,7 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 
 		err = s.HandleTextDocumentDidClose(ctx, &params)
 		s.cancelScheduledValidation(params.TextDocument.URI)
+		s.forgetDiagnostics(params.TextDocument.URI)
 		// Publishing an empty list tells the client to clear the problems
 		// shown for the closed document.
 		s.publishDiagnostics(params.TextDocument.URI, 0, nil)
@@ -221,6 +225,14 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 		}
 
 		return s.HandleTextDocumentDocumentSymbol(ctx, &params)
+	case methodTextDocumentDiagnostic:
+		params := documentDiagnosticParams{}
+		err := json.Unmarshal(req.Params(), &params)
+		if err != nil {
+			return nil, err
+		}
+
+		return s.HandleTextDocumentDiagnostic(ctx, &params)
 	case methodSemanticTokensFull:
 		params := protocol.SemanticTokensParams{}
 		err := json.Unmarshal(req.Params(), &params)
@@ -300,6 +312,7 @@ func (s *Service) handleInitialize(ctx context.Context, rawParams []byte) (any, 
 
 	s.mu.Lock()
 	s.client = parseClientCapabilities(&raw)
+	s.settings = parseSettings(raw.InitializationOptions)
 	s.mu.Unlock()
 
 	return s.HandleInitialize(ctx, &params)
@@ -343,6 +356,11 @@ func (s *Service) publishDiagnostics(uri protocol.DocumentURI, version uint32, d
 	}
 	if diags == nil {
 		diags = make([]protocol.Diagnostic, 0)
+	}
+
+	if s.pullDiagnosticsEnabled() {
+		s.refreshDiagnostics(uri, diags)
+		return
 	}
 
 	err := s.con.Notify(context.Background(), protocol.MethodTextDocumentPublishDiagnostics, protocol.PublishDiagnosticsParams{

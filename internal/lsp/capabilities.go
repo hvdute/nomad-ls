@@ -17,6 +17,54 @@ type ServerCapabilities struct {
 	protocol.ServerCapabilities
 
 	PositionEncoding string `json:"positionEncoding,omitempty"`
+
+	DiagnosticProvider *diagnosticOptions `json:"diagnosticProvider,omitempty"`
+}
+
+// settings is the server configuration provided in initializationOptions.
+type settings struct {
+	Diagnostics struct {
+		Mode string `json:"mode,omitempty"`
+	} `json:"diagnostics,omitempty"`
+}
+
+type rawInitializeOptions struct {
+	Diagnostics *struct {
+		Mode string `json:"mode,omitempty"`
+	} `json:"diagnostics,omitempty"`
+	NomadLS *struct {
+		Diagnostics *struct {
+			Mode string `json:"mode,omitempty"`
+		} `json:"diagnostics,omitempty"`
+	} `json:"nomad-ls,omitempty"`
+}
+
+// parseSettings reads initializationOptions. Unknown or invalid values keep
+// the default, which selects pull diagnostics when the client supports them.
+func parseSettings(raw json.RawMessage) settings {
+	result := settings{}
+	if len(raw) == 0 {
+		return result
+	}
+
+	options := rawInitializeOptions{}
+	if err := json.Unmarshal(raw, &options); err != nil {
+		return result
+	}
+
+	mode := ""
+	if options.Diagnostics != nil {
+		mode = options.Diagnostics.Mode
+	} else if options.NomadLS != nil && options.NomadLS.Diagnostics != nil {
+		mode = options.NomadLS.Diagnostics.Mode
+	}
+
+	switch mode {
+	case diagnosticsModePush, diagnosticsModePull:
+		result.Diagnostics.Mode = mode
+	}
+
+	return result
 }
 
 // InitializeResult is the response to the initialize request.
@@ -160,7 +208,10 @@ func (c clientCapabilities) supportsPositionEncoding(encoding string) bool {
 func (s *Service) serverCapabilities() ServerCapabilities {
 	s.mu.RLock()
 	client := s.client
+	currentSettings := s.settings
 	s.mu.RUnlock()
+
+	pullActive := client.pullDiagnostics && currentSettings.Diagnostics.Mode != diagnosticsModePush
 
 	capabilities := protocol.ServerCapabilities{
 		TextDocumentSync: &protocol.TextDocumentSyncOptions{
@@ -218,8 +269,17 @@ func (s *Service) serverCapabilities() ServerCapabilities {
 		s.logger.Warn("client does not advertise utf-16 position encoding; using utf-16 anyway")
 	}
 
-	return ServerCapabilities{
+	result := ServerCapabilities{
 		ServerCapabilities: capabilities,
 		PositionEncoding:   positionEncodingUTF16,
 	}
+
+	if pullActive {
+		result.DiagnosticProvider = &diagnosticOptions{
+			InterFileDependencies: false,
+			WorkspaceDiagnostics:  false,
+		}
+	}
+
+	return result
 }
