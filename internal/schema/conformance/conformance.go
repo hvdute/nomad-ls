@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/hcl-lang/schema"
 	"github.com/loczek/nomad-ls/internal/nomad"
 	"github.com/loczek/nomad-ls/internal/schema/job"
+	"github.com/loczek/nomad-ls/internal/schema/namespace"
 	"github.com/zclconf/go-cty/cty"
 )
 
@@ -246,6 +247,11 @@ func buildMappings() []bodyMapping {
 		{Path: "job.ui.link", Struct: "JobUILink"},
 		{Path: "job.update", Struct: "UpdateStrategy"},
 		{Path: "job.vault", Struct: "Vault"},
+
+		// Non-job document kinds. Each root maps to the body schema that the
+		// language server selects for that kind.
+		{Path: "namespace", Struct: "Namespace"},
+		{Path: "namespace.capabilities", Struct: "NamespaceCapabilities"},
 	}
 
 	m = append(m, serviceMappings("job.group.service")...)
@@ -254,13 +260,25 @@ func buildMappings() []bodyMapping {
 	return m
 }
 
+// rootSchemas maps the first segment of a body path to the root body schema of
+// a document kind.
+var rootSchemas = map[string]*schema.BodySchema{
+	"job":       job.JobSchema,
+	"namespace": namespace.RootSchema,
+}
+
 func resolveBody(path string) (*schema.BodySchema, []string, error) {
 	parts := strings.Split(path, ".")
-	if len(parts) == 0 || parts[0] != "job" {
-		return nil, nil, fmt.Errorf("path %q must start with job", path)
+	if len(parts) == 0 {
+		return nil, nil, fmt.Errorf("empty body path")
 	}
 
-	body := job.JobSchema
+	root, ok := rootSchemas[parts[0]]
+	if !ok {
+		return nil, nil, fmt.Errorf("path %q: unknown root %q", path, parts[0])
+	}
+
+	body := root
 	var labels []string
 
 	for _, part := range parts[1:] {

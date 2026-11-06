@@ -272,6 +272,34 @@
       "kind": "deprecation_mismatch",
       "reason": "Nomad documents `policies` as deprecated in favor of `role`; the api struct has no Deprecated comment.",
       "task": "SPEC-08"
+    },
+    {
+      "body": "namespace",
+      "field": "description",
+      "kind": "extra_in_schema",
+      "reason": "api.Namespace root fields are not hcl-tagged; the namespace spec is decoded by the CLI's custom HCL handler, so the manifest cannot see them.",
+      "task": "KIND-04"
+    },
+    {
+      "body": "namespace",
+      "field": "meta",
+      "kind": "extra_in_schema",
+      "reason": "api.Namespace root fields are not hcl-tagged; the namespace spec is decoded by the CLI's custom HCL handler, so the manifest cannot see them.",
+      "task": "KIND-04"
+    },
+    {
+      "body": "namespace",
+      "field": "name",
+      "kind": "extra_in_schema",
+      "reason": "api.Namespace root fields are not hcl-tagged; the namespace spec is decoded by the CLI's custom HCL handler, so the manifest cannot see them.",
+      "task": "KIND-04"
+    },
+    {
+      "body": "namespace",
+      "field": "quota",
+      "kind": "extra_in_schema",
+      "reason": "api.Namespace root fields are not hcl-tagged; the namespace spec is decoded by the CLI's custom HCL handler, so the manifest cannot see them.",
+      "task": "KIND-04"
     }
   ]
 }
