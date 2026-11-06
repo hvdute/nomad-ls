@@ -163,41 +163,6 @@
     },
     {
       "body": "job.group.network",
-      "field": "cidr",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-03"
-    },
-    {
-      "body": "job.group.network",
-      "field": "device",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-03"
-    },
-    {
-      "body": "job.group.network",
-      "field": "hostname",
-      "kind": "deprecation_mismatch",
-      "reason": "Nomad documents and decodes `hostname`; the schema wrongly deprecates it.",
-      "task": "SPEC-03"
-    },
-    {
-      "body": "job.group.network",
-      "field": "image_pull_timeout",
-      "kind": "extra_in_schema",
-      "reason": "Docker driver option, not a network field.",
-      "task": "SPEC-03"
-    },
-    {
-      "body": "job.group.network",
-      "field": "ip",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-03"
-    },
-    {
-      "body": "job.group.network",
       "field": "mbits",
       "kind": "deprecation_mismatch",
       "reason": "Nomad does not deprecate `mbits`.",

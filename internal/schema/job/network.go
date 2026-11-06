@@ -20,19 +20,19 @@ var NetworkSchema = &schema.BodySchema{
 			IsOptional:   true,
 			IsDeprecated: true,
 		},
-		// TODO: update docs
 		"mode": {
-			Description: lang.Markdown(""),
+			Description: lang.Markdown("Specifies the network mode. The supported modes are:\n\n- [`host`](https://developer.hashicorp.com/nomad/docs/job-specification/network#host) - The allocation uses the host network namespace.\n- [`bridge`](https://developer.hashicorp.com/nomad/docs/job-specification/network#bridge) - The allocation runs in a network namespace bridged to the host.\n- [`none`](https://developer.hashicorp.com/nomad/docs/job-specification/network#none) - The allocation runs in an isolated network namespace with no connectivity.\n- `cni/<name>` - The allocation uses the named [CNI](https://developer.hashicorp.com/nomad/docs/networking/cni) network configuration.\n\nCompletion only offers the fixed modes; `cni/<name>` values are not completed because the available networks depend on the client configuration."),
 			DefaultValue: schema.DefaultValue{
 				Value: cty.StringVal("host"),
 			},
 			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
+				schema.LiteralValue{Value: cty.StringVal("host")},
+				schema.LiteralValue{Value: cty.StringVal("bridge")},
+				schema.LiteralValue{Value: cty.StringVal("none")},
 				schema.AnyExpression{OfType: cty.String},
 			},
 			IsOptional: true,
 		},
-		// TODO: this should not be deprecated
 		"hostname": {
 			Description: lang.Markdown("The hostname assigned to the network namespace. This is currently only supported using the [Docker driver](https://developer.hashicorp.com/nomad/docs/job-declare/task-driver/docker) and when the [mode](https://developer.hashicorp.com/nomad/docs/job-specification/network#mode) is set to [`bridge`](https://developer.hashicorp.com/nomad/docs/job-specification/network#bridge). This parameter supports [interpolation](https://developer.hashicorp.com/nomad/docs/reference/runtime-variable-interpolation)."),
 			DefaultValue: schema.DefaultValue{
@@ -42,14 +42,26 @@ var NetworkSchema = &schema.BodySchema{
 				schema.LiteralType{Type: cty.String},
 				schema.AnyExpression{OfType: cty.String},
 			},
-			IsOptional:   true,
-			IsDeprecated: true,
+			IsOptional: true,
 		},
-		"image_pull_timeout": {
-			Description: lang.Markdown("A time duration that controls how long Nomad will wait before cancelling an in-progress pull of the Docker image as specified in `image`. Defaults to `\"5m\"`."),
-			DefaultValue: schema.DefaultValue{
-				Value: cty.StringVal("5m"),
+		"device": {
+			Description: lang.Markdown("Specifies the host network device to use for this network.\n\nThis is an undocumented API field: it is accepted by Nomad but is not described in the job specification documentation."),
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.String},
+				schema.AnyExpression{OfType: cty.String},
 			},
+			IsOptional: true,
+		},
+		"cidr": {
+			Description: lang.Markdown("Specifies the CIDR of the network to use for this network.\n\nThis is an undocumented API field: it is accepted by Nomad but is not described in the job specification documentation."),
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.String},
+				schema.AnyExpression{OfType: cty.String},
+			},
+			IsOptional: true,
+		},
+		"ip": {
+			Description: lang.Markdown("Specifies the IP address to use for this network.\n\nThis is an undocumented API field: it is accepted by Nomad but is not described in the job specification documentation."),
 			Constraint: schema.OneOf{
 				schema.LiteralType{Type: cty.String},
 				schema.AnyExpression{OfType: cty.String},
@@ -105,7 +117,7 @@ var PortSchema = &schema.BodySchema{
 			IsOptional: true,
 		},
 		"ignore_collision": {
-			Description: lang.Markdown("A time duration that controls how long Nomad will wait before cancelling an in-progress pull of the Docker image as specified in `image`. Defaults to `\"5m\"`."),
+			Description: lang.Markdown("If set to `true`, Nomad does not check whether the static port collides with another port allocation before placing the allocation. Defaults to `false`."),
 			DefaultValue: schema.DefaultValue{
 				Value: cty.BoolVal(false),
 			},
