@@ -1,0 +1,81 @@
+{
+  "textDocumentSync": {
+    "change": 2,
+    "openClose": true,
+    "save": {}
+  },
+  "completionProvider": {
+    "resolveProvider": true,
+    "triggerCharacters": [
+      "=",
+      ".",
+      "\"",
+      "{",
+      "(",
+      ","
+    ]
+  },
+  "hoverProvider": {},
+  "signatureHelpProvider": {
+    "triggerCharacters": [
+      "(",
+      ","
+    ],
+    "retriggerCharacters": [
+      ")"
+    ]
+  },
+  "definitionProvider": true,
+  "referencesProvider": true,
+  "documentSymbolProvider": true,
+  "codeActionProvider": {
+    "codeActionKinds": [
+      "quickfix",
+      "source"
+    ]
+  },
+  "codeLensProvider": {},
+  "documentLinkProvider": {},
+  "documentFormattingProvider": {},
+  "documentRangeFormattingProvider": {},
+  "documentOnTypeFormattingProvider": {
+    "firstTriggerCharacter": "}",
+    "moreTriggerCharacter": [
+      "\n"
+    ]
+  },
+  "renameProvider": {
+    "prepareProvider": true
+  },
+  "foldingRangeProvider": true,
+  "selectionRangeProvider": true,
+  "executeCommandProvider": {
+    "commands": [
+      "nomad-ls.openDocumentation"
+    ]
+  },
+  "semanticTokensProvider": {
+    "full": true,
+    "legend": {
+      "tokenModifiers": [
+        "modification"
+      ],
+      "tokenTypes": [
+        "keyword",
+        "string",
+        "number",
+        "property",
+        "variable",
+        "function",
+        "type",
+        "comment"
+      ]
+    }
+  },
+  "positionEncoding": "utf-16",
+  "diagnosticProvider": {
+    "interFileDependencies": false,
+    "workspaceDiagnostics": false
+  },
+  "inlayHintProvider": {}
+}
