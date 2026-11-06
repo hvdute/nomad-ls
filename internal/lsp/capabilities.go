@@ -185,6 +185,15 @@ func (s *Service) serverCapabilities() ServerCapabilities {
 		DocumentFormattingProvider: &protocol.DocumentFormattingOptions{},
 	}
 
+	if client.codeActionLiterals {
+		capabilities.CodeActionProvider = &protocol.CodeActionOptions{
+			CodeActionKinds: []protocol.CodeActionKind{
+				protocol.QuickFix,
+				protocol.Source,
+			},
+		}
+	}
+
 	if client.documentLinks {
 		capabilities.DocumentLinkProvider = &protocol.DocumentLinkOptions{}
 	}

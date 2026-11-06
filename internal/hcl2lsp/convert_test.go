@@ -333,3 +333,43 @@ func TestCompletionsIncludeAdditionalTextEdits(t *testing.T) {
 		t.Errorf("additional edit text = %q, want plain text", got)
 	}
 }
+
+func TestDiagnosticCodes(t *testing.T) {
+	tests := []struct {
+		summary string
+		want    string
+	}{
+		{"Unexpected attribute", "schema/unexpected-attribute"},
+		{"Unexpected block", "schema/unexpected-block"},
+		{`Required attribute "driver" not specified`, "schema/missing-required"},
+		{`Too few blocks specified for "group"`, "schema/missing-required"},
+		{`Not enough labels specified for "job"`, "schema/missing-required"},
+		{`Too many blocks specified for "job"`, "schema/too-many"},
+		{"Incorrect attribute value type", "validation/type"},
+		{"Invalid attribute value", "validation/enum"},
+		{`"cron" is deprecated`, "schema/deprecated"},
+		{`No declaration found for "var.dc"`, "references/undeclared"},
+		{`Unknown task driver "podman"`, "validation/unknown-driver"},
+		{"something else", ""},
+	}
+
+	for _, tt := range tests {
+		got := DiagnosticCode(&hcl.Diagnostic{Summary: tt.summary})
+		if got != tt.want {
+			t.Errorf("DiagnosticCode(%q) = %q, want %q", tt.summary, got, tt.want)
+		}
+	}
+}
+
+func TestDiagnosticsIncludeCode(t *testing.T) {
+	subject := hcl.Range{Start: hcl.Pos{Line: 1, Column: 1}, End: hcl.Pos{Line: 1, Column: 2}}
+	got := Diagnostics(hcl.Diagnostics{&hcl.Diagnostic{
+		Severity: hcl.DiagError,
+		Summary:  "Unexpected attribute",
+		Subject:  &subject,
+	}})
+
+	if len(got) != 1 || got[0].Code != "schema/unexpected-attribute" {
+		t.Fatalf("diagnostic = %+v, want the schema code", got)
+	}
+}

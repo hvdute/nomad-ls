@@ -4,6 +4,7 @@ package hcl2lsp
 import (
 	"fmt"
 	"sort"
+	"strings"
 
 	"github.com/hashicorp/hcl-lang/lang"
 	"github.com/hashicorp/hcl/v2"
@@ -181,6 +182,7 @@ func DiagnosticsWithSource(diag hcl.Diagnostics, src []byte) []protocol.Diagnost
 		diagnostic := protocol.Diagnostic{
 			Source:   "nomad-ls",
 			Severity: severity(v.Severity),
+			Code:     DiagnosticCode(v),
 			Range:    diagnosticRange(v, src),
 			Message:  message,
 		}
@@ -205,6 +207,38 @@ func DiagnosticsWithSource(diag hcl.Diagnostics, src []byte) []protocol.Diagnost
 	})
 
 	return protocolDiagnostics
+}
+
+// DiagnosticCode returns the stable diagnostic code used for filtering and
+// code actions. Unknown diagnostics get no code.
+func DiagnosticCode(diag *hcl.Diagnostic) string {
+	summary := diag.Summary
+
+	switch {
+	case strings.HasPrefix(summary, "Unexpected attribute"):
+		return "schema/unexpected-attribute"
+	case strings.HasPrefix(summary, "Unexpected block"):
+		return "schema/unexpected-block"
+	case strings.HasPrefix(summary, "Required attribute"),
+		strings.HasPrefix(summary, "Too few blocks"),
+		strings.HasPrefix(summary, "Not enough labels"):
+		return "schema/missing-required"
+	case strings.HasPrefix(summary, "Too many blocks"),
+		strings.HasPrefix(summary, "Too many labels"):
+		return "schema/too-many"
+	case strings.HasPrefix(summary, "Incorrect attribute value type"):
+		return "validation/type"
+	case strings.HasPrefix(summary, "Invalid attribute value"):
+		return "validation/enum"
+	case strings.HasSuffix(summary, "is deprecated"):
+		return "schema/deprecated"
+	case strings.HasPrefix(summary, "No declaration found"):
+		return "references/undeclared"
+	case strings.HasPrefix(summary, "Unknown task driver"):
+		return "validation/unknown-driver"
+	}
+
+	return ""
 }
 
 // isDeprecatedDiagnostic reports whether a validator marked the diagnostic as
