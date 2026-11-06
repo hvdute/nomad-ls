@@ -6,13 +6,13 @@ import (
 	"github.com/zclconf/go-cty/cty"
 )
 
-var operatorValues = "`=`, `!=`, `>`, `>=`, `<`, `<=`, `distinct_hosts`, `distinct_property`, `regexp`, `set_contains`, `set_contains_any`, `version`, `semver`, `is_set`, `is_not_set`"
+var operatorValues = "`=`, `!=`, `>`, `>=`, `<`, `<=`, `distinct_hosts`, `distinct_property`, `regexp`, `set_contains`, `set_contains_all`, `set_contains_any`, `version`, `semver`, `is_set`, `is_not_set`"
 
 var ConstraintSchema = &schema.BodySchema{
 	Attributes: map[string]*schema.AttributeSchema{
 		// Standard attributes
 		"attribute": {
-			Description: lang.Markdown("Specifies the name or reference of the attribute to examine for the constraint. This can be any of the [Nomad interpolated values](https://developer.hashicorp.com/nomad/docs/reference/runtime-variable-interpolation#interpreted_node_vars).\n\n**Required** for most operators. **Not used** with `distinct_hosts` operator. **Optional** when using `distinct_property` shorthand."),
+			Description: lang.Markdown("Specifies the name or reference of the attribute to examine for the constraint. This can be any of the [Nomad interpolated values](https://developer.hashicorp.com/nomad/docs/reference/runtime-variable-interpolation#interpreted_node_vars).\n\n**Required** for most operators, including `is_set` and `is_not_set`. **Not used** with the `distinct_hosts` operator. **Optional** when using the `distinct_property` shorthand."),
 			DefaultValue: schema.DefaultValue{
 				Value: cty.StringVal(""),
 			},
@@ -33,10 +33,12 @@ var ConstraintSchema = &schema.BodySchema{
 				schema.LiteralValue{Value: cty.StringVal(">")},
 				schema.LiteralValue{Value: cty.StringVal(">=")},
 				schema.LiteralValue{Value: cty.StringVal("<")},
+				schema.LiteralValue{Value: cty.StringVal("<=")},
 				schema.LiteralValue{Value: cty.StringVal("distinct_hosts")},
 				schema.LiteralValue{Value: cty.StringVal("distinct_property")},
 				schema.LiteralValue{Value: cty.StringVal("regexp")},
 				schema.LiteralValue{Value: cty.StringVal("set_contains")},
+				schema.LiteralValue{Value: cty.StringVal("set_contains_all")},
 				schema.LiteralValue{Value: cty.StringVal("set_contains_any")},
 				schema.LiteralValue{Value: cty.StringVal("version")},
 				schema.LiteralValue{Value: cty.StringVal("semver")},
@@ -46,7 +48,7 @@ var ConstraintSchema = &schema.BodySchema{
 			IsOptional: true,
 		},
 		"value": {
-			Description: lang.Markdown("Specifies the value to compare the attribute against using the specified operation. This can be a literal value, another attribute, or any [Nomad interpolated values](https://developer.hashicorp.com/nomad/docs/reference/runtime-variable-interpolation#interpreted_node_vars).\n\n**Required** for most operators. **Not required** when using `is_set`, `is_not_set` operators. **Optional** for `distinct_hosts` and `distinct_property` operators."),
+			Description: lang.Markdown("Specifies the value to compare the attribute against using the specified operation. This can be a literal value, another attribute, or any [Nomad interpolated values](https://developer.hashicorp.com/nomad/docs/reference/runtime-variable-interpolation#interpreted_node_vars).\n\n**Required** for most operators. **Not required** when using the `is_set` and `is_not_set` operators. **Optional** for the `distinct_hosts` and `distinct_property` operators."),
 			DefaultValue: schema.DefaultValue{
 				Value: cty.StringVal(""),
 			},
