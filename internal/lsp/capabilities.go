@@ -178,6 +178,7 @@ func (s *Service) serverCapabilities() ServerCapabilities {
 			RetriggerCharacters: []string{")"},
 		},
 		DefinitionProvider:         true,
+		RenameProvider:             &protocol.RenameOptions{PrepareProvider: true},
 		ReferencesProvider:         true,
 		DocumentSymbolProvider:     true,
 		FoldingRangeProvider:       true,

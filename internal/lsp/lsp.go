@@ -189,6 +189,22 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 		}
 
 		return s.HandleTextDocumentReferences(ctx, &params)
+	case protocol.MethodTextDocumentPrepareRename:
+		params := protocol.PrepareRenameParams{}
+		err := json.Unmarshal(req.Params(), &params)
+		if err != nil {
+			return nil, err
+		}
+
+		return s.HandleTextDocumentPrepareRename(ctx, &params)
+	case protocol.MethodTextDocumentRename:
+		params := protocol.RenameParams{}
+		err := json.Unmarshal(req.Params(), &params)
+		if err != nil {
+			return nil, err
+		}
+
+		return s.HandleTextDocumentRename(ctx, &params)
 	case protocol.MethodTextDocumentDocumentSymbol:
 		params := protocol.DocumentSymbolParams{}
 		err := json.Unmarshal(req.Params(), &params)

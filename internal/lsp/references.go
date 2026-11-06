@@ -116,9 +116,13 @@ func (s *Service) textDocumentPosition(document protocol.TextDocumentIdentifier,
 
 func (s *Service) location(fileName string, rng hcl.Range) protocol.Location {
 	return protocol.Location{
-		URI:   protocol.DocumentURI(uri.File(fileName)),
+		URI:   locationURI(fileName),
 		Range: hcl2lsp.RangeFromHCL(rng, s.documentSource(fileName)),
 	}
+}
+
+func locationURI(fileName string) protocol.DocumentURI {
+	return protocol.DocumentURI(uri.File(fileName))
 }
 
 func isNoOriginFound(err error) bool {
