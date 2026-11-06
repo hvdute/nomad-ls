@@ -10,6 +10,17 @@ A simple language server for [nomad](https://developer.hashicorp.com/nomad).
 - Hover information
 - Driver support (docker, exec, raw_exec, qemu, java)
 
+### Compatibility
+
+`nomad-ls` models the Nomad specification of one pinned Nomad release at a time. The
+pin lives in [`internal/nomad/version.go`](internal/nomad/version.go) and the bundled
+schema is checked against that release with a generated spec manifest.
+
+| nomad-ls version | Nomad spec version | Nomad release date | Notes |
+| ---------------- | ------------------ | ------------------ | ----- |
+| unreleased       | 2.1.1              | 2026-10-29         | Current pin. |
+| v0.0.8           | not pinned         |                    | Released before the specification was pinned. |
+
 ### Building
 
 ```shell

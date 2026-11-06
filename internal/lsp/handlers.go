@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"runtime/debug"
 	"strings"
 
@@ -16,6 +17,7 @@ import (
 
 	"github.com/loczek/nomad-ls/internal/hcl2lsp"
 	"github.com/loczek/nomad-ls/internal/languages"
+	"github.com/loczek/nomad-ls/internal/nomad"
 	"github.com/loczek/nomad-ls/internal/store"
 	"github.com/loczek/nomad-ls/internal/validation"
 )
@@ -25,6 +27,12 @@ func (s *Service) HandleInitialize(ctx context.Context, params *protocol.Initial
 	if !ok {
 		return nil, errors.New("could not read build info")
 	}
+
+	s.logger.Info("initializing",
+		slog.String("server", "nomad-ls"),
+		slog.String("nomad_spec_version", nomad.SpecVersion),
+		slog.String("nomad_spec_date", nomad.SpecDate),
+	)
 
 	return &protocol.InitializeResult{
 		ServerInfo: &protocol.ServerInfo{
