@@ -177,6 +177,7 @@ func (s *Service) serverCapabilities() ServerCapabilities {
 			TriggerCharacters:   []string{"(", ","},
 			RetriggerCharacters: []string{")"},
 		},
+		DocumentSymbolProvider:     true,
 		DocumentFormattingProvider: &protocol.DocumentFormattingOptions{},
 	}
 

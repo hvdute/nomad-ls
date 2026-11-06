@@ -173,6 +173,14 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 		s.publishDiagnostics(params.TextDocument.URI, 0, nil)
 
 		return nil, err
+	case protocol.MethodTextDocumentDocumentSymbol:
+		params := protocol.DocumentSymbolParams{}
+		err := json.Unmarshal(req.Params(), &params)
+		if err != nil {
+			return nil, err
+		}
+
+		return s.HandleTextDocumentDocumentSymbol(ctx, &params)
 	case protocol.MethodTextDocumentFormatting:
 		params := protocol.DocumentFormattingParams{}
 
