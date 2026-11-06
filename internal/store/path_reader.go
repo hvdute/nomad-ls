@@ -9,6 +9,7 @@ import (
 	"github.com/hashicorp/hcl/v2"
 	funcs "github.com/loczek/nomad-ls/internal/function"
 	"github.com/loczek/nomad-ls/internal/languages"
+	custom_validators "github.com/loczek/nomad-ls/internal/validators"
 )
 
 var _ decoder.PathReader = (*Store)(nil)
@@ -34,6 +35,7 @@ func (p *Store) PathContext(path lang.Path) (*decoder.PathContext, error) {
 		},
 		Functions: funcs.Functions,
 		Validators: []validator.Validator{
+			custom_validators.AttributeType{},
 			validator.BlockLabelsLength{},
 			validator.DeprecatedAttribute{},
 			validator.DeprecatedBlock{},

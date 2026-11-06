@@ -1,5 +1,14 @@
 {
-  "valid": {},
+  "valid": {
+    "upstream/demo/csi/portworx-csi-plugin/portworx-csi-plugin.hcl": [
+      {
+        "summary": "Incorrect attribute value type",
+        "detail": "Incorrect value for attribute \"static\": number required.",
+        "task": "VAL-01",
+        "reason": "This upstream demo writes network.port.static as a numeric string. Nomad accepts it through weak HCL decoding, but the documented type is a number, so the strict type validator reports it."
+      }
+    ]
+  },
   "invalid": {
     "invalid/duplicate-attribute.nomad": [
       {
