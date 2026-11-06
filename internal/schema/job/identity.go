@@ -19,12 +19,12 @@ var IdentitySchema = &schema.BodySchema{
 			},
 			IsOptional: true,
 		},
-		// TODO: fix default value
 		"aud": {
 			Description: lang.Markdown("The audience field for the workload identity. This should always be set for non-default identities."),
-			// DefaultValue: schema.DefaultValue{
-			// 	Value: cty.List(cty.String),
-			// },
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.List(cty.String)},
+				schema.AnyExpression{OfType: cty.List(cty.String)},
+			},
 			IsOptional: true,
 		},
 		// TODO: update default values
