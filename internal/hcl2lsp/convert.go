@@ -7,6 +7,7 @@ import (
 
 	"github.com/hashicorp/hcl-lang/lang"
 	"github.com/hashicorp/hcl/v2"
+	schemautils "github.com/loczek/nomad-ls/internal/schemaUtils"
 	"go.lsp.dev/protocol"
 )
 
@@ -146,6 +147,10 @@ func Diagnostics(diag hcl.Diagnostics) []protocol.Diagnostic {
 			Message:  message,
 		}
 
+		if isDeprecatedDiagnostic(v) {
+			diagnostic.Tags = append(diagnostic.Tags, protocol.DiagnosticTagDeprecated)
+		}
+
 		key := diagnosticKey(diagnostic)
 		if _, ok := seen[key]; ok {
 			continue
@@ -162,6 +167,14 @@ func Diagnostics(diag hcl.Diagnostics) []protocol.Diagnostic {
 	})
 
 	return protocolDiagnostics
+}
+
+// isDeprecatedDiagnostic reports whether a validator marked the diagnostic as
+// reporting deprecated configuration.
+func isDeprecatedDiagnostic(diag *hcl.Diagnostic) bool {
+	_, ok := diag.Extra.(schemautils.DeprecatedDiagnostic)
+
+	return ok
 }
 
 func diagnosticKey(diagnostic protocol.Diagnostic) string {

@@ -36,6 +36,12 @@ func (v AllowedValues) Visit(ctx context.Context, node hclsyntax.Node, nodeSchem
 		return ctx, diags
 	}
 
+	// Task drivers are open-ended. A separate rule warns about drivers that
+	// are not built in, so do not report them as an invalid enum value here.
+	if attr.Name == "driver" {
+		return ctx, diags
+	}
+
 	allowed := constraintValues(attrSchema.Constraint)
 	if len(allowed) == 0 {
 		return ctx, diags

@@ -611,3 +611,57 @@ func openSourceDiagnostics(t *testing.T, src string) []protocol.Diagnostic {
 
 	return *diags
 }
+
+func TestDeprecatedFieldProducesTaggedWarning(t *testing.T) {
+	src := `
+job "example" {
+  periodic {
+    cron = "@daily"
+  }
+}
+`
+	diags := openSourceDiagnostics(t, src)
+
+	for _, diag := range diags {
+		if !strings.Contains(diag.Message, `"cron" is deprecated`) {
+			continue
+		}
+		if diag.Severity != protocol.DiagnosticSeverityWarning {
+			t.Fatalf("severity = %v, want warning", diag.Severity)
+		}
+		if len(diag.Tags) != 1 || diag.Tags[0] != protocol.DiagnosticTagDeprecated {
+			t.Fatalf("tags = %v, want the deprecated tag", diag.Tags)
+		}
+		return
+	}
+
+	t.Fatalf("no deprecation warning in %v", diags)
+}
+
+func TestUnknownDriverProducesWarning(t *testing.T) {
+	src := `
+job "example" {
+  group "example" {
+    task "example" {
+      driver = "podman"
+
+      config {
+        image = "docker.io/library/redis:7"
+      }
+    }
+  }
+}
+`
+	diags := openSourceDiagnostics(t, src)
+
+	for _, diag := range diags {
+		if strings.Contains(diag.Message, `Unknown task driver "podman"`) {
+			if diag.Severity != protocol.DiagnosticSeverityWarning {
+				t.Fatalf("severity = %v, want warning", diag.Severity)
+			}
+			return
+		}
+	}
+
+	t.Fatalf("no unknown-driver warning in %v", diags)
+}

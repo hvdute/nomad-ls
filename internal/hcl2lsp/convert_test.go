@@ -6,6 +6,7 @@ import (
 	"github.com/hashicorp/hcl-lang/lang"
 	"github.com/hashicorp/hcl/v2"
 	"github.com/hashicorp/hcl/v2/hclsyntax"
+	schemautils "github.com/loczek/nomad-ls/internal/schemaUtils"
 	"go.lsp.dev/protocol"
 )
 
@@ -234,5 +235,31 @@ func TestDiagnosticsSortsByRange(t *testing.T) {
 	}
 	if got[0].Message != "earlier" || got[1].Message != "later" {
 		t.Fatalf("diagnostics not sorted by range: %q, %q", got[0].Message, got[1].Message)
+	}
+}
+
+func TestDiagnosticsDeprecationTag(t *testing.T) {
+	got := Diagnostics(hcl.Diagnostics{&hcl.Diagnostic{
+		Severity: hcl.DiagWarning,
+		Summary:  "deprecated",
+		Extra:    schemautils.DeprecatedDiagnostic{},
+	}})
+
+	if len(got) != 1 {
+		t.Fatalf("got %d diagnostics, want 1", len(got))
+	}
+	if len(got[0].Tags) != 1 || got[0].Tags[0] != protocol.DiagnosticTagDeprecated {
+		t.Fatalf("tags = %v, want the deprecated tag", got[0].Tags)
+	}
+}
+
+func TestDiagnosticsNoTagForCurrentConfiguration(t *testing.T) {
+	got := Diagnostics(hcl.Diagnostics{&hcl.Diagnostic{
+		Severity: hcl.DiagWarning,
+		Summary:  "current",
+	}})
+
+	if len(got[0].Tags) != 0 {
+		t.Fatalf("tags = %v, want none", got[0].Tags)
 	}
 }

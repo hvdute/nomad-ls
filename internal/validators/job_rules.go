@@ -3,6 +3,7 @@ package custom_validators
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/hcl-lang/schema"
 	"github.com/hashicorp/hcl-lang/validator"
@@ -47,9 +48,53 @@ func validateBlockRules(block *hclsyntax.Block) hcl.Diagnostics {
 		return validateResourcesBlock(block)
 	case "service":
 		return validateServiceChecks(block)
+	case "task":
+		return validateTaskDriver(block)
 	}
 
 	return nil
+}
+
+// builtInDrivers are the task drivers that ship with Nomad. Third-party
+// drivers are accepted by Nomad, so an unknown name is only a warning and its
+// config block is left unvalidated.
+var builtInDrivers = []string{"docker", "exec", "java", "qemu", "raw_exec"}
+
+func validateTaskDriver(block *hclsyntax.Block) hcl.Diagnostics {
+	attr, ok := block.Body.Attributes["driver"]
+	if !ok {
+		return nil
+	}
+
+	driver, ok := literalString(block.Body, "driver")
+	if !ok {
+		return nil
+	}
+
+	for _, builtIn := range builtInDrivers {
+		if driver == builtIn {
+			return nil
+		}
+	}
+
+	rng := attr.Expr.Range()
+
+	return hcl.Diagnostics{&hcl.Diagnostic{
+		Severity: hcl.DiagWarning,
+		Summary:  fmt.Sprintf("Unknown task driver %q", driver),
+		Detail: fmt.Sprintf("%q is not a built-in Nomad task driver. The driver configuration is not validated. Built-in drivers are %s.",
+			driver, joinQuoted(builtInDrivers)),
+		Subject: &rng,
+	}}
+}
+
+func joinQuoted(values []string) string {
+	quoted := make([]string, 0, len(values))
+	for _, value := range values {
+		quoted = append(quoted, fmt.Sprintf("%q", value))
+	}
+
+	return strings.Join(quoted, ", ")
 }
 
 // validateJobBlock implements rules which need the job scheduler type.
