@@ -182,6 +182,16 @@ func (s *Service) serverCapabilities() ServerCapabilities {
 		DocumentFormattingProvider: &protocol.DocumentFormattingOptions{},
 	}
 
+	if client.documentLinks {
+		capabilities.DocumentLinkProvider = &protocol.DocumentLinkOptions{}
+	}
+	if client.codeLens {
+		capabilities.CodeLensProvider = &protocol.CodeLensOptions{}
+		capabilities.ExecuteCommandProvider = &protocol.ExecuteCommandOptions{
+			Commands: []string{openDocsCommandID},
+		}
+	}
+
 	if client.semanticTokens {
 		capabilities.SemanticTokensProvider = semanticTokensOptions{
 			Legend: protocol.SemanticTokensLegend{

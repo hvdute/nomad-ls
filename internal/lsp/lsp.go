@@ -189,6 +189,30 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 		}
 
 		return s.HandleTextDocumentSemanticTokensFull(ctx, &params)
+	case protocol.MethodTextDocumentDocumentLink:
+		params := protocol.DocumentLinkParams{}
+		err := json.Unmarshal(req.Params(), &params)
+		if err != nil {
+			return nil, err
+		}
+
+		return s.HandleTextDocumentDocumentLink(ctx, &params)
+	case protocol.MethodTextDocumentCodeLens:
+		params := protocol.CodeLensParams{}
+		err := json.Unmarshal(req.Params(), &params)
+		if err != nil {
+			return nil, err
+		}
+
+		return s.HandleTextDocumentCodeLens(ctx, &params)
+	case protocol.MethodWorkspaceExecuteCommand:
+		params := protocol.ExecuteCommandParams{}
+		err := json.Unmarshal(req.Params(), &params)
+		if err != nil {
+			return nil, err
+		}
+
+		return s.HandleWorkspaceExecuteCommand(ctx, &params)
 	case protocol.MethodTextDocumentFoldingRange:
 		params := protocol.FoldingRangeParams{}
 		err := json.Unmarshal(req.Params(), &params)
