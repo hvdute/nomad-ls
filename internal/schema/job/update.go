@@ -35,10 +35,7 @@ updated in parallel. In-place updates are performed all at once.
 			DefaultValue: schema.DefaultValue{
 				Value: cty.StringVal("checks"),
 			},
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
-			},
+			Constraint: stringEnum("checks", "task_states", "manual"),
 			IsOptional: true,
 		},
 		"min_healthy_time": {

@@ -68,10 +68,15 @@ var VolumeSchema = &schema.BodySchema{
 			DefaultValue: schema.DefaultValue{
 				Value: cty.StringVal(""),
 			},
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
-			},
+			Constraint: stringEnum(
+				"single-node-reader-only",
+				"single-node-writer",
+				"multi-node-reader-only",
+				"multi-node-single-writer",
+				"multi-node-multi-writer",
+				"single-node-single-writer",
+				"single-node-multi-writer",
+			),
 			IsOptional: true,
 		},
 		// TODO: this should be required for csi voulmes https://developer.hashicorp.com/nomad/docs/job-specification/volume#attachment_mode
@@ -80,10 +85,7 @@ var VolumeSchema = &schema.BodySchema{
 			DefaultValue: schema.DefaultValue{
 				Value: cty.StringVal(""),
 			},
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
-			},
+			Constraint: stringEnum("file-system", "block-device"),
 			IsOptional: true,
 		},
 	},

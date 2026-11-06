@@ -48,10 +48,7 @@ var RescheduleSchema = &schema.BodySchema{
 			DefaultValue: schema.DefaultValue{
 				Value: cty.StringVal(""),
 			},
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
-			},
+			Constraint: stringEnum("constant", "exponential", "fibonacci"),
 			IsOptional: true,
 		},
 		"max_delay": {

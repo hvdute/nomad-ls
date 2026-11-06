@@ -10,13 +10,10 @@ var TemplateSchema = &schema.BodySchema{
 	Attributes: map[string]*schema.AttributeSchema{
 		// TODO: add examples
 		"change_mode": {
-			Description:  lang.PlainText("Specifies the behavior Nomad should take if the rendered template changes. Nomad will always write the new contents of the template to the specified destination. The following possible values describe Nomad's action after writing the template to disk."),
+			Description:  lang.Markdown("Specifies the behavior Nomad should take if the rendered template changes. Nomad will always write the new contents of the template to the specified destination. The possible values are `noop`, `restart`, `signal`, and `script`."),
 			DefaultValue: schema.DefaultValue{Value: cty.StringVal("restart")},
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
-			},
-			IsOptional: true,
+			Constraint:   stringEnum("noop", "restart", "signal", "script"),
+			IsOptional:   true,
 		},
 		"change_signal": {
 			Description:  lang.PlainText("Specifies the signal to send to the task as a string like `\"SIGUSR1\"` or `\"SIGINT\"`. This option is required if the `change_mode` is `signal`."),

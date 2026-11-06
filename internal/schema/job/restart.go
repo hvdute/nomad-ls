@@ -43,14 +43,11 @@ var RestartSchema = &schema.BodySchema{
 			IsOptional: true,
 		},
 		"mode": {
-			Description: lang.Markdown("Controls the behavior when the task fails more than `attempts` times in an interval. For a detailed explanation of these values and their behavior, please see the [mode values section](https://developer.hashicorp.com/nomad/docs/job-specification/restart#mode-values)."),
+			Description: lang.Markdown("Controls the behavior when the task fails more than `attempts` times in an interval. Valid values are `fail` and `delay`. For a detailed explanation of these values and their behavior, please see the [mode values section](https://developer.hashicorp.com/nomad/docs/job-specification/restart#mode-values)."),
 			DefaultValue: schema.DefaultValue{
 				Value: cty.StringVal("fail"),
 			},
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
-			},
+			Constraint: stringEnum("fail", "delay"),
 			IsOptional: true,
 		},
 		"render_templates": {

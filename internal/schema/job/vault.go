@@ -21,11 +21,8 @@ var VaultSchema = &schema.BodySchema{
 		"change_mode": {
 			Description:  lang.Markdown("Specifies the behavior Nomad should take if the Vault token changes. The possible values are:\n\n- [`\"noop\"`](https://developer.hashicorp.com/nomad/docs/job-specification/vault#noop) - take no action (continue running the task)\n- [`\"restart\"`](https://developer.hashicorp.com/nomad/docs/job-specification/vault#restart) - restart the task\n- [`\"signal\"`](https://developer.hashicorp.com/nomad/docs/job-specification/vault#signal) - send a configurable signal to the task"),
 			DefaultValue: schema.DefaultValue{Value: cty.StringVal("restart")},
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
-			},
-			IsOptional: true,
+			Constraint:   stringEnum("noop", "restart", "signal"),
+			IsOptional:   true,
 		},
 		"change_signal": {
 			Description:  lang.Markdown("Specifies the signal to send to the task as a string like `\"SIGUSR1\"` or `\"SIGINT\"`. This option is required if the `change_mode` is `signal`."),

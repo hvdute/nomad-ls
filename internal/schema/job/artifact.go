@@ -24,10 +24,7 @@ var ArtifactSchema = &schema.BodySchema{
 			DefaultValue: schema.DefaultValue{
 				Value: cty.StringVal("any"),
 			},
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
-			},
+			Constraint: stringEnum("any", "file", "dir"),
 			IsOptional: true,
 		},
 		"source": {

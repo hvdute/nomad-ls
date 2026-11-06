@@ -80,11 +80,8 @@ var JobSchema = withDynamicBlocks(&schema.BodySchema{
 		"type": {
 			Description:  lang.PlainText("Specifies the Nomad scheduler to use. Nomad provides the `service`, `system`, `batch`, and `sysbatch` schedulers."),
 			DefaultValue: schema.DefaultValue{Value: cty.StringVal("service")},
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
-			},
-			IsOptional: true,
+			Constraint:   stringEnum("service", "system", "batch", "sysbatch"),
+			IsOptional:   true,
 		},
 		"id": {
 			Description: lang.Markdown("Specifies the ID of the job, overriding the ID derived from the `job` block label.\n\nThis is an undocumented API field: it is accepted by Nomad but is not described in the job specification documentation. Prefer the `job` block label."),

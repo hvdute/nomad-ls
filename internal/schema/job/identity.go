@@ -33,12 +33,7 @@ var IdentitySchema = &schema.BodySchema{
 			DefaultValue: schema.DefaultValue{
 				Value: cty.StringVal("noop"),
 			},
-			Constraint: schema.OneOf{
-				schema.LiteralValue{Value: cty.StringVal("noop")},
-				schema.LiteralValue{Value: cty.StringVal("restart")},
-				schema.LiteralValue{Value: cty.StringVal("signal")},
-				schema.AnyExpression{OfType: cty.String},
-			},
+			Constraint: stringEnum("noop", "restart", "signal"),
 			IsOptional: true,
 		},
 		// TODO: this should be required when `change_mode` is set to `signal`

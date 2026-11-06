@@ -18,11 +18,8 @@ var CsiPluginSchema = &schema.BodySchema{
 		},
 		"type": {
 			Description: lang.Markdown("One of `node`, `controller`, or `monolith`. Each plugin supports one or more types. Each Nomad client node where you want to mount a volume will need a `node` plugin instance. Some plugins will also require one or more `controller` plugin instances to communicate with the storage provider's APIs. Some plugins can serve as both `controller` and `node` at the same time, and these are called `monolith` plugins. Refer to your CSI plugin's documentation."),
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
-			},
-			IsRequired: true,
+			Constraint:  stringEnum("node", "controller", "monolith"),
+			IsRequired:  true,
 		},
 		"mount_dir": {
 			Description: lang.Markdown("The directory path inside the container where the plugin will expect a Unix domain socket for bidirectional communication with Nomad. This field is typically not required. Refer to your CSI plugin's documentation for details."),
