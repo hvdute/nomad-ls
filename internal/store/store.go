@@ -1,8 +1,13 @@
 package store
 
-import "errors"
+import (
+	"errors"
+	"sync"
+)
 
+// Store holds open documents. All methods are safe for concurrent use.
 type Store struct {
+	mu    sync.RWMutex
 	files map[string]*Document
 }
 
@@ -13,6 +18,9 @@ func NewStore() Store {
 }
 
 func (s *Store) GetFile(path string) (*Document, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
 	if file, ok := s.files[path]; ok {
 		return file, nil
 	}
@@ -21,22 +29,40 @@ func (s *Store) GetFile(path string) (*Document, error) {
 }
 
 func (s *Store) AddFile(path string, content *Document) *Document {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	s.files[path] = content
+
 	return s.files[path]
 }
 
 func (s *Store) RemoveFile(path string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	delete(s.files, path)
 }
 
 func (s *Store) Contains(path string) bool {
-	if _, ok := s.files[path]; ok {
-		return true
-	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 
-	return false
+	_, ok := s.files[path]
+
+	return ok
 }
 
+// Files returns a snapshot of the open documents. The map is a copy, but the
+// documents in it are shared and must be accessed through their methods.
 func (s *Store) Files() map[string]*Document {
-	return s.files
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	files := make(map[string]*Document, len(s.files))
+	for path, file := range s.files {
+		files[path] = file
+	}
+
+	return files
 }

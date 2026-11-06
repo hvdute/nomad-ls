@@ -18,8 +18,8 @@ type Service struct {
 	logger slog.Logger
 }
 
-func New(con jsonrpc2.Conn, logger slog.Logger) Service {
-	return Service{
+func New(con jsonrpc2.Conn, logger slog.Logger) *Service {
+	return &Service{
 		con:    con,
 		store:  store.NewStore(),
 		logger: logger,

@@ -2,7 +2,6 @@ package store
 
 import (
 	"context"
-	"errors"
 
 	"github.com/hashicorp/hcl-lang/decoder"
 	"github.com/hashicorp/hcl-lang/lang"
@@ -19,17 +18,19 @@ func (p *Store) PathContext(path lang.Path) (*decoder.PathContext, error) {
 	langID := languages.LanguageID(path.LanguageID)
 	langSchema := languages.ToSchema(langID)
 
-	file, ok := p.files[path.Path]
-	if !ok {
-		return nil, errors.New("file not found")
+	file, err := p.GetFile(path.Path)
+	if err != nil {
+		return nil, err
 	}
+
+	targets, origins := file.References()
 
 	return &decoder.PathContext{
 		Schema:           &langSchema,
-		ReferenceOrigins: file.RefOrigins,
-		ReferenceTargets: file.RefTargets,
+		ReferenceOrigins: origins,
+		ReferenceTargets: targets,
 		Files: map[string]*hcl.File{
-			path.Path: file.HCLFile,
+			path.Path: file.HCL(),
 		},
 		Functions: funcs.Functions,
 		Validators: []validator.Validator{
@@ -49,10 +50,10 @@ func (p *Store) PathContext(path lang.Path) (*decoder.PathContext, error) {
 func (p *Store) Paths(ctx context.Context) []lang.Path {
 	var paths []lang.Path
 
-	for path, val := range p.files {
+	for path, val := range p.Files() {
 		paths = append(paths, lang.Path{
 			Path:       path,
-			LanguageID: string(val.Language),
+			LanguageID: string(val.LanguageID()),
 		})
 	}
 

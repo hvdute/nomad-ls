@@ -21,7 +21,7 @@ type Document struct {
 	Language languages.LanguageID
 	Version  int32
 
-	mu sync.Mutex
+	mu sync.RWMutex
 }
 
 func NewDocument(language languages.LanguageID) *Document {
@@ -30,26 +30,63 @@ func NewDocument(language languages.LanguageID) *Document {
 		RefTargets: make(reference.Targets, 0),
 		RefOrigins: make(reference.Origins, 0),
 		Language:   language,
-		mu:         sync.Mutex{},
 	}
 }
 
-func (f *Document) ParseHCL(src []byte, filename string) (*hcl.File, hcl.Diagnostics) {
+// HCL returns the parsed file. The returned pointer must not be modified.
+func (f *Document) HCL() *hcl.File {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+
+	return f.HCLFile
+}
+
+func (f *Document) LanguageID() languages.LanguageID {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+
+	return f.Language
+}
+
+func (f *Document) SetVersion(version int32) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 
+	f.Version = version
+}
+
+func (f *Document) GetVersion() int32 {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+
+	return f.Version
+}
+
+// References returns the current reference targets and origins. The returned
+// slices must not be modified.
+func (f *Document) References() (reference.Targets, reference.Origins) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+
+	return f.RefTargets, f.RefOrigins
+}
+
+func (f *Document) ParseHCL(src []byte, filename string) (*hcl.File, hcl.Diagnostics) {
 	file, diags := hclsyntax.ParseConfig(src, filename, hcl.InitialPos)
+
+	f.mu.Lock()
 	f.HCLFile = file
+	f.mu.Unlock()
 
 	return file, diags
 }
 
 func (f *Document) UpdateHCL(src []byte, filename string) (*hcl.File, hcl.Diagnostics) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-
 	file, diags := hclsyntax.ParseConfig(src, filename, hcl.InitialPos)
+
+	f.mu.Lock()
 	f.HCLFile = file
+	f.mu.Unlock()
 
 	return file, diags
 }
@@ -60,14 +97,17 @@ func (f *Document) UpdateReferences(pathDecoder *decoder.PathDecoder, fileName s
 		return err
 	}
 
-	f.RefTargets = append(targets, references.CommonBuiltinReferences()...)
+	targets = append(targets, references.CommonBuiltinReferences()...)
 
 	origins, err := pathDecoder.CollectReferenceOrigins()
 	if err != nil {
 		return err
 	}
 
+	f.mu.Lock()
+	f.RefTargets = targets
 	f.RefOrigins = origins
+	f.mu.Unlock()
 
 	return nil
 }

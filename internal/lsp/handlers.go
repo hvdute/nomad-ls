@@ -62,17 +62,18 @@ func (s *Service) HandleTextDocumentHover(ctx context.Context, params *protocol.
 		return nil, err
 	}
 
-	pos := hcl2lsp.Position(params.Position, file.HCLFile.Bytes)
+	hclFile := file.HCL()
+	pos := hcl2lsp.Position(params.Position, hclFile.Bytes)
 
 	dec := decoder.NewDecoder(&s.store)
 	langPath := lang.Path{
 		Path:       fileName,
-		LanguageID: string(file.Language),
+		LanguageID: string(file.LanguageID()),
 	}
 
 	pathDec, err := dec.Path(langPath)
 	if err != nil {
-		panic(err)
+		return nil, err
 	}
 
 	hoverData, err := pathDec.HoverAtPos(ctx, fileName, pos)
@@ -96,17 +97,18 @@ func (s *Service) HandleTextDocumentSignatureHelp(ctx context.Context, params *p
 		return nil, err
 	}
 
-	pos := hcl2lsp.Position(params.Position, file.HCLFile.Bytes)
+	hclFile := file.HCL()
+	pos := hcl2lsp.Position(params.Position, hclFile.Bytes)
 
 	dec := decoder.NewDecoder(&s.store)
 	langPath := lang.Path{
 		Path:       fileName,
-		LanguageID: string(file.Language),
+		LanguageID: string(file.LanguageID()),
 	}
 
 	pathDec, err := dec.Path(langPath)
 	if err != nil {
-		panic(err)
+		return nil, err
 	}
 
 	signature, err := pathDec.SignatureAtPos(fileName, pos)
@@ -130,12 +132,13 @@ func (s *Service) HandleTextDocumentCompletion(ctx context.Context, params *prot
 		return nil, err
 	}
 
-	pos := hcl2lsp.Position(params.Position, file.HCLFile.Bytes)
+	hclFile := file.HCL()
+	pos := hcl2lsp.Position(params.Position, hclFile.Bytes)
 
 	dec := decoder.NewDecoder(&s.store)
 	langPath := lang.Path{
 		Path:       fileName,
-		LanguageID: string(file.Language),
+		LanguageID: string(file.LanguageID()),
 	}
 
 	pathDec, err := dec.Path(langPath)
@@ -164,6 +167,7 @@ func (s *Service) HandleTextDocumentDidOpen(ctx context.Context, params *protoco
 	}
 
 	newFile := store.NewDocument(langID)
+	newFile.SetVersion(params.TextDocument.Version)
 	_, diags := newFile.ParseHCL([]byte(params.TextDocument.Text), fileName)
 	file := s.store.AddFile(fileName, newFile)
 
@@ -180,7 +184,9 @@ func (s *Service) HandleTextDocumentDidOpen(ctx context.Context, params *protoco
 		return nil, err
 	}
 
-	file.UpdateReferences(pathDec, fileName)
+	if err := file.UpdateReferences(pathDec, fileName); err != nil {
+		return nil, err
+	}
 
 	diagsPath, err := pathDec.ValidateFile(ctx, fileName)
 	if err != nil {
@@ -207,12 +213,13 @@ func (s *Service) HandleTextDocumentDidChange(ctx context.Context, params *proto
 		return nil, err
 	}
 
+	file.SetVersion(params.TextDocument.Version)
 	_, diags := file.UpdateHCL([]byte(params.ContentChanges[changesCount-1].Text), fileName)
 
 	dec := decoder.NewDecoder(&s.store)
 	langPath := lang.Path{
 		Path:       fileName,
-		LanguageID: string(file.Language),
+		LanguageID: string(file.LanguageID()),
 	}
 
 	dec.SetContext(decoder.NewDecoderContext())
@@ -222,7 +229,9 @@ func (s *Service) HandleTextDocumentDidChange(ctx context.Context, params *proto
 		return nil, err
 	}
 
-	file.UpdateReferences(pathDec, fileName)
+	if err := file.UpdateReferences(pathDec, fileName); err != nil {
+		return nil, err
+	}
 
 	pathContext, err := s.store.PathContext(langPath)
 	if err != nil {
@@ -264,13 +273,14 @@ func (s *Service) HandleTextDocumentFormatting(ctx context.Context, params *prot
 		return nil, err
 	}
 
-	outBytes := hclwrite.Format(file.HCLFile.Bytes)
+	hclFile := file.HCL()
+	outBytes := hclwrite.Format(hclFile.Bytes)
 
 	var edits []protocol.TextEdit
 
-	if !bytes.Equal(file.HCLFile.Bytes, outBytes) {
+	if !bytes.Equal(hclFile.Bytes, outBytes) {
 		startPos := protocol.Position{Line: 0, Character: 0}
-		endPos := getLastPostionFromBytes(file.HCLFile.Bytes)
+		endPos := getLastPostionFromBytes(hclFile.Bytes)
 
 		edits = append(edits, protocol.TextEdit{
 			Range: protocol.Range{
