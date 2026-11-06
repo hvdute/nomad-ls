@@ -160,6 +160,27 @@ func TestProtocolLifecycle(t *testing.T) {
 	}
 }
 
+func TestProtocolRegistersFileWatchers(t *testing.T) {
+	ctx := context.Background()
+	server := testserver.Start(t)
+
+	if _, err := server.Initialize(ctx, clientCapabilities()); err != nil {
+		t.Fatal(err)
+	}
+
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		for _, notification := range server.Notifications() {
+			if notification.Method == protocol.MethodClientRegisterCapability {
+				return
+			}
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+
+	t.Fatalf("no file watcher registration: %v", server.Notifications())
+}
+
 func TestProtocolUnknownNotificationDoesNotDisconnect(t *testing.T) {
 	ctx := context.Background()
 	server := testserver.Start(t)
@@ -386,8 +407,9 @@ func clientCapabilities() map[string]interface{} {
 			"inlayHint":  map[string]interface{}{},
 		},
 		"workspace": map[string]interface{}{
-			"workspaceFolders": true,
-			"configuration":    true,
+			"workspaceFolders":      true,
+			"configuration":         true,
+			"didChangeWatchedFiles": map[string]interface{}{},
 		},
 	}
 }

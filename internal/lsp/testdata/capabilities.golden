@@ -72,6 +72,12 @@
       ]
     }
   },
+  "workspace": {
+    "workspaceFolders": {
+      "supported": true,
+      "changeNotifications": true
+    }
+  },
   "positionEncoding": "utf-16",
   "diagnosticProvider": {
     "interFileDependencies": false,

@@ -258,6 +258,12 @@ func (s *Service) serverCapabilities() ServerCapabilities {
 		DocumentFormattingProvider:      &protocol.DocumentFormattingOptions{},
 		DocumentRangeFormattingProvider: &protocol.DocumentRangeFormattingOptions{},
 		SelectionRangeProvider:          true,
+		Workspace: &protocol.ServerCapabilitiesWorkspace{
+			WorkspaceFolders: &protocol.ServerCapabilitiesWorkspaceFolders{
+				Supported:           true,
+				ChangeNotifications: true,
+			},
+		},
 		DocumentOnTypeFormattingProvider: &protocol.DocumentOnTypeFormattingOptions{
 			FirstTriggerCharacter: "}",
 			MoreTriggerCharacter:  []string{"\n"},

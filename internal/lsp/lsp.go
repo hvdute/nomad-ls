@@ -76,6 +76,7 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 		// The initialized notification carries no result. Replying to a
 		// notification, or returning an error for it, breaks the client.
 		s.logger.Debug("client initialized")
+		go s.registerWatchedFiles(ctx)
 		return nil, nil
 	case protocol.MethodShutdown:
 		return nil, s.handleShutdown()
@@ -114,6 +115,11 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 		}
 
 		return s.HandleTextDocumentCompletion(ctx, &params)
+	case protocol.MethodWorkspaceDidChangeConfiguration,
+		protocol.MethodWorkspaceDidChangeWorkspaceFolders:
+		// Settings and workspace folder indexing arrive with WS-02/WS-03.
+		// Accepting the notifications keeps clients from seeing errors.
+		return nil, nil
 	case protocol.MethodTextDocumentDidOpen:
 		params := protocol.DidOpenTextDocumentParams{}
 		err := json.Unmarshal(req.Params(), &params)
@@ -469,4 +475,33 @@ func (s *Service) storeDocument(fileName string) (*store.Document, bool) {
 	}
 
 	return file, true
+}
+
+// registerWatchedFiles asks the client to send change notifications for job
+// files. Document indexing and reloading are handled by the workspace support.
+func (s *Service) registerWatchedFiles(ctx context.Context) {
+	s.mu.RLock()
+	enabled := s.client.watchedFiles
+	s.mu.RUnlock()
+
+	if !enabled || s.con == nil {
+		return
+	}
+
+	params := protocol.RegistrationParams{
+		Registrations: []protocol.Registration{{
+			ID:     "nomad-ls-watched-files",
+			Method: protocol.MethodWorkspaceDidChangeWatchedFiles,
+			RegisterOptions: protocol.DidChangeWatchedFilesRegistrationOptions{
+				Watchers: []protocol.FileSystemWatcher{{
+					GlobPattern: "**/*.nomad*",
+				}},
+			},
+		}},
+	}
+
+	var result interface{}
+	if _, err := s.con.Call(ctx, protocol.MethodClientRegisterCapability, params, &result); err != nil {
+		s.logger.Debug("failed to register file watchers", slog.String("error", err.Error()))
+	}
 }
