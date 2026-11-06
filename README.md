@@ -96,6 +96,24 @@ Invalid values keep the default and are logged as warnings.
 }
 ```
 
+### Performance
+
+Benchmarks cover open, change, completion, and hover on a job of about a thousand
+lines, plus indexing and completion in a workspace with 100 files:
+
+```shell
+$ make bench
+```
+
+Completion has a p95 budget of 100 ms; the check is skipped under the race detector:
+
+```shell
+$ make bench-check
+```
+
+Validation results and decoder path contexts are cached per document revision, so a
+request or validation that finds nothing changed does not walk the schema again.
+
 ### Building
 
 ```shell

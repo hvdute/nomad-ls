@@ -18,3 +18,9 @@ test:
 
 test-race:
 	go test -race ./...
+
+bench:
+	go test ./internal/lsp -run '^$$' -bench . -benchmem
+
+bench-check:
+	go test ./internal/lsp -run TestCompletionLatencyBudget -v

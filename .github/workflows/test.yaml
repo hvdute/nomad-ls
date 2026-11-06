@@ -32,3 +32,21 @@ jobs:
 
       - name: Test
         run: go test -race ./...
+
+  bench:
+    # Benchmarks are informational: machine speed varies too much between
+    # runners to fail a build on the numbers.
+    continue-on-error: true
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: "go.mod"
+
+      - name: Benchmarks
+        run: go test ./internal/lsp -run '^$' -bench . -benchmem

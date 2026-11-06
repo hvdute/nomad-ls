@@ -31,6 +31,9 @@ The schemas model the Nomad specification of the release pinned in
 - Settings from `initializationOptions` and `workspace/configuration`, reloaded by
   `workspace/didChangeConfiguration`: diagnostics, validation toggles, driver config
   strictness, formatting, inlay hints, and variable file patterns
+- Benchmarks for open, change, completion, and hover on a thousand-line job and for a
+  workspace with 100 files (`make bench`); completion p95 budget check
+  (`make bench-check`)
 
 ## Known limitations
 
@@ -41,3 +44,6 @@ The schemas model the Nomad specification of the release pinned in
   not as a known constant.
 - The advertised pull-diagnostics capability is fixed at `initialize`; changing
   `diagnostics.mode` changes how diagnostics are delivered but not the capability.
+- The first validation of a large job is the expensive operation, because the decoder
+  copies the schema for every driver-dependent task block. Completion and hover are
+  much cheaper. Validation and path context results are cached per document revision.
