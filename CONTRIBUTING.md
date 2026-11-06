@@ -133,6 +133,14 @@ fixtures keep their SPDX header, and each one is listed in `NOTICE` under its up
 and commit. The project license is Apache-2.0 (see `LICENSE`); the vendored fixtures remain
 under their own license.
 
+## Releases
+
+Release versions, the milestone table, and the checklist live in
+[`docs/releasing.md`](docs/releasing.md). Tags are cut from `main`, never from a feature
+branch. The tag triggers `.github/workflows/build.yaml`, which builds the archives, includes the
+binary and the documentation, and opens a draft GitHub release. Release notes live in
+`docs/releases/` and must state the exact Nomad spec version.
+
 ## Commits and pull requests
 
 - Use [Conventional Commits](https://www.conventionalcommits.org/) with an imperative
