@@ -34,7 +34,11 @@ type Server struct {
 	notifications []Notification
 	diagnostics   []protocol.PublishDiagnosticsParams
 	diagnosticsCh chan protocol.PublishDiagnosticsParams
+	requests      map[string]RequestHandler
 }
+
+// RequestHandler answers a server to client request.
+type RequestHandler func(params json.RawMessage) (interface{}, error)
 
 // Start starts a server on an in-memory pipe. The server is stopped when the
 // test ends.
@@ -51,6 +55,7 @@ func Start(t *testing.T) *Server {
 	insecure := &Server{
 		t:             t,
 		diagnosticsCh: make(chan protocol.PublishDiagnosticsParams, 32),
+		requests:      make(map[string]RequestHandler),
 	}
 
 	serverStream := jsonrpc2.NewStream(serverConn)
@@ -79,11 +84,19 @@ func Start(t *testing.T) *Server {
 	insecure.conn.Go(ctx, func(ctx context.Context, reply jsonrpc2.Replier, req jsonrpc2.Request) error {
 		insecure.record(req)
 
+		var (
+			result interface{}
+			err    error
+		)
+		if handler, ok := insecure.handler(req.Method()); ok {
+			result, err = handler(req.Params())
+		}
+
 		// Writing the reply can fail when the test ends and closes the pipe.
 		// Swallowing that error keeps it from failing the connection: the
 		// jsonrpc2 version in use panics when it records a second error of a
 		// different type.
-		_ = reply(ctx, nil, nil)
+		_ = reply(ctx, result, err)
 
 		return nil
 	})
@@ -149,6 +162,24 @@ func newTransport(t *testing.T) (io.ReadWriteCloser, io.ReadWriteCloser) {
 	})
 
 	return client, server
+}
+
+// SetRequestHandler makes the client answer server to client requests of the
+// given method. It must be called before the request arrives.
+func (s *Server) SetRequestHandler(method string, handler RequestHandler) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.requests[method] = handler
+}
+
+func (s *Server) handler(method string) (RequestHandler, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	handler, ok := s.requests[method]
+
+	return handler, ok
 }
 
 func (s *Server) record(req jsonrpc2.Request) {

@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/hcl/v2"
 	"go.lsp.dev/protocol"
 
+	"github.com/loczek/nomad-ls/internal/config"
 	"github.com/loczek/nomad-ls/internal/hcl2lsp"
 	"github.com/loczek/nomad-ls/internal/languages"
 	"github.com/loczek/nomad-ls/internal/nomad"
@@ -406,21 +407,29 @@ func (s *Service) validateDocument(ctx context.Context, fileName string, file *s
 		return nil, err
 	}
 
+	settings := s.currentSettings()
+
 	diags := parseDiags
 
-	pathContext, err := s.store.PathContext(langPath)
-	if err != nil {
-		return nil, err
-	}
+	if settings.Validation.References {
+		pathContext, err := s.store.PathContext(langPath)
+		if err != nil {
+			return nil, err
+		}
 
-	originDiags := validation.UnreferencedOrigins(ctx, pathContext)
-	for _, originDiag := range originDiags {
-		diags = diags.Extend(originDiag)
+		originDiags := validation.UnreferencedOrigins(ctx, pathContext)
+		for _, originDiag := range originDiags {
+			diags = diags.Extend(originDiag)
+		}
 	}
 
 	schemaDiags, err := pathDec.ValidateFile(ctx, fileName)
 	if err != nil {
 		return nil, err
+	}
+
+	if settings.Drivers.ConfigStrictness == config.StrictnessLoose {
+		schemaDiags = filterDriverConfigDiagnostics(schemaDiags, file.HCL())
 	}
 
 	diags = diags.Extend(schemaDiags)
@@ -452,6 +461,10 @@ func (s *Service) HandleTextDocumentDidClose(ctx context.Context, params *protoc
 }
 
 func (s *Service) HandleTextDocumentFormatting(ctx context.Context, params *protocol.DocumentFormattingParams) ([]protocol.TextEdit, error) {
+	if !s.currentSettings().Formatting.Enabled {
+		return nil, nil
+	}
+
 	fileName := hcl2lsp.FileName(params.TextDocument)
 	file, err := s.store.GetFile(fileName)
 	if err != nil {

@@ -28,6 +28,9 @@ The schemas model the Nomad specification of the release pinned in
 - Workspace folders are indexed on initialize and kept current through file watchers
 - Variable files (`*.vars.hcl`, configurable) declare `var.` references for job files
   in the same workspace folder
+- Settings from `initializationOptions` and `workspace/configuration`, reloaded by
+  `workspace/didChangeConfiguration`: diagnostics, validation toggles, driver config
+  strictness, formatting, inlay hints, and variable file patterns
 
 ## Known limitations
 
@@ -36,3 +39,5 @@ The schemas model the Nomad specification of the release pinned in
 - JSON job specifications are parsed with the HCL parser and are not supported yet.
 - Variable file values are not evaluated: a `var.` reference is treated as declared,
   not as a known constant.
+- The advertised pull-diagnostics capability is fixed at `initialize`; changing
+  `diagnostics.mode` changes how diagnostics are delivered but not the capability.

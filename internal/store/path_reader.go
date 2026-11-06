@@ -37,20 +37,42 @@ func (p *Store) PathContext(path lang.Path) (*decoder.PathContext, error) {
 		Files: map[string]*hcl.File{
 			path.Path: file.HCL(),
 		},
-		Functions: funcs.Functions,
-		Validators: []validator.Validator{
-			custom_validators.AttributeType{},
-			custom_validators.AllowedValues{},
-			custom_validators.JobRules{},
-			custom_validators.Deprecated{},
+		Functions:  funcs.Functions,
+		Validators: p.validators(),
+	}, nil
+}
+
+// validators returns the enabled validator groups for the current settings.
+func (p *Store) validators() []validator.Validator {
+	p.mu.RLock()
+	settings := p.validation
+	p.mu.RUnlock()
+
+	validators := make([]validator.Validator, 0, 10)
+	if settings.AttributeTypes {
+		validators = append(validators, custom_validators.AttributeType{})
+	}
+	if settings.AllowedValues {
+		validators = append(validators, custom_validators.AllowedValues{})
+	}
+	if settings.JobRules {
+		validators = append(validators, custom_validators.JobRules{})
+	}
+	if settings.Deprecated {
+		validators = append(validators, custom_validators.Deprecated{})
+	}
+	if settings.Schema {
+		validators = append(validators,
 			validator.BlockLabelsLength{},
 			validator.MaxBlocks{},
 			validator.MinBlocks{},
 			validator.MissingRequiredAttribute{},
 			validator.UnexpectedAttribute{},
 			validator.UnexpectedBlock{},
-		},
-	}, nil
+		)
+	}
+
+	return validators
 }
 
 // Paths implements [decoder.PathReader].

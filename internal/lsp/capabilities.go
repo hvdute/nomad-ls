@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 
 	"go.lsp.dev/protocol"
+
+	"github.com/loczek/nomad-ls/internal/config"
 )
 
 // positionEncodingUTF16 is the only position encoding this server implements.
@@ -21,76 +23,6 @@ type ServerCapabilities struct {
 	DiagnosticProvider *diagnosticOptions `json:"diagnosticProvider,omitempty"`
 
 	InlayHintProvider *inlayHintOptions `json:"inlayHintProvider,omitempty"`
-}
-
-// settings is the server configuration provided in initializationOptions.
-type settings struct {
-	Diagnostics struct {
-		Mode string `json:"mode,omitempty"`
-	} `json:"diagnostics,omitempty"`
-	InlayHints struct {
-		Enabled *bool `json:"enabled,omitempty"`
-	} `json:"inlayHints,omitempty"`
-	VariableFiles []string `json:"variableFiles,omitempty"`
-}
-
-type rawInitializeOptions struct {
-	Diagnostics *struct {
-		Mode string `json:"mode,omitempty"`
-	} `json:"diagnostics,omitempty"`
-	VariableFiles []string `json:"variableFiles,omitempty"`
-	NomadLS       *struct {
-		Diagnostics *struct {
-			Mode string `json:"mode,omitempty"`
-		} `json:"diagnostics,omitempty"`
-		InlayHints *struct {
-			Enabled *bool `json:"enabled,omitempty"`
-		} `json:"inlayHints,omitempty"`
-		VariableFiles []string `json:"variableFiles,omitempty"`
-	} `json:"nomad-ls,omitempty"`
-	InlayHints *struct {
-		Enabled *bool `json:"enabled,omitempty"`
-	} `json:"inlayHints,omitempty"`
-}
-
-// parseSettings reads initializationOptions. Unknown or invalid values keep
-// the default, which selects pull diagnostics when the client supports them.
-func parseSettings(raw json.RawMessage) settings {
-	result := settings{}
-	if len(raw) == 0 {
-		return result
-	}
-
-	options := rawInitializeOptions{}
-	if err := json.Unmarshal(raw, &options); err != nil {
-		return result
-	}
-
-	mode := ""
-	if options.Diagnostics != nil {
-		mode = options.Diagnostics.Mode
-	} else if options.NomadLS != nil && options.NomadLS.Diagnostics != nil {
-		mode = options.NomadLS.Diagnostics.Mode
-	}
-
-	switch mode {
-	case diagnosticsModePush, diagnosticsModePull:
-		result.Diagnostics.Mode = mode
-	}
-
-	if options.InlayHints != nil {
-		result.InlayHints.Enabled = options.InlayHints.Enabled
-	} else if options.NomadLS != nil && options.NomadLS.InlayHints != nil {
-		result.InlayHints.Enabled = options.NomadLS.InlayHints.Enabled
-	}
-
-	if len(options.VariableFiles) > 0 {
-		result.VariableFiles = options.VariableFiles
-	} else if options.NomadLS != nil {
-		result.VariableFiles = options.NomadLS.VariableFiles
-	}
-
-	return result
 }
 
 // InitializeResult is the response to the initialize request.
@@ -126,7 +58,6 @@ type rawInitializeParams struct {
 	RootURI               *protocol.DocumentURI      `json:"rootUri,omitempty"`
 	RootPath              string                     `json:"rootPath,omitempty"`
 	WorkspaceFolders      []protocol.WorkspaceFolder `json:"workspaceFolders,omitempty"`
-	VariableFiles         []string                   `json:"variableFiles,omitempty"`
 }
 
 type rawClientCapabilities struct {
@@ -241,7 +172,7 @@ func (s *Service) serverCapabilities() ServerCapabilities {
 	currentSettings := s.settings
 	s.mu.RUnlock()
 
-	pullActive := client.pullDiagnostics && currentSettings.Diagnostics.Mode != diagnosticsModePush
+	pullActive := client.pullDiagnostics && currentSettings.Diagnostics.Mode != config.ModePush
 
 	inlayHintsActive := client.inlayHints
 	if inlayHintsActive && currentSettings.InlayHints.Enabled != nil {

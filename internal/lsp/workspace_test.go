@@ -40,7 +40,7 @@ func newWorkspaceService(t *testing.T, folders ...string) *Service {
 	service := newTestService()
 	service.configureWorkspace(rawInitializeParams{
 		WorkspaceFolders: workspaceFolders(folders...),
-	}, settings{})
+	})
 
 	return service
 }
@@ -138,7 +138,7 @@ func TestIndexedVariableFileDeclaresJobVariable(t *testing.T) {
 
 	service.configureWorkspace(rawInitializeParams{
 		WorkspaceFolders: workspaceFolders(dir),
-	}, settings{})
+	})
 	if _, err := service.store.IndexWorkspace(); err != nil {
 		t.Fatal(err)
 	}
@@ -176,7 +176,7 @@ func TestWatchedVariableFileRefreshesJobDiagnostics(t *testing.T) {
 	service := New(recorder, discardLogger())
 	service.configureWorkspace(rawInitializeParams{
 		WorkspaceFolders: workspaceFolders(dir),
-	}, settings{})
+	})
 	if _, err := service.store.IndexWorkspace(); err != nil {
 		t.Fatal(err)
 	}
@@ -220,7 +220,7 @@ func TestVariableFileEditRefreshesJobDiagnostics(t *testing.T) {
 	service := New(recorder, discardLogger())
 	service.configureWorkspace(rawInitializeParams{
 		WorkspaceFolders: workspaceFolders(dir),
-	}, settings{})
+	})
 	if _, err := service.store.IndexWorkspace(); err != nil {
 		t.Fatal(err)
 	}

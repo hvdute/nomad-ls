@@ -7,6 +7,7 @@ import (
 
 	"go.lsp.dev/protocol"
 
+	"github.com/loczek/nomad-ls/internal/config"
 	"github.com/loczek/nomad-ls/internal/hcl2lsp"
 )
 
@@ -15,8 +16,8 @@ import (
 const (
 	methodTextDocumentDiagnostic     = "textDocument/diagnostic"
 	methodWorkspaceDiagnosticRefresh = "workspace/diagnostic/refresh"
-	diagnosticsModePush              = "push"
-	diagnosticsModePull              = "pull"
+	diagnosticsModePush              = config.ModePush
+	diagnosticsModePull              = config.ModePull
 )
 
 // diagnosticOptions is the pull diagnostics capability.
@@ -90,7 +91,7 @@ func (s *Service) pullDiagnosticsEnabled() bool {
 		return false
 	}
 
-	return s.settings.Diagnostics.Mode != diagnosticsModePush
+	return s.settings.Diagnostics.Mode != config.ModePush
 }
 
 // refreshDiagnostics tells a pull client that its diagnostics may be stale.

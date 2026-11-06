@@ -11,13 +11,10 @@ import (
 	"go.lsp.dev/jsonrpc2"
 	"go.lsp.dev/protocol"
 
+	"github.com/loczek/nomad-ls/internal/config"
 	"github.com/loczek/nomad-ls/internal/hcl2lsp"
 	"github.com/loczek/nomad-ls/internal/store"
 )
-
-// defaultDebounce is how long didChange waits before validating a document.
-// It keeps a large file from being validated on every keystroke.
-const defaultDebounce = 200 * time.Millisecond
 
 // Service is the language server. One Service serves one client connection.
 type Service struct {
@@ -33,7 +30,7 @@ type Service struct {
 
 	mu                sync.RWMutex
 	client            clientCapabilities
-	settings          settings
+	settings          config.Config
 	lastDiagnostics   map[protocol.DocumentURI]string
 	shutdownRequested bool
 	exitCode          int
@@ -47,7 +44,8 @@ func New(con jsonrpc2.Conn, logger slog.Logger) *Service {
 		con:             con,
 		store:           store.NewStore(),
 		logger:          logger,
-		debounce:        defaultDebounce,
+		settings:        config.Default(),
+		debounce:        config.DefaultDebounce,
 		timers:          make(map[protocol.DocumentURI]*time.Timer),
 		lastDiagnostics: make(map[protocol.DocumentURI]string),
 		exited:          make(chan struct{}),
@@ -77,7 +75,12 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 		// notification, or returning an error for it, breaks the client.
 		s.logger.Debug("client initialized")
 		go s.registerWatchedFiles(ctx)
-		go s.indexWorkspace(ctx)
+		go func() {
+			// Pulling the settings first makes the variable file patterns
+			// available to the workspace index.
+			s.pullConfiguration(ctx)
+			s.indexWorkspace(ctx)
+		}()
 		return nil, nil
 	case protocol.MethodShutdown:
 		return nil, s.handleShutdown()
@@ -117,7 +120,16 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 
 		return s.HandleTextDocumentCompletion(ctx, &params)
 	case protocol.MethodWorkspaceDidChangeConfiguration:
-		// Settings are applied over the lifetime of the connection.
+		params := protocol.DidChangeConfigurationParams{}
+		if err := json.Unmarshal(req.Params(), &params); err != nil {
+			s.logNotificationError(protocol.MethodWorkspaceDidChangeConfiguration, "", err)
+			return nil, nil
+		}
+
+		// The handler calls back into the client, so it must not block the
+		// connection's read loop.
+		go s.handleDidChangeConfiguration(ctx, &params)
+
 		return nil, nil
 	case protocol.MethodWorkspaceDidChangeWorkspaceFolders:
 		params := protocol.DidChangeWorkspaceFoldersParams{}
@@ -389,11 +401,11 @@ func (s *Service) handleInitialize(ctx context.Context, rawParams []byte) (any, 
 
 	s.mu.Lock()
 	s.client = parseClientCapabilities(&raw)
-	s.settings = parseSettings(raw.InitializationOptions)
-	currentSettings := s.settings
 	s.mu.Unlock()
 
-	s.configureWorkspace(raw, currentSettings)
+	settings, warnings := config.Parse(raw.InitializationOptions)
+	s.applyConfig(settings, warnings)
+	s.configureWorkspace(raw)
 
 	return s.HandleInitialize(ctx, &params)
 }
@@ -461,7 +473,7 @@ func (s *Service) scheduleValidation(uri protocol.DocumentURI, fileName string, 
 		timer.Stop()
 	}
 
-	s.timers[uri] = time.AfterFunc(s.debounce, func() {
+	s.timers[uri] = time.AfterFunc(s.debounceDuration(), func() {
 		s.timerMu.Lock()
 		delete(s.timers, uri)
 		s.timerMu.Unlock()

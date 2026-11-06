@@ -38,18 +38,10 @@ func workspaceFolderPaths(raw rawInitializeParams) []string {
 
 // configureWorkspace applies the workspace folders and variable file
 // settings from the initialize request. It does not index the folders.
-func (s *Service) configureWorkspace(raw rawInitializeParams, current settings) {
+func (s *Service) configureWorkspace(raw rawInitializeParams) {
 	folders := workspaceFolderPaths(raw)
 	if len(folders) > 0 {
 		s.store.SetWorkspaceFolders(folders)
-	}
-
-	patterns := raw.VariableFiles
-	if len(current.VariableFiles) > 0 {
-		patterns = current.VariableFiles
-	}
-	if len(patterns) > 0 {
-		s.store.SetVariableFilePatterns(patterns)
 	}
 }
 
@@ -58,22 +50,22 @@ func (s *Service) configureWorkspace(raw rawInitializeParams, current settings) 
 // files become visible to the documents that reference them.
 func (s *Service) indexWorkspace(ctx context.Context) {
 	folders := s.store.WorkspaceFolders()
-	if len(folders) == 0 {
-		return
-	}
+	if len(folders) > 0 {
+		indexed, err := s.store.IndexWorkspace()
+		if err != nil {
+			s.logger.Warn("failed to index the workspace",
+				slog.String("error", err.Error()),
+			)
+		}
 
-	indexed, err := s.store.IndexWorkspace()
-	if err != nil {
-		s.logger.Warn("failed to index the workspace",
-			slog.String("error", err.Error()),
+		s.logger.Debug("indexed workspace",
+			slog.Int("folders", len(folders)),
+			slog.Int("files", indexed),
 		)
 	}
 
-	s.logger.Debug("indexed workspace",
-		slog.Int("folders", len(folders)),
-		slog.Int("files", indexed),
-	)
-
+	// Settings can change the validation result even without workspace
+	// folders, so the open documents are always validated again.
 	s.revalidateOpenDocuments(ctx)
 }
 

@@ -415,6 +415,59 @@ func clientCapabilities() map[string]interface{} {
 	}
 }
 
+func TestProtocolPullsConfiguration(t *testing.T) {
+	ctx := context.Background()
+	server := testserver.Start(t)
+
+	server.SetRequestHandler(protocol.MethodWorkspaceConfiguration, func(params json.RawMessage) (interface{}, error) {
+		return []map[string]interface{}{{
+			"validation": map[string]interface{}{"references": false},
+		}}, nil
+	})
+
+	if _, err := server.Initialize(ctx, clientCapabilitiesWithoutPull()); err != nil {
+		t.Fatal(err)
+	}
+
+	documentURI := protocol.DocumentURI(uri.File(filepath.Join(t.TempDir(), "pulled.nomad")))
+	if err := server.DidOpen(ctx, documentURI, "nomad-job", "job \"example\" {\n  datacenters = [var.zone]\n}\n"); err != nil {
+		t.Fatal(err)
+	}
+
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		for _, diagnostics := range server.Diagnostics() {
+			if diagnostics.URI == documentURI && !diagnosticsContain(diagnostics.Diagnostics, "No declaration found") {
+				goto pulled
+			}
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+
+	t.Fatalf("the pulled settings did not disable reference validation: %v", server.Diagnostics())
+
+pulled:
+	sawConfigurationRequest := false
+	for _, notification := range server.Notifications() {
+		if notification.Method == protocol.MethodWorkspaceConfiguration {
+			sawConfigurationRequest = true
+		}
+	}
+	if !sawConfigurationRequest {
+		t.Fatal("the server did not request its configuration from the client")
+	}
+}
+
+func diagnosticsContain(diagnostics []protocol.Diagnostic, substring string) bool {
+	for _, diagnostic := range diagnostics {
+		if strings.Contains(diagnostic.Message, substring) {
+			return true
+		}
+	}
+
+	return false
+}
+
 func TestProtocolUnsupportedFilePublishesWarning(t *testing.T) {
 	ctx := context.Background()
 	server := testserver.Start(t)

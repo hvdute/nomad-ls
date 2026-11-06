@@ -19,12 +19,46 @@ type Store struct {
 
 	// variableFilePatterns holds the configured variable file globs.
 	variableFilePatterns []string
+
+	// validation selects the enabled validator groups.
+	validation ValidationSettings
+}
+
+// ValidationSettings selects the validator groups that run for a document.
+// The zero value disables every group; use DefaultValidationSettings for the
+// documented defaults.
+type ValidationSettings struct {
+	Schema         bool
+	AttributeTypes bool
+	AllowedValues  bool
+	JobRules       bool
+	Deprecated     bool
+}
+
+// DefaultValidationSettings enables every validator group.
+func DefaultValidationSettings() ValidationSettings {
+	return ValidationSettings{
+		Schema:         true,
+		AttributeTypes: true,
+		AllowedValues:  true,
+		JobRules:       true,
+		Deprecated:     true,
+	}
+}
+
+// SetValidationSettings replaces the enabled validator groups.
+func (s *Store) SetValidationSettings(settings ValidationSettings) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.validation = settings
 }
 
 func NewStore() Store {
 	return Store{
-		files: make(map[string]*Document),
-		index: make(map[string]*IndexedFile),
+		files:      make(map[string]*Document),
+		index:      make(map[string]*IndexedFile),
+		validation: DefaultValidationSettings(),
 	}
 }
 

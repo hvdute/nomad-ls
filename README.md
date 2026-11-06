@@ -60,11 +60,37 @@ Variable files (`*.vars.hcl` by default) declare input variables for job files i
 same workspace folder. A variable declared there is not reported as undeclared, and
 hovering a `var.` reference points at its declaration.
 
-`*.vars.hcl` is the default; configure the glob patterns in `initializationOptions`:
+`*.vars.hcl` is the default; configure the glob patterns with `variableFiles` (see
+[Settings](#settings)).
+
+### Settings
+
+Settings are read from `initializationOptions` and, when the client supports it, from
+the `nomad-ls` section through `workspace/configuration`. `workspace/didChangeConfiguration`
+re-reads them. A changed setting takes effect without a restart, except where noted.
+Invalid values keep the default and are logged as warnings.
+
+| Setting                        | Default           | Description |
+| ------------------------------ | ----------------- | ----------- |
+| `diagnostics.mode`             | `"auto"`          | `"auto"` uses pull diagnostics when the client supports them. `"push"` always publishes. `"pull"` prefers pull when possible. The advertised pull capability is fixed at `initialize`. |
+| `diagnostics.debounce`         | `"200ms"`         | Delay before a `didChange` validation. Accepts a duration string or a number of milliseconds. |
+| `validation.schema`            | `true`            | Unexpected fields, missing required fields, block counts, block labels. |
+| `validation.references`        | `true`            | Undeclared `var.` and `local.` references. |
+| `validation.attributeTypes`    | `true`            | Attribute values whose type does not match the schema. |
+| `validation.allowedValues`     | `true`            | Enum values outside the allowed set. |
+| `validation.jobRules`          | `true`            | Cross-field job rules. |
+| `validation.deprecated`        | `true`            | Deprecated fields. |
+| `drivers.configStrictness`     | `"strict"`        | `"strict"` validates driver `config` blocks. `"loose"` suppresses diagnostics inside them. |
+| `formatting.enabled`           | `true`            | Document, range, and on-type formatting. |
+| `inlayHints.enabled`           | client capability | Show inlay hints. |
+| `variableFiles`                | `["**/*.vars.hcl"]` | Glob patterns for variable files, relative to a workspace folder. |
 
 ```json
 {
   "nomad-ls": {
+    "diagnostics": { "mode": "push", "debounce": "150ms" },
+    "validation": { "deprecated": false },
+    "drivers": { "configStrictness": "loose" },
     "variableFiles": ["**/*.vars.hcl", "**/*.tfvars"]
   }
 }

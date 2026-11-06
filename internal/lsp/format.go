@@ -15,6 +15,10 @@ import (
 // is correct, then only the lines inside the requested range are returned as
 // edits.
 func (s *Service) HandleTextDocumentRangeFormatting(ctx context.Context, params *protocol.DocumentRangeFormattingParams) ([]protocol.TextEdit, error) {
+	if !s.currentSettings().Formatting.Enabled {
+		return nil, nil
+	}
+
 	fileName := hcl2lsp.FileName(params.TextDocument)
 	file, err := s.store.GetFile(fileName)
 	if err != nil {
@@ -37,6 +41,9 @@ func (s *Service) HandleTextDocumentRangeFormatting(ctx context.Context, params 
 // edited. A newline also formats the previous line, which is where an
 // attribute was just completed.
 func (s *Service) HandleTextDocumentOnTypeFormatting(ctx context.Context, params *protocol.DocumentOnTypeFormattingParams) ([]protocol.TextEdit, error) {
+	if !s.currentSettings().Formatting.Enabled {
+		return nil, nil
+	}
 	if params.Ch != "}" && params.Ch != "\n" {
 		return nil, nil
 	}
