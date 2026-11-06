@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"io"
 	"log/slog"
-	"net"
+	"os"
 	"sync"
 	"testing"
 	"time"
@@ -41,7 +41,7 @@ type Server struct {
 func Start(t *testing.T) *Server {
 	t.Helper()
 
-	clientConn, serverConn := net.Pipe()
+	clientConn, serverConn := newTransport(t)
 
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
@@ -62,13 +62,13 @@ func Start(t *testing.T) *Server {
 		// before the next request, and handle requests in a goroutine so
 		// that server to client calls can be answered.
 		if _, ok := req.(*jsonrpc2.Notification); ok {
-			_, err := insecure.service.Handle(ctx, reply, req)
-			return err
+			_, _ = insecure.service.Handle(ctx, reply, req)
+			return nil
 		}
 
 		go func() {
 			resp, err := insecure.service.Handle(ctx, reply, req)
-			reply(ctx, resp, err)
+			_ = reply(ctx, resp, err)
 		}()
 
 		return nil
@@ -79,7 +79,13 @@ func Start(t *testing.T) *Server {
 	insecure.conn.Go(ctx, func(ctx context.Context, reply jsonrpc2.Replier, req jsonrpc2.Request) error {
 		insecure.record(req)
 
-		return reply(ctx, nil, nil)
+		// Writing the reply can fail when the test ends and closes the pipe.
+		// Swallowing that error keeps it from failing the connection: the
+		// jsonrpc2 version in use panics when it records a second error of a
+		// different type.
+		_ = reply(ctx, nil, nil)
+
+		return nil
 	})
 
 	t.Cleanup(func() {
@@ -89,6 +95,60 @@ func Start(t *testing.T) *Server {
 	})
 
 	return insecure
+}
+
+// pipeConn is one end of a full-duplex transport built from two OS pipes.
+type pipeConn struct {
+	reader *os.File
+	writer *os.File
+}
+
+func (c *pipeConn) Read(p []byte) (int, error) {
+	return c.reader.Read(p)
+}
+
+func (c *pipeConn) Write(p []byte) (int, error) {
+	return c.writer.Write(p)
+}
+
+func (c *pipeConn) Close() error {
+	readerErr := c.reader.Close()
+	writerErr := c.writer.Close()
+	if readerErr != nil {
+		return readerErr
+	}
+
+	return writerErr
+}
+
+// newTransport returns the client and server ends of an in-memory transport.
+//
+// net.Pipe would be the obvious choice, but it is unbuffered: a write blocks
+// until the other side reads. jsonrpc2 runs handlers inline, so a notification
+// handler that writes a notification back can deadlock with the peer handler
+// that is writing a response. OS pipes buffer their writes, which keeps that
+// from happening.
+func newTransport(t *testing.T) (io.ReadWriteCloser, io.ReadWriteCloser) {
+	t.Helper()
+
+	clientRead, serverWrite, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("create client read pipe: %v", err)
+	}
+	serverRead, clientWrite, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("create server read pipe: %v", err)
+	}
+
+	client := &pipeConn{reader: clientRead, writer: clientWrite}
+	server := &pipeConn{reader: serverRead, writer: serverWrite}
+
+	t.Cleanup(func() {
+		client.Close()
+		server.Close()
+	})
+
+	return client, server
 }
 
 func (s *Server) record(req jsonrpc2.Request) {

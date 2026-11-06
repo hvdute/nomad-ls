@@ -128,21 +128,26 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 		}
 
 		diags, err := s.HandleTextDocumentDidOpen(ctx, &params)
+		if err != nil {
+			s.logNotificationError(protocol.MethodTextDocumentDidOpen, params.TextDocument.URI, err)
+		}
 
 		if diags != nil {
 			s.publishDiagnostics(params.TextDocument.URI, uint32(params.TextDocument.Version), *diags)
 		}
 
-		return nil, err
+		return nil, nil
 	case protocol.MethodTextDocumentDidChange:
 		params, changes, err := parseDidChangeParams(req.Params())
 		if err != nil {
-			return nil, err
+			s.logNotificationError(protocol.MethodTextDocumentDidChange, "", err)
+			return nil, nil
 		}
 
 		fileName, file, _, err := s.applyTextDocumentChange(&params.TextDocument, changes)
 		if err != nil {
-			return nil, err
+			s.logNotificationError(protocol.MethodTextDocumentDidChange, params.TextDocument.URI, err)
+			return nil, nil
 		}
 		if file != nil {
 			s.scheduleValidation(params.TextDocument.URI, fileName, uint32(params.TextDocument.Version))
@@ -158,7 +163,8 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 
 		diags, err := s.HandleTextDocumentDidSave(ctx, &params)
 		if err != nil {
-			return nil, err
+			s.logNotificationError(protocol.MethodTextDocumentDidSave, params.TextDocument.URI, err)
+			return nil, nil
 		}
 
 		version := uint32(0)
@@ -176,13 +182,16 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 		}
 
 		err = s.HandleTextDocumentDidClose(ctx, &params)
+		if err != nil {
+			s.logNotificationError(protocol.MethodTextDocumentDidClose, params.TextDocument.URI, err)
+		}
 		s.cancelScheduledValidation(params.TextDocument.URI)
 		s.forgetDiagnostics(params.TextDocument.URI)
 		// Publishing an empty list tells the client to clear the problems
 		// shown for the closed document.
 		s.publishDiagnostics(params.TextDocument.URI, 0, nil)
 
-		return nil, err
+		return nil, nil
 	case methodTextDocumentInlayHint:
 		params := inlayHintParams{}
 		err := json.Unmarshal(req.Params(), &params)
@@ -330,6 +339,17 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 
 		return nil, fmt.Errorf("method not found: %s", req.Method())
 	}
+}
+
+// logNotificationError records a failed notification. A notification has no
+// response, and jsonrpc2 closes the connection when a handler returns an
+// error, so the failure must only be logged and never propagated.
+func (s *Service) logNotificationError(method string, uri protocol.DocumentURI, err error) {
+	s.logger.Warn("failed to handle notification",
+		slog.String("method", method),
+		slog.String("uri", string(uri)),
+		slog.String("error", err.Error()),
+	)
 }
 
 // handleInitialize parses the initialize request, which carries both the
