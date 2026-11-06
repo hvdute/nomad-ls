@@ -14,12 +14,19 @@ import (
 // Completions converts completion candidates, using snippets when the client
 // supports them.
 func Completions(cands lang.Candidates) []protocol.CompletionItem {
-	return CompletionsWithSnippetSupport(cands, true)
+	return CompletionsWithSource(cands, true, nil)
 }
 
 // CompletionsWithSnippetSupport converts completion candidates and chooses
 // snippet or plain-text insertion based on what the client supports.
 func CompletionsWithSnippetSupport(cands lang.Candidates, snippetSupport bool) []protocol.CompletionItem {
+	return CompletionsWithSource(cands, snippetSupport, nil)
+}
+
+// CompletionsWithSource converts completion candidates and converts the edit
+// ranges with the source of the document so that positions count UTF-16 code
+// units.
+func CompletionsWithSource(cands lang.Candidates, snippetSupport bool, src []byte) []protocol.CompletionItem {
 	completions := make([]protocol.CompletionItem, 0, len(cands.List))
 
 	for _, v := range cands.List {
@@ -59,7 +66,7 @@ func CompletionsWithSnippetSupport(cands lang.Candidates, snippetSupport bool) [
 
 		if hasTextEdit(v.TextEdit) {
 			item.TextEdit = &protocol.TextEdit{
-				Range:   hclRangeToProtocolRange(v.TextEdit.Range),
+				Range:   rangeWithSource(v.TextEdit.Range, src),
 				NewText: plainText,
 			}
 		} else {
@@ -73,6 +80,13 @@ func CompletionsWithSnippetSupport(cands lang.Candidates, snippetSupport bool) [
 			} else {
 				item.InsertText = snippetText
 			}
+		}
+
+		for _, additional := range v.AdditionalTextEdits {
+			item.AdditionalTextEdits = append(item.AdditionalTextEdits, protocol.TextEdit{
+				Range:   rangeWithSource(additional.Range, src),
+				NewText: additionalText(additional, snippetSupport),
+			})
 		}
 
 		completions = append(completions, item)
@@ -127,6 +141,12 @@ func Signature(signatireData *lang.FunctionSignature) protocol.SignatureHelp {
 }
 
 func Diagnostics(diag hcl.Diagnostics) []protocol.Diagnostic {
+	return DiagnosticsWithSource(diag, nil)
+}
+
+// DiagnosticsWithSource converts HCL diagnostics and converts the ranges with
+// the source of the document so that positions count UTF-16 code units.
+func DiagnosticsWithSource(diag hcl.Diagnostics, src []byte) []protocol.Diagnostic {
 	protocolDiagnostics := make([]protocol.Diagnostic, 0, len(diag))
 	seen := make(map[string]struct{}, len(diag))
 
@@ -143,7 +163,7 @@ func Diagnostics(diag hcl.Diagnostics) []protocol.Diagnostic {
 		diagnostic := protocol.Diagnostic{
 			Source:   "nomad-ls",
 			Severity: severity(v.Severity),
-			Range:    diagnosticRange(v),
+			Range:    diagnosticRange(v, src),
 			Message:  message,
 		}
 
@@ -213,24 +233,44 @@ func severity(severity hcl.DiagnosticSeverity) protocol.DiagnosticSeverity {
 	}
 }
 
-func diagnosticRange(diag *hcl.Diagnostic) protocol.Range {
+func diagnosticRange(diag *hcl.Diagnostic, src []byte) protocol.Range {
 	if diag.Subject != nil {
-		return hclRangeToProtocolRange(*diag.Subject)
+		return rangeWithSource(*diag.Subject, src)
 	}
 	if diag.Context != nil {
-		return hclRangeToProtocolRange(*diag.Context)
+		return rangeWithSource(*diag.Context, src)
 	}
 	if diag.Expression != nil {
-		return hclRangeToProtocolRange(diag.Expression.Range())
+		return rangeWithSource(diag.Expression.Range(), src)
 	}
 	return protocol.Range{}
 }
 
-func hclRangeToProtocolRange(r hcl.Range) protocol.Range {
+// rangeWithSource converts an HCL range with the document source when it is
+// available. Without source the byte-oriented column is the best available
+// approximation, which is exact for ASCII documents.
+func rangeWithSource(r hcl.Range, src []byte) protocol.Range {
+	if len(src) > 0 {
+		return RangeFromHCL(r, src)
+	}
+
 	return protocol.Range{
 		Start: hclPosToProtocolPosition(r.Start),
 		End:   hclPosToProtocolPosition(r.End),
 	}
+}
+
+// additionalText renders the edit text of an additional text edit, choosing
+// the snippet form only when the client supports it.
+func additionalText(edit lang.TextEdit, snippetSupport bool) string {
+	if snippetSupport && edit.Snippet != "" {
+		return edit.Snippet
+	}
+	if edit.NewText != "" {
+		return edit.NewText
+	}
+
+	return edit.Snippet
 }
 
 func hclPosToProtocolPosition(pos hcl.Pos) protocol.Position {

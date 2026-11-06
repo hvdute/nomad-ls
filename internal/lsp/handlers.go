@@ -21,7 +21,7 @@ import (
 	"github.com/loczek/nomad-ls/internal/validation"
 )
 
-func (s *Service) HandleInitialize(ctx context.Context, params *protocol.InitializedParams) (*protocol.InitializeResult, error) {
+func (s *Service) HandleInitialize(ctx context.Context, params *protocol.InitializedParams) (*InitializeResult, error) {
 	info, ok := debug.ReadBuildInfo()
 	if !ok {
 		return nil, errors.New("could not read build info")
@@ -33,25 +33,12 @@ func (s *Service) HandleInitialize(ctx context.Context, params *protocol.Initial
 		slog.String("nomad_spec_date", nomad.SpecDate),
 	)
 
-	return &protocol.InitializeResult{
+	return &InitializeResult{
 		ServerInfo: &protocol.ServerInfo{
 			Name:    "nomad-ls",
 			Version: strings.TrimPrefix(info.Main.Version, "v"),
 		},
-		Capabilities: protocol.ServerCapabilities{
-			CompletionProvider: &protocol.CompletionOptions{},
-			HoverProvider:      &protocol.HoverOptions{},
-			TextDocumentSync: &protocol.TextDocumentSyncOptions{
-				Change:    protocol.TextDocumentSyncKindFull,
-				OpenClose: true,
-				Save:      &protocol.SaveOptions{},
-			},
-			SignatureHelpProvider: &protocol.SignatureHelpOptions{
-				TriggerCharacters:   []string{"(", ","},
-				RetriggerCharacters: []string{")"},
-			},
-			DocumentFormattingProvider: &protocol.DocumentFormattingOptions{},
-		},
+		Capabilities: s.serverCapabilities(),
 	}, nil
 }
 
@@ -180,7 +167,22 @@ func (s *Service) HandleTextDocumentDidOpen(ctx context.Context, params *protoco
 }
 
 func (s *Service) HandleTextDocumentDidChange(ctx context.Context, params *protocol.DidChangeTextDocumentParams) (*[]protocol.Diagnostic, error) {
-	fileName, file, parseDiags, err := s.applyTextDocumentChange(params)
+	changes := make([]hcl2lsp.ContentChange, 0, len(params.ContentChanges))
+	for _, change := range params.ContentChanges {
+		// The protocol type cannot distinguish an omitted range from a
+		// zero range. Direct callers of this method therefore use the
+		// conventional "zero range means full content" rule. The JSON-RPC
+		// entry point parses the raw change instead and is exact.
+		if change.Range == (protocol.Range{}) && change.RangeLength == 0 {
+			changes = append(changes, hcl2lsp.ContentChange{Text: change.Text})
+			continue
+		}
+
+		rangeCopy := change.Range
+		changes = append(changes, hcl2lsp.ContentChange{Range: &rangeCopy, Text: change.Text})
+	}
+
+	fileName, file, parseDiags, err := s.applyTextDocumentChange(&params.TextDocument, changes)
 	if err != nil {
 		return nil, err
 	}
@@ -198,20 +200,21 @@ func (s *Service) HandleTextDocumentDidChange(ctx context.Context, params *proto
 
 // applyTextDocumentChange stores the latest content of the document and
 // returns the parse diagnostics together with the updated document.
-func (s *Service) applyTextDocumentChange(params *protocol.DidChangeTextDocumentParams) (string, *store.Document, hcl.Diagnostics, error) {
-	changesCount := len(params.ContentChanges)
-	if changesCount == 0 {
+func (s *Service) applyTextDocumentChange(document *protocol.VersionedTextDocumentIdentifier, changes []hcl2lsp.ContentChange) (string, *store.Document, hcl.Diagnostics, error) {
+	if len(changes) == 0 {
 		return "", nil, nil, nil
 	}
 
-	fileName := hcl2lsp.FileNameVersioned(params.TextDocument)
+	fileName := hcl2lsp.FileNameVersioned(*document)
 	file, err := s.store.GetFile(fileName)
 	if err != nil {
 		return "", nil, nil, err
 	}
 
-	file.SetVersion(params.TextDocument.Version)
-	_, diags := file.UpdateHCL([]byte(params.ContentChanges[changesCount-1].Text), fileName)
+	file.SetVersion(document.Version)
+	_, diags := file.UpdateContent(fileName, func(src []byte) []byte {
+		return hcl2lsp.ApplyContentChanges(src, changes)
+	})
 
 	return fileName, file, diags, nil
 }
@@ -280,7 +283,7 @@ func (s *Service) validateDocument(ctx context.Context, fileName string, file *s
 		slog.Int("diagnostics", len(diags)),
 	)
 
-	return hcl2lsp.Diagnostics(diags), nil
+	return hcl2lsp.DiagnosticsWithSource(diags, file.Content()), nil
 }
 
 func (s *Service) HandleTextDocumentDidClose(ctx context.Context, params *protocol.DidCloseTextDocumentParams) error {
@@ -303,7 +306,7 @@ func (s *Service) HandleTextDocumentFormatting(ctx context.Context, params *prot
 
 	if !bytes.Equal(hclFile.Bytes, outBytes) {
 		startPos := protocol.Position{Line: 0, Character: 0}
-		endPos := getLastPostionFromBytes(hclFile.Bytes)
+		endPos := hcl2lsp.EndPosition(hclFile.Bytes)
 
 		edits = append(edits, protocol.TextEdit{
 			Range: protocol.Range{
@@ -315,26 +318,4 @@ func (s *Service) HandleTextDocumentFormatting(ctx context.Context, params *prot
 	}
 
 	return edits, nil
-}
-
-func getLastPostionFromBytes(src []byte) protocol.Position {
-	runes := []rune(string(src))
-
-	var runeIndex uint
-	var line uint
-	var character uint
-
-	for runeIndex < uint(len(runes)) {
-		character += 1
-		if runes[runeIndex] == '\n' {
-			line += 1
-			character = 0
-		}
-		runeIndex += 1
-	}
-
-	return protocol.Position{
-		Line:      uint32(line),
-		Character: uint32(character),
-	}
 }

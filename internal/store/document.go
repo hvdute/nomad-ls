@@ -21,6 +21,8 @@ type Document struct {
 	Language languages.LanguageID
 	Version  int32
 
+	src []byte
+
 	mu sync.RWMutex
 }
 
@@ -76,6 +78,7 @@ func (f *Document) ParseHCL(src []byte, filename string) (*hcl.File, hcl.Diagnos
 
 	f.mu.Lock()
 	f.HCLFile = file
+	f.src = src
 	f.mu.Unlock()
 
 	return file, diags
@@ -86,7 +89,39 @@ func (f *Document) UpdateHCL(src []byte, filename string) (*hcl.File, hcl.Diagno
 
 	f.mu.Lock()
 	f.HCLFile = file
+	f.src = src
 	f.mu.Unlock()
+
+	return file, diags
+}
+
+// Content returns a copy of the current document content.
+func (f *Document) Content() []byte {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+
+	if f.src == nil {
+		return nil
+	}
+
+	src := make([]byte, len(f.src))
+	copy(src, f.src)
+
+	return src
+}
+
+// UpdateContent replaces the document content with the result of update and
+// parses it. The whole read-modify-write is atomic with respect to other
+// document updates, which keeps incremental changes from losing edits.
+func (f *Document) UpdateContent(filename string, update func(src []byte) []byte) (*hcl.File, hcl.Diagnostics) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+
+	src := update(f.src)
+	file, diags := hclsyntax.ParseConfig(src, filename, hcl.InitialPos)
+
+	f.HCLFile = file
+	f.src = src
 
 	return file, diags
 }

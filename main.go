@@ -119,9 +119,16 @@ func main() {
 
 	logger.Info("Started", "build", buildInfo())
 
-	<-con.Done()
+	select {
+	case <-con.Done():
+	case <-service.ExitChannel():
+	}
 
 	logger.Info("Exited")
+
+	if code := service.ExitCode(); code != 0 {
+		os.Exit(code)
+	}
 }
 
 type rwc struct {

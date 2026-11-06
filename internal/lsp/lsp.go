@@ -19,6 +19,7 @@ import (
 // It keeps a large file from being validated on every keystroke.
 const defaultDebounce = 200 * time.Millisecond
 
+// Service is the language server. One Service serves one client connection.
 type Service struct {
 	con    jsonrpc2.Conn
 	store  store.Store
@@ -29,8 +30,16 @@ type Service struct {
 
 	timerMu sync.Mutex
 	timers  map[protocol.DocumentURI]*time.Timer
+
+	mu                sync.RWMutex
+	client            clientCapabilities
+	shutdownRequested bool
+	exitCode          int
+	exited            chan struct{}
 }
 
+// New creates a server for the given connection. con may be nil in tests that
+// do not inspect notifications.
 func New(con jsonrpc2.Conn, logger slog.Logger) *Service {
 	return &Service{
 		con:      con,
@@ -38,19 +47,38 @@ func New(con jsonrpc2.Conn, logger slog.Logger) *Service {
 		logger:   logger,
 		debounce: defaultDebounce,
 		timers:   make(map[protocol.DocumentURI]*time.Timer),
+		exited:   make(chan struct{}),
 	}
+}
+
+// ExitChannel is closed when the client sends the exit notification.
+func (s *Service) ExitChannel() <-chan struct{} {
+	return s.exited
+}
+
+// ExitCode reports the process exit code implied by the shutdown/exit
+// sequence. It must only be read after ExitChannel is closed.
+func (s *Service) ExitCode() int {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	return s.exitCode
 }
 
 func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrpc2.Request) (any, error) {
 	switch req.Method() {
 	case protocol.MethodInitialize:
-		params := protocol.InitializedParams{}
-		err := json.Unmarshal(req.Params(), &params)
-		if err != nil {
-			return nil, err
-		}
-
-		return s.HandleInitialize(ctx, &params)
+		return s.handleInitialize(ctx, req.Params())
+	case protocol.MethodInitialized:
+		// The initialized notification carries no result. Replying to a
+		// notification, or returning an error for it, breaks the client.
+		s.logger.Debug("client initialized")
+		return nil, nil
+	case protocol.MethodShutdown:
+		return nil, s.handleShutdown()
+	case protocol.MethodExit:
+		s.handleExit()
+		return nil, nil
 	case protocol.MethodTextDocumentHover:
 		params := protocol.HoverParams{}
 		err := json.Unmarshal(req.Params(), &params)
@@ -90,13 +118,12 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 
 		return nil, err
 	case protocol.MethodTextDocumentDidChange:
-		params := protocol.DidChangeTextDocumentParams{}
-		err := json.Unmarshal(req.Params(), &params)
+		params, changes, err := parseDidChangeParams(req.Params())
 		if err != nil {
 			return nil, err
 		}
 
-		fileName, file, _, err := s.applyTextDocumentChange(&params)
+		fileName, file, _, err := s.applyTextDocumentChange(&params.TextDocument, changes)
 		if err != nil {
 			return nil, err
 		}
@@ -147,13 +174,69 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 		}
 
 		return s.HandleTextDocumentFormatting(ctx, &params)
-	case protocol.MethodShutdown:
-		ctx.Done()
-		return nil, nil
 	default:
-		return nil, fmt.Errorf("Received unimplementhed method: %s", req.Method())
+		// Notifications never carry a response. Unknown ones must be
+		// ignored so that a compliant client is not disconnected.
+		if _, ok := req.(*jsonrpc2.Notification); ok {
+			s.logger.Debug("ignoring unknown notification", slog.String("method", req.Method()))
+			return nil, nil
+		}
+
+		return nil, fmt.Errorf("method not found: %s", req.Method())
+	}
+}
+
+// handleInitialize parses the initialize request, which carries both the
+// protocol parameters and the client capabilities that gate optional
+// features.
+func (s *Service) handleInitialize(ctx context.Context, rawParams []byte) (any, error) {
+	params := protocol.InitializedParams{}
+	if err := json.Unmarshal(rawParams, &params); err != nil {
+		return nil, err
 	}
 
+	raw := rawInitializeParams{}
+	if len(rawParams) > 0 {
+		if err := json.Unmarshal(rawParams, &raw); err != nil {
+			return nil, err
+		}
+	}
+
+	s.mu.Lock()
+	s.client = parseClientCapabilities(&raw)
+	s.mu.Unlock()
+
+	return s.HandleInitialize(ctx, &params)
+}
+
+// handleShutdown prepares the server for exit. The process must not stop
+// until the client sends the exit notification.
+func (s *Service) handleShutdown() error {
+	s.mu.Lock()
+	s.shutdownRequested = true
+	s.mu.Unlock()
+
+	s.cancelAllValidations()
+
+	return nil
+}
+
+// handleExit terminates the server. A clean shutdown before exit yields the
+// zero exit code; an exit without shutdown is an error, as the specification
+// requires.
+func (s *Service) handleExit() {
+	s.mu.Lock()
+	if !s.shutdownRequested {
+		s.exitCode = 1
+	}
+	select {
+	case <-s.exited:
+	default:
+		close(s.exited)
+	}
+	s.mu.Unlock()
+
+	s.cancelAllValidations()
 }
 
 // publishDiagnostics sends diagnostics to the client. A nil slice is sent as
@@ -218,6 +301,16 @@ func (s *Service) cancelScheduledValidation(uri protocol.DocumentURI) {
 	defer s.timerMu.Unlock()
 
 	if timer, ok := s.timers[uri]; ok {
+		timer.Stop()
+		delete(s.timers, uri)
+	}
+}
+
+func (s *Service) cancelAllValidations() {
+	s.timerMu.Lock()
+	defer s.timerMu.Unlock()
+
+	for uri, timer := range s.timers {
 		timer.Stop()
 		delete(s.timers, uri)
 	}
