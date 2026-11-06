@@ -57,12 +57,9 @@ var GatewayProxySchema = &schema.BodySchema{
 			IsOptional: true,
 		},
 		"envoy_dns_discovery_type": {
-			Description: lang.Markdown("Determintes how Envoy will resolve hostnames. Defaults to `LOGICAL_DNS`. Must be one of `STRICT_DNS` or `LOGICAL_DNS`. Details for each type are available in the [Envoy Documentation](https://www.envoyproxy.io/docs/envoy/v1.16.1/intro/arch_overview/upstream/service_discovery). This option applies to terminating gateways that route to services addressed by a hostname."),
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
-			},
-			IsOptional: true,
+			Description: lang.Markdown("Determines how Envoy will resolve hostnames. Defaults to `LOGICAL_DNS`. Must be one of `STRICT_DNS` or `LOGICAL_DNS`. Details for each type are available in the [Envoy Documentation](https://www.envoyproxy.io/docs/envoy/v1.16.1/intro/arch_overview/upstream/service_discovery). This option applies to terminating gateways that route to services addressed by a hostname."),
+			Constraint:  stringEnum("STRICT_DNS", "LOGICAL_DNS"),
+			IsOptional:  true,
 		},
 	},
 	Blocks: map[string]*schema.BlockSchema{
@@ -164,20 +161,14 @@ var TLSSchema = &schema.BodySchema{
 			IsOptional: true,
 		},
 		"tls_max_version": {
-			Description: lang.Markdown("Set the default maximum TLS version supported by the gateway. Refer to [`TLSMaxVersion`](https://developer.hashicorp.com/consul/docs/connect/config-entries/ingress-gateway#tlsmaxversion) in the Consul documentation for supported versions."),
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
-			},
-			IsOptional: true,
+			Description: lang.Markdown("Set the default maximum TLS version supported by the gateway. Valid values are `TLSv1_0`, `TLSv1_1`, `TLSv1_2`, and `TLSv1_3`. Refer to [`TLSMaxVersion`](https://developer.hashicorp.com/consul/docs/connect/config-entries/ingress-gateway#tlsmaxversion) in the Consul documentation for details."),
+			Constraint:  stringEnum("TLSv1_0", "TLSv1_1", "TLSv1_2", "TLSv1_3"),
+			IsOptional:  true,
 		},
 		"tls_min_version": {
-			Description: lang.Markdown("Set the default minimum TLS version supported by the gateway. Refer to [`TLSMinVersion`](https://developer.hashicorp.com/consul/docs/connect/config-entries/ingress-gateway#tlsminversion) in the Consul documentation for supported versions."),
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
-			},
-			IsOptional: true,
+			Description: lang.Markdown("Set the default minimum TLS version supported by the gateway. Valid values are `TLSv1_0`, `TLSv1_1`, `TLSv1_2`, and `TLSv1_3`. Refer to [`TLSMinVersion`](https://developer.hashicorp.com/consul/docs/connect/config-entries/ingress-gateway#tlsminversion) in the Consul documentation for details."),
+			Constraint:  stringEnum("TLSv1_0", "TLSv1_1", "TLSv1_2", "TLSv1_3"),
+			IsOptional:  true,
 		},
 	},
 	Blocks: map[string]*schema.BlockSchema{
@@ -201,8 +192,8 @@ var SDSSchema = &schema.BodySchema{
 		"cert_resource": {
 			Description: lang.Markdown("The SDS resource name to request when fetching the certificate from the SDS service."),
 			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.List(cty.String)},
-				schema.AnyExpression{OfType: cty.List(cty.String)},
+				schema.LiteralType{Type: cty.String},
+				schema.AnyExpression{OfType: cty.String},
 			},
 			IsOptional: true,
 		},

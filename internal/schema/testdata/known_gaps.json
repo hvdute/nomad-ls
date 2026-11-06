@@ -148,48 +148,6 @@
       "task": "SPEC-09"
     },
     {
-      "body": "job.group.service.connect.gateway.ingress.tls.sds",
-      "field": "cert_resource",
-      "kind": "type_mismatch",
-      "reason": "Nomad type string (string), schema type list of string (Nomad v2.1.1).",
-      "task": "SPEC-13"
-    },
-    {
-      "body": "job.group.service.connect.sidecar_service.proxy",
-      "field": "local_service_port",
-      "kind": "type_mismatch",
-      "reason": "Nomad type int (number), schema type string (Nomad v2.1.1).",
-      "task": "SPEC-13"
-    },
-    {
-      "body": "job.group.service.connect.sidecar_service.proxy",
-      "field": "meta",
-      "kind": "extra_in_schema",
-      "reason": "Schema-only attribute; Nomad v2.1.1 does not have this field.",
-      "task": "SPEC-13"
-    },
-    {
-      "body": "job.group.service.connect.sidecar_service.proxy",
-      "field": "port",
-      "kind": "extra_in_schema",
-      "reason": "Schema-only attribute; Nomad v2.1.1 does not have this field.",
-      "task": "SPEC-13"
-    },
-    {
-      "body": "job.group.service.connect.sidecar_service.proxy.transparent_proxy",
-      "field": "exclude_uids",
-      "kind": "type_mismatch",
-      "reason": "Nomad type []string (list of string), schema type string (Nomad v2.1.1).",
-      "task": "SPEC-13"
-    },
-    {
-      "body": "job.group.service.connect.sidecar_service.proxy.transparent_proxy",
-      "field": "listener_port",
-      "kind": "extra_in_schema",
-      "reason": "Schema-only block; Nomad v2.1.1 does not have this block.",
-      "task": "SPEC-13"
-    },
-    {
       "body": "job.group.task.constraint",
       "field": "distinct_hosts",
       "kind": "extra_in_schema",
@@ -272,48 +230,6 @@
       "kind": "missing_in_schema",
       "reason": "`scaling.type` is undocumented and its valid value depends on the parent body (\"horizontal\" for groups, \"vertical_cpu\"/\"vertical_mem\" for tasks); omitted until the shared scaling schema is split.",
       "task": "SPEC-09"
-    },
-    {
-      "body": "job.group.task.service.connect.gateway.ingress.tls.sds",
-      "field": "cert_resource",
-      "kind": "type_mismatch",
-      "reason": "Nomad type string (string), schema type list of string (Nomad v2.1.1).",
-      "task": "SPEC-13"
-    },
-    {
-      "body": "job.group.task.service.connect.sidecar_service.proxy",
-      "field": "local_service_port",
-      "kind": "type_mismatch",
-      "reason": "Nomad type int (number), schema type string (Nomad v2.1.1).",
-      "task": "SPEC-13"
-    },
-    {
-      "body": "job.group.task.service.connect.sidecar_service.proxy",
-      "field": "meta",
-      "kind": "extra_in_schema",
-      "reason": "Schema-only attribute; Nomad v2.1.1 does not have this field.",
-      "task": "SPEC-13"
-    },
-    {
-      "body": "job.group.task.service.connect.sidecar_service.proxy",
-      "field": "port",
-      "kind": "extra_in_schema",
-      "reason": "Schema-only attribute; Nomad v2.1.1 does not have this field.",
-      "task": "SPEC-13"
-    },
-    {
-      "body": "job.group.task.service.connect.sidecar_service.proxy.transparent_proxy",
-      "field": "exclude_uids",
-      "kind": "type_mismatch",
-      "reason": "Nomad type []string (list of string), schema type string (Nomad v2.1.1).",
-      "task": "SPEC-13"
-    },
-    {
-      "body": "job.group.task.service.connect.sidecar_service.proxy.transparent_proxy",
-      "field": "listener_port",
-      "kind": "extra_in_schema",
-      "reason": "Schema-only block; Nomad v2.1.1 does not have this block.",
-      "task": "SPEC-13"
     },
     {
       "body": "job.group.task.template",

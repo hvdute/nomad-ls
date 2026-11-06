@@ -50,24 +50,6 @@ var SidecarServiceSchema = &schema.BodySchema{
 
 var ProxySchema = &schema.BodySchema{
 	Attributes: map[string]*schema.AttributeSchema{
-		"meta": {
-			Description: lang.Markdown("Specifies arbitrary KV metadata pairs."),
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.Map(cty.String)},
-				schema.AnyExpression{OfType: cty.Map(cty.String)},
-			},
-			IsOptional: true,
-		},
-		// TODO: docs don't have default value?
-		"port": {
-			Description:  lang.Markdown("Port label for sidecar service."),
-			DefaultValue: schema.DefaultValue{Value: cty.StringVal("")},
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
-			},
-			IsOptional: true,
-		},
 		"local_service_address": {
 			Description:  lang.Markdown("The address the local service binds to. Useful to customize in clusters with mixed Connect and non-Connect services."),
 			DefaultValue: schema.DefaultValue{Value: cty.StringVal("127.0.0.1")},
@@ -80,8 +62,8 @@ var ProxySchema = &schema.BodySchema{
 		"local_service_port": {
 			Description: lang.Markdown("The port the local service binds to. Usually the same as the parent service's port, it is useful to customize in clusters with mixed Connect and non-Connect services."),
 			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
+				schema.LiteralType{Type: cty.Number},
+				schema.AnyExpression{OfType: cty.Number},
 			},
 			IsOptional: true,
 		},
@@ -181,8 +163,8 @@ var TransparentProxySchema = &schema.BodySchema{
 		"exclude_uids": {
 			Description: lang.Markdown("A list of Unix user IDs (UIDs) that should be excluded from outbound traffic redirection. When unset, only the Envoy proxy's user will be allowed to bypass the iptables rule."),
 			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
+				schema.LiteralType{Type: cty.List(cty.String)},
+				schema.AnyExpression{OfType: cty.List(cty.String)},
 			},
 			IsOptional: true,
 		},
@@ -212,12 +194,6 @@ var TransparentProxySchema = &schema.BodySchema{
 				schema.AnyExpression{OfType: cty.String},
 			},
 			IsOptional: true,
-		},
-	},
-	Blocks: map[string]*schema.BlockSchema{
-		"listener_port": {
-			Description: lang.Markdown("The name of the port to use for the exposed listener. The port should be configured to [map inside](https://developer.hashicorp.com/nomad/docs/job-specification/network#to) the task's network namespace."),
-			Body:        PortSchema,
 		},
 	},
 }
