@@ -79,22 +79,8 @@ var JobSchema = &schema.BodySchema{
 			},
 			IsOptional: true,
 		},
-		// TODO: Update with docs later
-		// TODO: mark as deprecated
-		"vault_token": {
-			Description:  lang.PlainText("Specifies the Vault token used for job submission. Strongly discouraged to place in config."),
-			DefaultValue: schema.DefaultValue{Value: cty.StringVal("")},
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
-			},
-			IsOptional: true,
-		},
-		// TODO: Update with docs later
-		// TODO: mark as deprecated
-		"consul_token": {
-			Description:  lang.PlainText("Specifies the Consul token used for job submission."),
-			DefaultValue: schema.DefaultValue{Value: cty.StringVal("")},
+		"id": {
+			Description: lang.Markdown("Specifies the ID of the job, overriding the ID derived from the `job` block label.\n\nThis is an undocumented API field: it is accepted by Nomad but is not described in the job specification documentation. Prefer the `job` block label."),
 			Constraint: schema.OneOf{
 				schema.LiteralType{Type: cty.String},
 				schema.AnyExpression{OfType: cty.String},

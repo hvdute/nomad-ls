@@ -1,14 +1,5 @@
 {
-  "valid": {
-    "authored/multiregion.nomad": [
-      {
-        "summary": "Too many labels specified for \"region\"",
-        "detail": "Only 0 label(s) are expected for \"region\" blocks",
-        "task": "SPEC-09",
-        "reason": "The multiregion region block is missing its name label in the schema."
-      }
-    ]
-  },
+  "valid": {},
   "invalid": {
     "invalid/duplicate-attribute.nomad": [
       {

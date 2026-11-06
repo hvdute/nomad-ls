@@ -2,37 +2,16 @@
   "gaps": [
     {
       "body": "job",
-      "field": "consul_token",
-      "kind": "extra_in_schema",
-      "reason": "Removed in Nomad 2.x; the schema still offers it.",
-      "task": "SPEC-09"
-    },
-    {
-      "body": "job",
-      "field": "id",
-      "kind": "missing_in_schema",
-      "reason": "Nomad Job has an `id` attribute; the schema only models `name`.",
-      "task": "SPEC-09"
-    },
-    {
-      "body": "job",
       "field": "secret",
       "kind": "extra_in_schema",
-      "reason": "Schema-only block; Nomad v2.1.1 does not have this block.",
+      "reason": "jobspec2 decodes job-level `vault` and `secret` blocks as top-level extras and propagates them to tasks; the api Job struct has no such fields, so the manifest comparison cannot see them.",
       "task": "SPEC-09"
     },
     {
       "body": "job",
       "field": "vault",
       "kind": "extra_in_schema",
-      "reason": "Schema-only block; Nomad v2.1.1 does not have this block.",
-      "task": "SPEC-09"
-    },
-    {
-      "body": "job",
-      "field": "vault_token",
-      "kind": "extra_in_schema",
-      "reason": "Removed in Nomad 2.x; the schema still offers it.",
+      "reason": "jobspec2 decodes job-level `vault` and `secret` blocks as top-level extras and propagates them to tasks; the api Job struct has no such fields, so the manifest comparison cannot see them.",
       "task": "SPEC-09"
     },
     {
@@ -88,14 +67,14 @@
       "body": "job.group",
       "field": "secret",
       "kind": "extra_in_schema",
-      "reason": "Job groups have no `secret` block in Nomad; secrets belong to tasks.",
+      "reason": "jobspec2 decodes group-level `vault` and `secret` blocks as extras and propagates them to tasks; the api TaskGroup struct has no such fields, so the manifest comparison cannot see them.",
       "task": "SPEC-09"
     },
     {
       "body": "job.group",
       "field": "vault",
       "kind": "extra_in_schema",
-      "reason": "Job groups have no `vault` block in Nomad; Vault belongs to tasks or the job.",
+      "reason": "jobspec2 decodes group-level `vault` and `secret` blocks as extras and propagates them to tasks; the api TaskGroup struct has no such fields, so the manifest comparison cannot see them.",
       "task": "SPEC-09"
     },
     {
@@ -163,23 +142,9 @@
     },
     {
       "body": "job.group.scaling",
-      "field": "max",
-      "kind": "type_mismatch",
-      "reason": "Nomad scaling max is a number; the schema models a string.",
-      "task": "SPEC-09"
-    },
-    {
-      "body": "job.group.scaling",
-      "field": "min",
-      "kind": "type_mismatch",
-      "reason": "Nomad scaling min is a number; the schema models a string.",
-      "task": "SPEC-09"
-    },
-    {
-      "body": "job.group.scaling",
       "field": "type",
       "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
+      "reason": "`scaling.type` is undocumented and its valid value depends on the parent body (\"horizontal\" for groups, \"vertical_cpu\"/\"vertical_mem\" for tasks); omitted until the shared scaling schema is split.",
       "task": "SPEC-09"
     },
     {
@@ -337,32 +302,11 @@
       "task": "SPEC-10"
     },
     {
-      "body": "job.group.spread.target",
-      "field": "value",
-      "kind": "extra_in_schema",
-      "reason": "Schema-only attribute; Nomad v2.1.1 does not have this field.",
-      "task": "SPEC-09"
-    },
-    {
-      "body": "job.group.task.artifact",
-      "field": "chown",
-      "kind": "type_mismatch",
-      "reason": "Nomad `chown` is a bool; the schema models a string.",
-      "task": "SPEC-09"
-    },
-    {
       "body": "job.group.task.artifact",
       "field": "headers",
       "kind": "shape_mismatch",
       "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
       "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.task.artifact",
-      "field": "insecure",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-09"
     },
     {
       "body": "job.group.task.artifact",
@@ -450,23 +394,9 @@
     },
     {
       "body": "job.group.task.scaling",
-      "field": "max",
-      "kind": "type_mismatch",
-      "reason": "Nomad scaling max is a number; the schema models a string.",
-      "task": "SPEC-09"
-    },
-    {
-      "body": "job.group.task.scaling",
-      "field": "min",
-      "kind": "type_mismatch",
-      "reason": "Nomad scaling min is a number; the schema models a string.",
-      "task": "SPEC-09"
-    },
-    {
-      "body": "job.group.task.scaling",
       "field": "type",
       "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
+      "reason": "`scaling.type` is undocumented and its valid value depends on the parent body (\"horizontal\" for groups, \"vertical_cpu\"/\"vertical_mem\" for tasks); omitted until the shared scaling schema is split.",
       "task": "SPEC-09"
     },
     {
@@ -652,31 +582,10 @@
       "task": "SPEC-10"
     },
     {
-      "body": "job.multiregion.region",
-      "field": "labels",
-      "kind": "label_mismatch",
-      "reason": "Nomad struct has 1 label field(s), the schema models 0 label(s) (Nomad v2.1.1).",
-      "task": "SPEC-09"
-    },
-    {
-      "body": "job.multiregion.strategy",
-      "field": "on_failure",
-      "kind": "type_mismatch",
-      "reason": "Nomad on_failure is a string enum, not a bool.",
-      "task": "SPEC-09"
-    },
-    {
       "body": "job.periodic",
       "field": "cron",
       "kind": "deprecation_mismatch",
-      "reason": "Nomad `cron` is a string and `crons` is the list; the schema has this backwards and deprecates `cron`.",
-      "task": "SPEC-09"
-    },
-    {
-      "body": "job.periodic",
-      "field": "cron",
-      "kind": "type_mismatch",
-      "reason": "Nomad `cron` is a string and `crons` is the list; the schema has this backwards and deprecates `cron`.",
+      "reason": "Nomad documents `cron` as deprecated in favor of `crons`; the api struct has no Deprecated comment.",
       "task": "SPEC-09"
     },
     {
@@ -692,34 +601,6 @@
       "kind": "label_mismatch",
       "reason": "Nomad struct has 1 label field(s), the schema models 0 label(s) (Nomad v2.1.1).",
       "task": "SPEC-10"
-    },
-    {
-      "body": "job.spread.target",
-      "field": "value",
-      "kind": "extra_in_schema",
-      "reason": "Schema-only attribute; Nomad v2.1.1 does not have this field.",
-      "task": "SPEC-09"
-    },
-    {
-      "body": "job.ui",
-      "field": "description",
-      "kind": "deprecation_mismatch",
-      "reason": "Nomad documents `description` as valid; the schema wrongly deprecates it.",
-      "task": "SPEC-09"
-    },
-    {
-      "body": "job.ui.link",
-      "field": "label",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-09"
-    },
-    {
-      "body": "job.ui.link",
-      "field": "url",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-09"
     },
     {
       "body": "job.vault",

@@ -67,11 +67,22 @@ var ArtifactSchema = &schema.BodySchema{
 		"chown": {
 			Description: lang.Markdown("Specifies whether Nomad should recursively `chown` the downloaded artifact to be owned by the [`task.user`](https://developer.hashicorp.com/nomad/docs/job-specification/task#user) uid and gid."),
 			DefaultValue: schema.DefaultValue{
-				Value: cty.StringVal(""),
+				Value: cty.BoolVal(false),
 			},
 			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.String},
-				schema.AnyExpression{OfType: cty.String},
+				schema.LiteralType{Type: cty.Bool},
+				schema.AnyExpression{OfType: cty.Bool},
+			},
+			IsOptional: true,
+		},
+		"insecure": {
+			Description: lang.Markdown("Specifies whether Nomad should skip TLS certificate verification when fetching the artifact.\n\nThis is an undocumented API field: it is accepted by Nomad but is not described in the artifact block documentation."),
+			DefaultValue: schema.DefaultValue{
+				Value: cty.BoolVal(false),
+			},
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.Bool},
+				schema.AnyExpression{OfType: cty.Bool},
 			},
 			IsOptional: true,
 		},

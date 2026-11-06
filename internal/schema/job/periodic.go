@@ -9,14 +9,14 @@ import (
 var PeriodicSchema = &schema.BodySchema{
 	Attributes: map[string]*schema.AttributeSchema{
 		"cron": {
-			Description: lang.Markdown("Specifies a cron expression configuring the interval to launch the job. In addition to [cron-specific formats](https://github.com/hashicorp/cronexpr#implementation), this option also includes predefined expressions such as `@daily` or `@weekly`. Either `cron` or `crons` must be set, but not both."),
+			Description: lang.Markdown("**Deprecated:** replaced by `crons` in Nomad 1.6.2.\n\nSpecifies a cron expression configuring the interval to launch the job. In addition to [cron-specific formats](https://github.com/hashicorp/cronexpr#implementation), this option also includes predefined expressions such as `@daily` or `@weekly`. Either `cron` or `crons` must be set, but not both."),
 			DefaultValue: schema.DefaultValue{
-				Value: cty.ListVal([]cty.Value{cty.StringVal("")}),
+				Value: cty.StringVal(""),
 			},
 			IsDeprecated: true,
 			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.List(cty.String)},
-				schema.AnyExpression{OfType: cty.List(cty.String)},
+				schema.LiteralType{Type: cty.String},
+				schema.AnyExpression{OfType: cty.String},
 			},
 			IsOptional: true,
 		},

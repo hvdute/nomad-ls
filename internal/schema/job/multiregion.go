@@ -16,7 +16,10 @@ var MultiregionSchema = &schema.BodySchema{
 		},
 		"region": {
 			Description: lang.PlainText("Specifies the parameters for a specific region. This can be specified multiple times to define the set of regions for the multi-region deployment. Regions are ordered; depending on the rollout strategy Nomad may roll out to each region in order or to several at a time."),
-			Body:        RegionSchema,
+			Labels: []*schema.LabelSchema{
+				{Name: "name"},
+			},
+			Body: RegionSchema,
 		},
 	},
 }
@@ -35,8 +38,10 @@ var StrategySchema = &schema.BodySchema{
 			Description:  lang.Markdown("Specifies the behavior when a region deployment fails. Available options are `fail_all`, `fail_local`, or the default (empty `\"\"`). This field and its interactions with the job's [`update` block](https://developer.hashicorp.com/nomad/docs/job-specification/update) is described in the [examples](https://developer.hashicorp.com/nomad/docs/job-specification/multiregion#examples) below."),
 			DefaultValue: schema.DefaultValue{Value: cty.StringVal("")},
 			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.Bool},
-				schema.AnyExpression{OfType: cty.Bool},
+				schema.LiteralValue{Value: cty.StringVal("")},
+				schema.LiteralValue{Value: cty.StringVal("fail_all")},
+				schema.LiteralValue{Value: cty.StringVal("fail_local")},
+				schema.AnyExpression{OfType: cty.String},
 			},
 			IsOptional: true,
 		},

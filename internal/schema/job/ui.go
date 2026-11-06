@@ -15,8 +15,7 @@ var UISchema = &schema.BodySchema{
 				schema.LiteralType{Type: cty.String},
 				schema.AnyExpression{OfType: cty.String},
 			},
-			IsDeprecated: true,
-			IsOptional:   true,
+			IsOptional: true,
 		},
 	},
 	Blocks: map[string]*schema.BlockSchema{
@@ -29,12 +28,22 @@ var UISchema = &schema.BodySchema{
 }
 
 var LinkSchema = &schema.BodySchema{
-	AnyAttribute: &schema.AttributeSchema{
-		Description: lang.Markdown("A user-defined key-value pair for metadata."),
-		Constraint: schema.OneOf{
-			schema.LiteralType{Type: cty.String},
-			schema.AnyExpression{OfType: cty.String},
+	Attributes: map[string]*schema.AttributeSchema{
+		"label": {
+			Description: lang.Markdown("Specifies the text of the link shown in the Web UI."),
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.String},
+				schema.AnyExpression{OfType: cty.String},
+			},
+			IsRequired: true,
 		},
-		IsOptional: true,
+		"url": {
+			Description: lang.Markdown("Specifies the URL the link points to in the Web UI."),
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.String},
+				schema.AnyExpression{OfType: cty.String},
+			},
+			IsRequired: true,
+		},
 	},
 }
