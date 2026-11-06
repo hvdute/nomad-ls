@@ -6,7 +6,6 @@ import (
 	"github.com/zclconf/go-cty/cty"
 )
 
-// TODO: update docs
 var VariableSchema = &schema.BodySchema{
 	Description: lang.Markdown("Input variables serve as parameters for a Nomad job, allowing aspects of the job to be customized without altering the job's own source code.\nWhen you declare variables in the same file as the job specification, you can set their values using CLI options and environment variables."),
 	Attributes: map[string]*schema.AttributeSchema{

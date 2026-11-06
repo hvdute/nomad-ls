@@ -8,6 +8,7 @@ import (
 )
 
 var VaultSchema = &schema.BodySchema{
+	Description: lang.Markdown("The vault block requests a Vault token for the task so that templates can read secrets from Vault.\n\n```hcl\nvault {\n  role       = \"example-role\"\n  change_mode = \"restart\"\n}\n```"),
 	Attributes: map[string]*schema.AttributeSchema{
 		"allow_token_expiration": {
 			Description:  lang.Markdown("Specifies that Nomad clients should not attempt to renew a task's Vault token, allowing it to expire. This should only be used when a secret is requested from Vault once at the start of a task or in a short-lived prestart task. Long-running tasks should never set `allow_token_expiration=true` if they obtain Vault secrets via `template` blocks, as the Vault token will expire and the template runner will continue to make failing requests to Vault until its [`vault_retry`](https://developer.hashicorp.com/nomad/docs/configuration/client#vault_retry) attempts are exhausted, at which point the task will fail.\n\nWhen Nomad has been configured to use [Workload Identity with Vault](https://developer.hashicorp.com/nomad/docs/secure/vault/acl#nomad-workload-identities), Nomad clients will automatically detect when tokens cannot be refreshed (for example, when the Vault auth method is configured to issue batch tokens). In this case, the `allow_token_expiration` option will be implicitly set to `true` by the client. The [legacy Vault authentication workflow](https://developer.hashicorp.com/nomad/docs/v1.8.x/integrations/vault/acl) cannot automatically detect this."),

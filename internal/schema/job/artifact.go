@@ -7,6 +7,7 @@ import (
 )
 
 var ArtifactSchema = &schema.BodySchema{
+	Description: lang.Markdown("The artifact block downloads a remote resource, such as an archive, binary, or image, into the task's working directory before the task starts.\n\n```hcl\nartifact {\n  source      = \"https://example.com/app.tar.gz\"\n  destination = \"local/\"\n}\n```"),
 	Attributes: map[string]*schema.AttributeSchema{
 		"destination": {
 			Description: lang.Markdown("Specifies the directory path to download the artifact, relative to the root of the task's working directory. If omitted, the default value is to place the artifact in local/. The destination is treated as a directory unless mode is set to file. Source files will be downloaded into that directory path. For more details on how the destination interacts with task drivers, see the Filesystem internals documentation."),

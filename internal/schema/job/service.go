@@ -8,6 +8,7 @@ import (
 )
 
 var ServiceSchema = &schema.BodySchema{
+	Description: lang.Markdown("A service block registers a service with Nomad or Consul so that the workload can be discovered by other services and health-checked by Nomad.\n\n```hcl\nservice {\n  name = \"cache\"\n  port = \"http\"\n\n  check {\n    type     = \"http\"\n    path     = \"/health\"\n    interval = \"10s\"\n    timeout  = \"2s\"\n  }\n}\n```"),
 	DocsLink: &schema.DocsLink{
 		URL: "https://developer.hashicorp.com/nomad/docs/job-specification/service",
 	},

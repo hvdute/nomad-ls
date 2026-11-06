@@ -8,6 +8,7 @@ import (
 )
 
 var GroupSchema = &schema.BodySchema{
+	Description: lang.Markdown("A group is a collection of tasks that are co-scheduled on a single Nomad client. All tasks in a group share the same allocation and network namespace.\n\n```hcl\ngroup \"cache\" {\n  count = 2\n\n  network {\n    port \"http\" {\n      to = 6379\n    }\n  }\n\n  task \"redis\" {\n    driver = \"docker\"\n\n    config {\n      image = \"redis:7\"\n    }\n  }\n}\n```"),
 	DocsLink: &schema.DocsLink{
 		URL: "https://developer.hashicorp.com/nomad/docs/job-specification/group",
 	},
@@ -128,14 +129,12 @@ var GroupSchema = &schema.BodySchema{
 			Description: lang.Markdown("Specifies integrations with Nomad or [Consul](https://developer.hashicorp.com/nomad/docs/configuration/consul) for service discovery. Nomad automatically registers each service when an allocation is started and de-registers them when the allocation is destroyed."),
 			Body:        ServiceSchema,
 		},
-		// TODO: add docs
 		"scaling": {
-			Description: lang.Markdown("scaling docs"),
+			Description: lang.Markdown("Configures the horizontal autoscaling policy for the task group. Nomad evaluates the policy but the external [Nomad Autoscaler](https://developer.hashicorp.com/nomad/tools/autoscaling) performs the actual scaling."),
 			Body:        ScalingSchema,
 		},
-		// TODO: add docs
 		"secret": {
-			Description: lang.PlainText("Specifies a secret to expose to the task or group."),
+			Description: lang.PlainText("Specifies a secret to expose to all tasks in this group. A `secret` block defined at the group level is inherited by tasks that do not define their own secrets."),
 			Labels: []*schema.LabelSchema{
 				{Name: "name"},
 			},

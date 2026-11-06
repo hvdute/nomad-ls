@@ -75,9 +75,8 @@ var SidecarTaskSchema = &schema.BodySchema{
 			Description: lang.Markdown("Arbitrary metadata associated with this task that's opaque to Nomad."),
 			Body:        mapBlockBody(cty.String),
 		},
-		// TODO: add docs in future
 		"identity": {
-			Description: lang.Markdown("identity docs"),
+			Description: lang.Markdown("Specifies a workload identity for the sidecar task, for example to obtain a Consul token for the Envoy proxy."),
 			Body:        IdentitySchema,
 		},
 		"resources": {

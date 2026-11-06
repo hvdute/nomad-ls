@@ -7,6 +7,7 @@ import (
 )
 
 var TaskSchema = &schema.BodySchema{
+	Description: lang.Markdown("A task is the smallest unit of work in Nomad. Each task runs a single application with a specific driver and can render templates, fetch artifacts, and register services.\n\n```hcl\ntask \"redis\" {\n  driver = \"docker\"\n\n  config {\n    image = \"redis:7\"\n  }\n\n  resources {\n    cpu    = 500\n    memory = 256\n  }\n}\n```"),
 	Attributes: map[string]*schema.AttributeSchema{
 		"driver": {
 			Description: lang.Markdown("Specifies the task driver that should be used to run the task. See the [driver documentation](https://developer.hashicorp.com/nomad/docs/job-declare/task-driver) for what is available. Examples include `docker`, `qemu`, `java` and `exec`."),
@@ -110,9 +111,8 @@ var TaskSchema = &schema.BodySchema{
 		"config": {
 			Description: lang.PlainText("Specifies the driver configuration, which is passed directly to the driver to start the task. The details of configurations are specific to each driver, so please see specific driver documentation for more information."),
 		},
-		// TODO: add docs in the future
 		"action": {
-			Description: lang.PlainText("action docs"),
+			Description: lang.Markdown("Specifies a task action that can be invoked at runtime with `nomad alloc exec -task <task> -job <job> -action <action>` or the task actions API."),
 			Labels: []*schema.LabelSchema{
 				{
 					Name: "name",
@@ -133,7 +133,7 @@ var TaskSchema = &schema.BodySchema{
 			Body:        ConstraintSchema,
 		},
 		"csi_plugin": {
-			Description: lang.PlainText("Specifies user-defined constraints on the task. This can be provided multiple times to define additional constraints."),
+			Description: lang.PlainText("Configures the task as a Container Storage Interface (CSI) plugin. A CSI plugin task mounts and manages volumes for the cluster."),
 			Body:        CsiPluginSchema,
 		},
 		"affinity": {
@@ -177,21 +177,20 @@ var TaskSchema = &schema.BodySchema{
 			Description: lang.Markdown("Specifies integrations with Nomad or [Consul](https://www.consul.io/) for service discovery. Nomad automatically registers when a task is started and de-registers it when the task dies."),
 			Body:        ServiceSchema,
 		},
-		// TODO: add docs
 		"scaling": {
-			Description: lang.Markdown("scaling docs"),
+			Description: lang.Markdown("Configures a vertical autoscaling policy for the task."),
 			Body:        ScalingSchema,
 		},
-		// TODO: add docs
 		"secret": {
-			Description: lang.PlainText("Specifies a secret to expose to the task or group."),
+			Description: lang.PlainText("Specifies a secret to expose to this task. Secrets defined at the task level take precedence over secrets inherited from the group or job."),
 			Labels: []*schema.LabelSchema{
 				{Name: "name"},
 			},
 			Body: SecretSchema,
 		},
 		"schedule": {
-			Body: ScheduleSchema,
+			Description: lang.Markdown("Specifies when a batch task is allowed to run. The task starts and stops according to the cron schedule."),
+			Body:        ScheduleSchema,
 		},
 		"template": {
 			Description: lang.PlainText("Specifies the set of templates to render for the task. Templates can be used to inject both static and dynamic configuration with data populated from environment variables, Consul and Vault."),

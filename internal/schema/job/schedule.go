@@ -11,7 +11,7 @@ var ScheduleSchema = &schema.BodySchema{
 	Description: lang.PlainText("Time based task execution is enabled by using the schedule block. The schedule block controls when a task is allowed to be running." + schemautils.Divider + schemautils.EnterpriseOnly),
 	Blocks: map[string]*schema.BlockSchema{
 		"cron": {
-			Description: lang.Markdown("The autoscaling policy. This is opaque to Nomad, consumed and parsed only by the external autoscaler. Therefore, its contents are specific to the autoscaler; consult the [Nomad Autoscaler documentation](https://developer.hashicorp.com/nomad/tools/autoscaling/policy) for more details."),
+			Description: lang.Markdown("Specifies when the task should start and stop. The `start` and `end` cron expressions define the allowed running window."),
 			Body:        CronSchema,
 		},
 	},

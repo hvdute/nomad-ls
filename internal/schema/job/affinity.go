@@ -19,7 +19,6 @@ var AffinitySchema = &schema.BodySchema{
 			},
 			IsOptional: true,
 		},
-		// TODO: update docs
 		"operator": {
 			Description: lang.Markdown("Specifies the comparison operator. The ordering is compared lexically."),
 			DefaultValue: schema.DefaultValue{

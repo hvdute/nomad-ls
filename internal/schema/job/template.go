@@ -7,6 +7,7 @@ import (
 )
 
 var TemplateSchema = &schema.BodySchema{
+	Description: lang.Markdown("The template block renders a configuration file from data in Consul, Vault, Nomad variables, or the task environment, and writes it to the task's filesystem.\n\n```hcl\ntemplate {\n  data        = \"key = value\"\n  destination = \"local/app.conf\"\n  change_mode = \"restart\"\n}\n```"),
 	Attributes: map[string]*schema.AttributeSchema{
 		// TODO: add examples
 		"change_mode": {

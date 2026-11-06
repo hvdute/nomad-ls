@@ -6,7 +6,9 @@ import (
 	"github.com/zclconf/go-cty/cty"
 )
 
-var JobSchema = withDynamicBlocks(&schema.BodySchema{
+var JobSchema = withDocsLinks(withDynamicBlocks(&schema.BodySchema{
+	DocsLink: &schema.DocsLink{URL: docsBase + "job"},
+	HoverURL: docsBase + "job",
 	Attributes: map[string]*schema.AttributeSchema{
 		"all_at_once": {
 			Description:  lang.PlainText("Controls whether the scheduler can make partial placements if optimistic scheduling resulted in an oversubscribed node. This does not control whether all allocations for the job, where all would be the desired count for each task group, must be placed atomically. This should only be used for special circumstances."),
@@ -124,7 +126,8 @@ var JobSchema = withDynamicBlocks(&schema.BodySchema{
 			Body:        MigrateSchema,
 		},
 		"multiregion": {
-			Body: MultiregionSchema,
+			Description: lang.Markdown("Specifies that the job is deployed to multiple regions, and how the rollout across those regions is performed."),
+			Body:        MultiregionSchema,
 		},
 		"parameterized": {
 			Description: lang.PlainText("Specifies the job as a parameterized job such that it can be dispatched against."),
@@ -138,9 +141,8 @@ var JobSchema = withDynamicBlocks(&schema.BodySchema{
 			Description: lang.PlainText("Allows to specify a rescheduling strategy. Nomad will then attempt to schedule the task on another node if any of its allocation statuses become \"failed\"."),
 			Body:        RescheduleSchema,
 		},
-		// TODO: add in the future
 		"ui": {
-			Description: lang.PlainText("ui docs"),
+			Description: lang.Markdown("Configures the job's appearance in the Nomad Web UI, including a Markdown description and header links.\n\nSee the [`ui` block](https://developer.hashicorp.com/nomad/docs/job-specification/ui) documentation for more details."),
 			Body:        UISchema,
 		},
 		"update": {
@@ -151,14 +153,13 @@ var JobSchema = withDynamicBlocks(&schema.BodySchema{
 			Description: lang.PlainText("Specifies the set of Vault policies required by all tasks in this job."),
 			Body:        VaultSchema,
 		},
-		// TODO: update docs
 		"secret": {
-			Description: lang.PlainText("Specifies a secret to expose to the task or group."),
+			Description: lang.PlainText("Specifies a secret to expose to the tasks of the job. A `secret` block defined at the job level is inherited by tasks that do not define their own secrets."),
 			Labels: []*schema.LabelSchema{
 				{Name: "name"},
 			},
 			Body: SecretSchema,
 		},
 	},
-	Description: lang.Markdown("The `job` block is the top-most configuration option in the job specification. A job is a declarative specification of tasks that Nomad should run. Jobs have one or more task groups, which are themselves collections of one or more tasks. Job names are unique per [region](https://nomad/docs/deploy/clusters/federate-regions) or [namespace](https://developer.hashicorp.com/nomad/docs/govern/namespaces)."),
-})
+	Description: lang.Markdown("The `job` block is the top-most configuration option in the job specification. A job is a declarative specification of tasks that Nomad should run. Jobs have one or more task groups, which are themselves collections of one or more tasks. Job names are unique per [region](https://nomad/docs/deploy/clusters/federate-regions) or [namespace](https://developer.hashicorp.com/nomad/docs/govern/namespaces).\n\n```hcl\njob \"example\" {\n  datacenters = [\"dc1\"]\n  type        = \"service\"\n\n  group \"cache\" {\n    task \"redis\" {\n      driver = \"docker\"\n\n      config {\n        image = \"redis:7\"\n      }\n    }\n  }\n}\n```"),
+}))
