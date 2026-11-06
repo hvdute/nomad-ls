@@ -44,3 +44,20 @@ If you are already using the [Zed Nomad Extension](https://github.com/loczek/zed
 
 1. Run `go install` in this repo to install the updated binary to your `$GOPATH`.
 1. Open Zed's command palette (`Cmd+Shift+P`) and run `editor: restart language server`
+
+### Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). It documents the development setup, the test and
+lint commands, the commit conventions, and the workflow for updating the pinned Nomad
+specification.
+
+### Changelog
+
+See [`CHANGELOG.md`](CHANGELOG.md).
+
+### License
+
+`nomad-ls` is licensed under the Apache License, Version 2.0. See [`LICENSE`](LICENSE).
+
+The job fixtures under `internal/schema/testdata/corpus/upstream/` are third-party material
+and keep their own license (MPL-2.0). See [`NOTICE`](NOTICE) for the attribution.
