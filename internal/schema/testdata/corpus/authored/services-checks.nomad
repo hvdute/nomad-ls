@@ -23,7 +23,7 @@ job "services" {
         interval       = "10s"
         timeout        = "2s"
         protocol       = "http"
-        address_mode   = "auto"
+        address_mode   = "alloc"
         initial_status = "passing"
         on_update      = "require_healthy"
       }

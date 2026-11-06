@@ -36,6 +36,7 @@ func (p *Store) PathContext(path lang.Path) (*decoder.PathContext, error) {
 		Functions: funcs.Functions,
 		Validators: []validator.Validator{
 			custom_validators.AttributeType{},
+			custom_validators.AllowedValues{},
 			validator.BlockLabelsLength{},
 			validator.DeprecatedAttribute{},
 			validator.DeprecatedBlock{},

@@ -11,7 +11,7 @@ job "artifact" {
       artifact {
         source      = "https://example.com/file.tar.gz"
         destination = "local/"
-        mode        = "0755"
+        mode        = "file"
         chown       = true
       }
 

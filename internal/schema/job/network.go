@@ -21,7 +21,7 @@ var NetworkSchema = &schema.BodySchema{
 			IsDeprecated: true,
 		},
 		"mode": {
-			Description: lang.Markdown("Specifies the network mode. The supported modes are:\n\n- [`host`](https://developer.hashicorp.com/nomad/docs/job-specification/network#host) - The allocation uses the host network namespace.\n- [`bridge`](https://developer.hashicorp.com/nomad/docs/job-specification/network#bridge) - The allocation runs in a network namespace bridged to the host.\n- [`none`](https://developer.hashicorp.com/nomad/docs/job-specification/network#none) - The allocation runs in an isolated network namespace with no connectivity.\n- `cni/<name>` - The allocation uses the named [CNI](https://developer.hashicorp.com/nomad/docs/networking/cni) network configuration.\n\nCompletion only offers the fixed modes; `cni/<name>` values are not completed because the available networks depend on the client configuration."),
+			Description: lang.Markdown("Specifies the network mode. The supported modes are:\n\n- [`host`](https://developer.hashicorp.com/nomad/docs/job-specification/network#host) - The allocation uses the host network namespace.\n- [`bridge`](https://developer.hashicorp.com/nomad/docs/job-specification/network#bridge) - The allocation runs in a network namespace bridged to the host.\n- [`none`](https://developer.hashicorp.com/nomad/docs/job-specification/network#none) - The allocation runs in an isolated network namespace with no connectivity.\n- `cni/<name>` - The allocation uses the named [CNI](https://developer.hashicorp.com/nomad/docs/networking/cni) network configuration.\n\nCompletion offers the fixed modes and the `cni/` prefix; replace the prefix with the name of a network configured on the client."),
 			DefaultValue: schema.DefaultValue{
 				Value: cty.StringVal("host"),
 			},
@@ -29,6 +29,10 @@ var NetworkSchema = &schema.BodySchema{
 				schema.LiteralValue{Value: cty.StringVal("host")},
 				schema.LiteralValue{Value: cty.StringVal("bridge")},
 				schema.LiteralValue{Value: cty.StringVal("none")},
+				schema.LiteralValue{
+					Value:       cty.StringVal("cni/"),
+					Description: lang.Markdown("Prefix for a CNI network. Replace the trailing slash with the name of a network configured on the client."),
+				},
 				schema.AnyExpression{OfType: cty.String},
 			},
 			IsOptional: true,
