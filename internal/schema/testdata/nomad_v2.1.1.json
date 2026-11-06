@@ -1,0 +1,6316 @@
+{
+  "nomad": {
+    "version": "2.1.1",
+    "date": "2026-10-29",
+    "tag": "v2.1.1",
+    "commit": "d0f21042997689c7690421ede8849be694e2ce46",
+    "release_url": "https://github.com/hashicorp/nomad/releases/tag/v2.1.1",
+    "repo_url": "https://github.com/hashicorp/nomad",
+    "docs_url": "https://developer.hashicorp.com/nomad/docs/job-specification"
+  },
+  "package": "github.com/hashicorp/nomad/api",
+  "structs": {
+    "Action": {
+      "name": "Action",
+      "fields": [
+        {
+          "field": "Name",
+          "hcl": "name",
+          "kind": "label",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": true,
+          "deprecated": false
+        },
+        {
+          "field": "Command",
+          "hcl": "command",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Args",
+          "hcl": "args",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "Affinity": {
+      "name": "Affinity",
+      "fields": [
+        {
+          "field": "LTarget",
+          "hcl": "attribute",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Left-hand target"
+        },
+        {
+          "field": "RTarget",
+          "hcl": "value",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Right-hand target"
+        },
+        {
+          "field": "Operand",
+          "hcl": "operator",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Constraint operand (<=, <, =, !=, >, >=), set_contains_all, set_contains_any"
+        },
+        {
+          "field": "Weight",
+          "hcl": "weight",
+          "kind": "attribute",
+          "go_type": "*int8",
+          "underlying_type": "int8",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Weight applied to nodes that match the affinity. Can be negative"
+        }
+      ]
+    },
+    "AgeConfig": {
+      "name": "AgeConfig",
+      "fields": [
+        {
+          "field": "Weight",
+          "hcl": "weight",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Weight determines how much the job's age affects its priority."
+        },
+        {
+          "field": "Max",
+          "hcl": "max",
+          "kind": "attribute",
+          "go_type": "time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Max is the top end of the age calculation for a job, past which the age weight is capped."
+        }
+      ]
+    },
+    "BatchQueueConfig": {
+      "name": "BatchQueueConfig",
+      "fields": [
+        {
+          "field": "ConstraintTimeout",
+          "hcl": "constraint_timeout",
+          "kind": "attribute",
+          "go_type": "time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "DynamicPriority",
+          "hcl": "dynamic_priority",
+          "kind": "block",
+          "go_type": "*DynamicQueueConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Fifo",
+          "hcl": "fifo",
+          "kind": "block",
+          "go_type": "*FifoQueueConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "CNIConfig": {
+      "name": "CNIConfig",
+      "fields": [
+        {
+          "field": "Args",
+          "hcl": "args",
+          "kind": "attribute",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "CSIMountOptions": {
+      "name": "CSIMountOptions",
+      "fields": [
+        {
+          "field": "FSType",
+          "hcl": "fs_type",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "FSType is an optional field that allows an operator to specify the type\nof the filesystem."
+        },
+        {
+          "field": "MountFlags",
+          "hcl": "mount_flags",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "MountFlags contains additional options that may be used when mounting the\nvolume by the plugin. This may contain sensitive data and should not be\nleaked."
+        }
+      ]
+    },
+    "CSITopology": {
+      "name": "CSITopology",
+      "fields": [
+        {
+          "field": "Segments",
+          "hcl": "segments",
+          "kind": "attribute",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "CSITopologyRequest": {
+      "name": "CSITopologyRequest",
+      "fields": [
+        {
+          "field": "Required",
+          "hcl": "required",
+          "kind": "attribute",
+          "go_type": "[]*CSITopology",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Preferred",
+          "hcl": "preferred",
+          "kind": "attribute",
+          "go_type": "[]*CSITopology",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "CSIVolume": {
+      "name": "CSIVolume",
+      "fields": [
+        {
+          "field": "ExternalID",
+          "hcl": "external_id",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "RequestedTopologies",
+          "hcl": "topology_request",
+          "kind": "attribute",
+          "go_type": "*CSITopologyRequest",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "RequestedTopologies are the topologies submitted as options to\nthe storage provider at the time the volume was created. After\nvolumes are created, this field is ignored."
+        },
+        {
+          "field": "AccessMode",
+          "hcl": "access_mode",
+          "kind": "attribute",
+          "go_type": "CSIVolumeAccessMode",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "AttachmentMode",
+          "hcl": "attachment_mode",
+          "kind": "attribute",
+          "go_type": "CSIVolumeAttachmentMode",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "MountOptions",
+          "hcl": "mount_options",
+          "kind": "attribute",
+          "go_type": "*CSIMountOptions",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Secrets",
+          "hcl": "secrets",
+          "kind": "attribute",
+          "go_type": "CSISecrets",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Parameters",
+          "hcl": "parameters",
+          "kind": "attribute",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Context",
+          "hcl": "context",
+          "kind": "attribute",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "RequestedCapacityMin",
+          "hcl": "capacity_min",
+          "kind": "attribute",
+          "go_type": "int64",
+          "underlying_type": "int64",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "These fields are used as part of the volume creation request"
+        },
+        {
+          "field": "RequestedCapacityMax",
+          "hcl": "capacity_max",
+          "kind": "attribute",
+          "go_type": "int64",
+          "underlying_type": "int64",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "RequestedCapabilities",
+          "hcl": "capability",
+          "kind": "attribute",
+          "go_type": "[]*CSIVolumeCapability",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "CloneID",
+          "hcl": "clone_id",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "SnapshotID",
+          "hcl": "snapshot_id",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "PluginID",
+          "hcl": "plugin_id",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "CSIVolumeCapability": {
+      "name": "CSIVolumeCapability",
+      "fields": [
+        {
+          "field": "AccessMode",
+          "hcl": "access_mode",
+          "kind": "attribute",
+          "go_type": "CSIVolumeAccessMode",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "AttachmentMode",
+          "hcl": "attachment_mode",
+          "kind": "attribute",
+          "go_type": "CSIVolumeAttachmentMode",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "ChangeScript": {
+      "name": "ChangeScript",
+      "fields": [
+        {
+          "field": "Command",
+          "hcl": "command",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Args",
+          "hcl": "args",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Timeout",
+          "hcl": "timeout",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "FailOnError",
+          "hcl": "fail_on_error",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "RunOnFirstRender",
+          "hcl": "run_on_first_render",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "CheckRestart": {
+      "name": "CheckRestart",
+      "fields": [
+        {
+          "field": "Limit",
+          "hcl": "limit",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Grace",
+          "hcl": "grace",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "IgnoreWarnings",
+          "hcl": "ignore_warnings",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "Constraint": {
+      "name": "Constraint",
+      "fields": [
+        {
+          "field": "LTarget",
+          "hcl": "attribute",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "RTarget",
+          "hcl": "value",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Operand",
+          "hcl": "operator",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "Consul": {
+      "name": "Consul",
+      "fields": [
+        {
+          "field": "Namespace",
+          "hcl": "namespace",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "(Enterprise-only) Namespace represents a Consul namespace."
+        },
+        {
+          "field": "Cluster",
+          "hcl": "cluster",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "(Enterprise-only) Cluster represents a specific Consul cluster."
+        },
+        {
+          "field": "Partition",
+          "hcl": "partition",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Partition is the Consul admin partition where the workload should\nrun. This is available in Nomad CE but only works with Consul ENT"
+        }
+      ]
+    },
+    "ConsulConnect": {
+      "name": "ConsulConnect",
+      "fields": [
+        {
+          "field": "Native",
+          "hcl": "native",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Gateway",
+          "hcl": "gateway",
+          "kind": "block",
+          "go_type": "*ConsulGateway",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "SidecarService",
+          "hcl": "sidecar_service",
+          "kind": "block",
+          "go_type": "*ConsulSidecarService",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "SidecarTask",
+          "hcl": "sidecar_task",
+          "kind": "block",
+          "go_type": "*SidecarTask",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "ConsulExposeConfig": {
+      "name": "ConsulExposeConfig",
+      "fields": [
+        {
+          "field": "Paths",
+          "hcl": "path",
+          "kind": "block",
+          "go_type": "[]*ConsulExposePath",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "ConsulExposePath": {
+      "name": "ConsulExposePath",
+      "fields": [
+        {
+          "field": "Path",
+          "hcl": "path",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Protocol",
+          "hcl": "protocol",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "LocalPathPort",
+          "hcl": "local_path_port",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ListenerPort",
+          "hcl": "listener_port",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "ConsulGateway": {
+      "name": "ConsulGateway",
+      "fields": [
+        {
+          "field": "Proxy",
+          "hcl": "proxy",
+          "kind": "block",
+          "go_type": "*ConsulGatewayProxy",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Proxy is used to configure the Envoy instance acting as the gateway."
+        },
+        {
+          "field": "Ingress",
+          "hcl": "ingress",
+          "kind": "block",
+          "go_type": "*ConsulIngressConfigEntry",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Ingress represents the Consul Configuration Entry for an Ingress Gateway."
+        },
+        {
+          "field": "Terminating",
+          "hcl": "terminating",
+          "kind": "block",
+          "go_type": "*ConsulTerminatingConfigEntry",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Terminating represents the Consul Configuration Entry for a Terminating Gateway."
+        },
+        {
+          "field": "Mesh",
+          "hcl": "mesh",
+          "kind": "block",
+          "go_type": "*ConsulMeshConfigEntry",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Mesh indicates the Consul service should be a Mesh Gateway."
+        }
+      ]
+    },
+    "ConsulGatewayBindAddress": {
+      "name": "ConsulGatewayBindAddress",
+      "fields": [
+        {
+          "field": "Name",
+          "hcl": "",
+          "kind": "label",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": true,
+          "deprecated": false
+        },
+        {
+          "field": "Address",
+          "hcl": "address",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Port",
+          "hcl": "port",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "ConsulGatewayProxy": {
+      "name": "ConsulGatewayProxy",
+      "fields": [
+        {
+          "field": "ConnectTimeout",
+          "hcl": "connect_timeout",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "EnvoyGatewayBindTaggedAddresses",
+          "hcl": "envoy_gateway_bind_tagged_addresses",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "EnvoyGatewayBindAddresses",
+          "hcl": "envoy_gateway_bind_addresses",
+          "kind": "block",
+          "go_type": "map[string]*ConsulGatewayBindAddress",
+          "underlying_type": "map[string]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "EnvoyGatewayNoDefaultBind",
+          "hcl": "envoy_gateway_no_default_bind",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "EnvoyDNSDiscoveryType",
+          "hcl": "envoy_dns_discovery_type",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Config",
+          "hcl": "config",
+          "kind": "block",
+          "go_type": "map[string]any",
+          "underlying_type": "map[string]any",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "escape hatch envoy config"
+        }
+      ]
+    },
+    "ConsulGatewayTLSConfig": {
+      "name": "ConsulGatewayTLSConfig",
+      "fields": [
+        {
+          "field": "Enabled",
+          "hcl": "enabled",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Enabled indicates whether TLS is enabled for the configuration entry"
+        },
+        {
+          "field": "TLSMinVersion",
+          "hcl": "tls_min_version",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "TLSMinVersion specifies the minimum TLS version supported for gateway\nlisteners."
+        },
+        {
+          "field": "TLSMaxVersion",
+          "hcl": "tls_max_version",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "TLSMaxVersion specifies the maxmimum TLS version supported for gateway\nlisteners."
+        },
+        {
+          "field": "CipherSuites",
+          "hcl": "cipher_suites",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "CipherSuites specifies a list of cipher suites that gateway listeners\nsupport when negotiating connections using TLS 1.2 or older."
+        },
+        {
+          "field": "SDS",
+          "hcl": "sds",
+          "kind": "block",
+          "go_type": "*ConsulGatewayTLSSDSConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "SDS specifies parameters that configure the listener to load TLS\ncertificates from an external Secrets Discovery Service (SDS)."
+        }
+      ]
+    },
+    "ConsulGatewayTLSSDSConfig": {
+      "name": "ConsulGatewayTLSSDSConfig",
+      "fields": [
+        {
+          "field": "ClusterName",
+          "hcl": "cluster_name",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "ClusterName specifies the name of the SDS cluster where Consul should\nretrieve certificates."
+        },
+        {
+          "field": "CertResource",
+          "hcl": "cert_resource",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "CertResource specifies an SDS resource name"
+        }
+      ]
+    },
+    "ConsulHTTPHeaderModifiers": {
+      "name": "ConsulHTTPHeaderModifiers",
+      "fields": [
+        {
+          "field": "Add",
+          "hcl": "add",
+          "kind": "block",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Add is a set of name -> value pairs that should be appended to the\nrequest or response (i.e. allowing duplicates if the same header already\nexists)."
+        },
+        {
+          "field": "Set",
+          "hcl": "set",
+          "kind": "block",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Set is a set of name -> value pairs that should be added to the request\nor response, overwriting any existing header values of the same name."
+        },
+        {
+          "field": "Remove",
+          "hcl": "remove",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Remove is the set of header names that should be stripped from the\nrequest or response."
+        }
+      ]
+    },
+    "ConsulIngressConfigEntry": {
+      "name": "ConsulIngressConfigEntry",
+      "fields": [
+        {
+          "field": "TLS",
+          "hcl": "tls",
+          "kind": "block",
+          "go_type": "*ConsulGatewayTLSConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "TLS specifies a TLS configuration for the gateway."
+        },
+        {
+          "field": "Listeners",
+          "hcl": "listener",
+          "kind": "block",
+          "go_type": "[]*ConsulIngressListener",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Listeners specifies a list of listeners in the mesh for the\ngateway. Listeners are uniquely identified by their port number."
+        }
+      ]
+    },
+    "ConsulIngressListener": {
+      "name": "ConsulIngressListener",
+      "fields": [
+        {
+          "field": "Port",
+          "hcl": "port",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Protocol",
+          "hcl": "protocol",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Services",
+          "hcl": "service",
+          "kind": "block",
+          "go_type": "[]*ConsulIngressService",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "ConsulIngressService": {
+      "name": "ConsulIngressService",
+      "fields": [
+        {
+          "field": "Name",
+          "hcl": "name",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Name of the service exposed through this listener."
+        },
+        {
+          "field": "Hosts",
+          "hcl": "hosts",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Hosts specifies one or more hosts that the listening services can receive\nrequests on."
+        },
+        {
+          "field": "TLS",
+          "hcl": "tls",
+          "kind": "block",
+          "go_type": "*ConsulGatewayTLSConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "TLS specifies a TLS configuration override for a specific service. If\nunset this will fallback to the ConsulIngressConfigEntry's own TLS field."
+        },
+        {
+          "field": "RequestHeaders",
+          "hcl": "request_headers",
+          "kind": "block",
+          "go_type": "*ConsulHTTPHeaderModifiers",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "RequestHeaders specifies a set of HTTP-specific header modification rules\napplied to requests routed through the gateway"
+        },
+        {
+          "field": "ResponseHeaders",
+          "hcl": "response_headers",
+          "kind": "block",
+          "go_type": "*ConsulHTTPHeaderModifiers",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "ResponseHeader specifies a set of HTTP-specific header modification rules\napplied to responses routed through the gateway"
+        },
+        {
+          "field": "MaxConnections",
+          "hcl": "max_connections",
+          "kind": "attribute",
+          "go_type": "*uint32",
+          "underlying_type": "uint32",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "MaxConnections specifies the maximum number of HTTP/1.1 connections a\nservice instance is allowed to establish against the upstream"
+        },
+        {
+          "field": "MaxPendingRequests",
+          "hcl": "max_pending_requests",
+          "kind": "attribute",
+          "go_type": "*uint32",
+          "underlying_type": "uint32",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "MaxPendingRequests specifies the maximum number of requests that are\nallowed to queue while waiting to establish a connection"
+        },
+        {
+          "field": "MaxConcurrentRequests",
+          "hcl": "max_concurrent_requests",
+          "kind": "attribute",
+          "go_type": "*uint32",
+          "underlying_type": "uint32",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "MaxConcurrentRequests specifies the maximum number of concurrent HTTP/2\ntraffic requests that are allowed at a single point in time"
+        }
+      ]
+    },
+    "ConsulLinkedService": {
+      "name": "ConsulLinkedService",
+      "fields": [
+        {
+          "field": "Name",
+          "hcl": "name",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "CAFile",
+          "hcl": "ca_file",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "CertFile",
+          "hcl": "cert_file",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "KeyFile",
+          "hcl": "key_file",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "SNI",
+          "hcl": "sni",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "ConsulMeshGateway": {
+      "name": "ConsulMeshGateway",
+      "fields": [
+        {
+          "field": "Mode",
+          "hcl": "mode",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Mode configures how an upstream should be accessed with regard to using\nmesh gateways.\n\nlocal - the connect proxy makes outbound connections through mesh gateway\noriginating in the same datacenter.\n\nremote - the connect proxy makes outbound connections to a mesh gateway\nin the destination datacenter.\n\nnone (default) - no mesh gateway is used, the proxy makes outbound connections\ndirectly to destination services.\n\nhttps://www.consul.io/docs/connect/gateways/mesh-gateway#modes-of-operation"
+        }
+      ]
+    },
+    "ConsulProxy": {
+      "name": "ConsulProxy",
+      "fields": [
+        {
+          "field": "LocalServiceAddress",
+          "hcl": "local_service_address",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "LocalServicePort",
+          "hcl": "local_service_port",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Expose",
+          "hcl": "expose",
+          "kind": "block",
+          "go_type": "*ConsulExposeConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Upstreams",
+          "hcl": "upstreams",
+          "kind": "block",
+          "go_type": "[]*ConsulUpstream",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "TransparentProxy",
+          "hcl": "transparent_proxy",
+          "kind": "block",
+          "go_type": "*ConsulTransparentProxy",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "TransparentProxy configures the Envoy sidecar to use \"transparent\nproxying\", which creates IP tables rules inside the network namespace to\nensure traffic flows thru the Envoy proxy"
+        },
+        {
+          "field": "Config",
+          "hcl": "config",
+          "kind": "block",
+          "go_type": "map[string]any",
+          "underlying_type": "map[string]any",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "ConsulSidecarService": {
+      "name": "ConsulSidecarService",
+      "fields": [
+        {
+          "field": "Tags",
+          "hcl": "tags",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Port",
+          "hcl": "port",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Proxy",
+          "hcl": "proxy",
+          "kind": "block",
+          "go_type": "*ConsulProxy",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "DisableDefaultTCPCheck",
+          "hcl": "disable_default_tcp_check",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Meta",
+          "hcl": "meta",
+          "kind": "block",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "ConsulTerminatingConfigEntry": {
+      "name": "ConsulTerminatingConfigEntry",
+      "fields": [
+        {
+          "field": "Services",
+          "hcl": "service",
+          "kind": "block",
+          "go_type": "[]*ConsulLinkedService",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "ConsulTransparentProxy": {
+      "name": "ConsulTransparentProxy",
+      "fields": [
+        {
+          "field": "UID",
+          "hcl": "uid",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "UID of the Envoy proxy. Defaults to the default Envoy proxy container\nimage user."
+        },
+        {
+          "field": "OutboundPort",
+          "hcl": "outbound_port",
+          "kind": "attribute",
+          "go_type": "uint16",
+          "underlying_type": "uint16",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "OutboundPort is the Envoy proxy's outbound listener port. Inbound TCP\ntraffic hitting the PROXY_IN_REDIRECT chain will be redirected here.\nDefaults to 15001."
+        },
+        {
+          "field": "ExcludeInboundPorts",
+          "hcl": "exclude_inbound_ports",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "ExcludeInboundPorts is an additional set of ports will be excluded from\nredirection to the Envoy proxy. Can be Port.Label or Port.Value. This set\nwill be added to the ports automatically excluded for the Expose.Port and\nCheck.Expose fields."
+        },
+        {
+          "field": "ExcludeOutboundPorts",
+          "hcl": "exclude_outbound_ports",
+          "kind": "attribute",
+          "go_type": "[]uint16",
+          "underlying_type": "[]uint16",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "ExcludeOutboundPorts is a set of outbound ports that will not be\nredirected to the Envoy proxy, specified as port numbers."
+        },
+        {
+          "field": "ExcludeOutboundCIDRs",
+          "hcl": "exclude_outbound_cidrs",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "ExcludeOutboundCIDRs is a set of outbound CIDR blocks that will not be\nredirected to the Envoy proxy."
+        },
+        {
+          "field": "ExcludeUIDs",
+          "hcl": "exclude_uids",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "ExcludeUIDs is a set of user IDs whose network traffic will not be\nredirected through the Envoy proxy."
+        },
+        {
+          "field": "NoDNS",
+          "hcl": "no_dns",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "NoDNS disables redirection of DNS traffic to Consul DNS. By default NoDNS\nis false and transparent proxy will direct DNS traffic to Consul DNS if\navailable on the client."
+        }
+      ]
+    },
+    "ConsulUpstream": {
+      "name": "ConsulUpstream",
+      "fields": [
+        {
+          "field": "DestinationName",
+          "hcl": "destination_name",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "DestinationNamespace",
+          "hcl": "destination_namespace",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "DestinationPeer",
+          "hcl": "destination_peer",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "DestinationPartition",
+          "hcl": "destination_partition",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "DestinationType",
+          "hcl": "destination_type",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "LocalBindPort",
+          "hcl": "local_bind_port",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Datacenter",
+          "hcl": "datacenter",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "LocalBindAddress",
+          "hcl": "local_bind_address",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "LocalBindSocketPath",
+          "hcl": "local_bind_socket_path",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "LocalBindSocketMode",
+          "hcl": "local_bind_socket_mode",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "MeshGateway",
+          "hcl": "mesh_gateway",
+          "kind": "block",
+          "go_type": "*ConsulMeshGateway",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Config",
+          "hcl": "config",
+          "kind": "block",
+          "go_type": "map[string]any",
+          "underlying_type": "map[string]any",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "DNSConfig": {
+      "name": "DNSConfig",
+      "fields": [
+        {
+          "field": "Servers",
+          "hcl": "servers",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Searches",
+          "hcl": "searches",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Options",
+          "hcl": "options",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "DisconnectStrategy": {
+      "name": "DisconnectStrategy",
+      "fields": [
+        {
+          "field": "LostAfter",
+          "hcl": "lost_after",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Defines for how long the server will consider the unresponsive node as\ndisconnected but alive instead of lost."
+        },
+        {
+          "field": "StopOnClientAfter",
+          "hcl": "stop_on_client_after",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Defines for how long a disconnected client will keep its allocations running."
+        },
+        {
+          "field": "Replace",
+          "hcl": "replace",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "A boolean field used to define if the allocations should be replaced while\nit's considered disconnected."
+        },
+        {
+          "field": "Reconcile",
+          "hcl": "reconcile",
+          "kind": "attribute",
+          "go_type": "*ReconcileOption",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Once the disconnected node starts reporting again, it will define which\ninstances to keep: the original allocations, the replacement, the one\nrunning on the node with the best score as it is currently implemented,\nor the allocation that has been running continuously the longest."
+        }
+      ]
+    },
+    "DispatchPayloadConfig": {
+      "name": "DispatchPayloadConfig",
+      "fields": [
+        {
+          "field": "File",
+          "hcl": "file",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "DynamicQueueConfig": {
+      "name": "DynamicQueueConfig",
+      "fields": [
+        {
+          "field": "CalcInterval",
+          "hcl": "calc_interval",
+          "kind": "attribute",
+          "go_type": "time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "CalcInterval is how often the queue will recalculate priorities.\nDefaults to 30 seconds."
+        },
+        {
+          "field": "TenantFairshare",
+          "hcl": "tenant_fairshare",
+          "kind": "block",
+          "go_type": "TenantFairshareConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Age",
+          "hcl": "age",
+          "kind": "block",
+          "go_type": "AgeConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "JobSize",
+          "hcl": "job_size",
+          "kind": "block",
+          "go_type": "JobSizeConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "EphemeralDisk": {
+      "name": "EphemeralDisk",
+      "fields": [
+        {
+          "field": "Sticky",
+          "hcl": "sticky",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Migrate",
+          "hcl": "migrate",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "SizeMB",
+          "hcl": "size",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "HostVolume": {
+      "name": "HostVolume",
+      "fields": [
+        {
+          "field": "Namespace",
+          "hcl": "namespace",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Namespace is the Nomad namespace for the host volume, which constrains\nwhich jobs can mount it."
+        },
+        {
+          "field": "ID",
+          "hcl": "id",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "ID is a UUID-like string generated by the server."
+        },
+        {
+          "field": "Name",
+          "hcl": "name",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Name is the name that group.volume will use to identify the volume\nsource. Not expected to be unique."
+        },
+        {
+          "field": "PluginID",
+          "hcl": "plugin_id",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "PluginID is the name of the host volume plugin on the client that will be\nused for creating the volume. If omitted, the client will use its default\nbuilt-in plugin."
+        },
+        {
+          "field": "NodePool",
+          "hcl": "node_pool",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "NodePool is the node pool of the node where the volume is placed. If the\nuser doesn't provide a node ID, a node will be selected using the\nNodePool and Constraints. If the user provides both NodePool and NodeID,\nNodePool will be used to validate the request. If omitted, the server\nwill populate this value in before writing the volume to Raft."
+        },
+        {
+          "field": "NodeID",
+          "hcl": "node_id",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "NodeID is the node where the volume is placed. If the user doesn't\nprovide a NodeID, one will be selected using the NodePool and\nConstraints. If omitted, this field will then be populated by the server\nbefore writing the volume to Raft."
+        },
+        {
+          "field": "Constraints",
+          "hcl": "constraint",
+          "kind": "attribute",
+          "go_type": "[]*Constraint",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Constraints are optional. If the NodeID is not provided, the NodePool and\nConstraints are used to select a node. If the NodeID is provided,\nConstraints are used to validate that the node meets those constraints at\nthe time of volume creation."
+        },
+        {
+          "field": "RequestedCapacityMinBytes",
+          "hcl": "capacity_min",
+          "kind": "attribute",
+          "go_type": "int64",
+          "underlying_type": "int64",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Because storage may allow only specific intervals of size, we accept a\nmin and max and return the actual capacity when the volume is created or\nupdated on the client"
+        },
+        {
+          "field": "RequestedCapacityMaxBytes",
+          "hcl": "capacity_max",
+          "kind": "attribute",
+          "go_type": "int64",
+          "underlying_type": "int64",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "CapacityBytes",
+          "hcl": "capacity",
+          "kind": "attribute",
+          "go_type": "int64",
+          "underlying_type": "int64",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "RequestedCapabilities",
+          "hcl": "capability",
+          "kind": "attribute",
+          "go_type": "[]*HostVolumeCapability",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "RequestedCapabilities defines the options available to group.volume\nblocks. The scheduler checks against the listed capability blocks and\nselects a node for placement if *any* capability block works."
+        },
+        {
+          "field": "HostPath",
+          "hcl": "host_path",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "HostPath is the path on disk where the volume's mount point was\ncreated. We record this to make debugging easier."
+        }
+      ]
+    },
+    "HostVolumeCapability": {
+      "name": "HostVolumeCapability",
+      "fields": [
+        {
+          "field": "AttachmentMode",
+          "hcl": "attachment_mode",
+          "kind": "attribute",
+          "go_type": "HostVolumeAttachmentMode",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "AccessMode",
+          "hcl": "access_mode",
+          "kind": "attribute",
+          "go_type": "HostVolumeAccessMode",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "Job": {
+      "name": "Job",
+      "fields": [
+        {
+          "field": "Region",
+          "hcl": "region",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Namespace",
+          "hcl": "namespace",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ID",
+          "hcl": "id",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Name",
+          "hcl": "name",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Type",
+          "hcl": "type",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Priority",
+          "hcl": "priority",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "AllAtOnce",
+          "hcl": "all_at_once",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Datacenters",
+          "hcl": "datacenters",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "NodePool",
+          "hcl": "node_pool",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Constraints",
+          "hcl": "constraint",
+          "kind": "block",
+          "go_type": "[]*Constraint",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Affinities",
+          "hcl": "affinity",
+          "kind": "block",
+          "go_type": "[]*Affinity",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "TaskGroups",
+          "hcl": "group",
+          "kind": "block",
+          "go_type": "[]*TaskGroup",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Update",
+          "hcl": "update",
+          "kind": "block",
+          "go_type": "*UpdateStrategy",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Multiregion",
+          "hcl": "multiregion",
+          "kind": "block",
+          "go_type": "*Multiregion",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Spreads",
+          "hcl": "spread",
+          "kind": "block",
+          "go_type": "[]*Spread",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Periodic",
+          "hcl": "periodic",
+          "kind": "block",
+          "go_type": "*PeriodicConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ParameterizedJob",
+          "hcl": "parameterized",
+          "kind": "block",
+          "go_type": "*ParameterizedJobConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Reschedule",
+          "hcl": "reschedule",
+          "kind": "block",
+          "go_type": "*ReschedulePolicy",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Migrate",
+          "hcl": "migrate",
+          "kind": "block",
+          "go_type": "*MigrateStrategy",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Meta",
+          "hcl": "meta",
+          "kind": "block",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "UI",
+          "hcl": "ui",
+          "kind": "block",
+          "go_type": "*JobUIConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "JobSizeConfig": {
+      "name": "JobSizeConfig",
+      "fields": [
+        {
+          "field": "CpuWeight",
+          "hcl": "cpu_weight",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "CpuWeight determines how much a job's requested cpu affects its priority.\nCpuMax is required if this is set."
+        },
+        {
+          "field": "CpuMax",
+          "hcl": "cpu_max",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "CpuMax is the top end of the cpu value for a job, past which the cpu\nweight is capped. Must be set if CpuWeight is set."
+        },
+        {
+          "field": "MemoryWeight",
+          "hcl": "memory_weight",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "MemoryWeight determines how much a job's requested mem affects its priority.\nMemoryMax is required if this is set."
+        },
+        {
+          "field": "MemoryMax",
+          "hcl": "memory_max",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "MemoryMax is the top end of the memory value for a job, past which\nthe memory weight is capped. Must be set if MemoryWeight is set."
+        }
+      ]
+    },
+    "JobUIConfig": {
+      "name": "JobUIConfig",
+      "fields": [
+        {
+          "field": "Description",
+          "hcl": "description",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Links",
+          "hcl": "link",
+          "kind": "block",
+          "go_type": "[]*JobUILink",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "JobUILink": {
+      "name": "JobUILink",
+      "fields": [
+        {
+          "field": "Label",
+          "hcl": "label",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "URL",
+          "hcl": "url",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "LogConfig": {
+      "name": "LogConfig",
+      "fields": [
+        {
+          "field": "MaxFiles",
+          "hcl": "max_files",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "MaxFileSizeMB",
+          "hcl": "max_file_size",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Enabled",
+          "hcl": "enabled",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "COMPAT(1.6.0): Enabled had to be swapped for Disabled to fix a backwards\ncompatibility bug when restoring pre-1.5.4 jobs. Remove in 1.6.0"
+        },
+        {
+          "field": "Disabled",
+          "hcl": "disabled",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "MigrateStrategy": {
+      "name": "MigrateStrategy",
+      "fields": [
+        {
+          "field": "MaxParallel",
+          "hcl": "max_parallel",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "HealthCheck",
+          "hcl": "health_check",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "MinHealthyTime",
+          "hcl": "min_healthy_time",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "HealthyDeadline",
+          "hcl": "healthy_deadline",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "Multiregion": {
+      "name": "Multiregion",
+      "fields": [
+        {
+          "field": "Strategy",
+          "hcl": "strategy",
+          "kind": "block",
+          "go_type": "*MultiregionStrategy",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Regions",
+          "hcl": "region",
+          "kind": "block",
+          "go_type": "[]*MultiregionRegion",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "MultiregionRegion": {
+      "name": "MultiregionRegion",
+      "fields": [
+        {
+          "field": "Name",
+          "hcl": "",
+          "kind": "label",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": true,
+          "deprecated": false
+        },
+        {
+          "field": "Count",
+          "hcl": "count",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Datacenters",
+          "hcl": "datacenters",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "NodePool",
+          "hcl": "node_pool",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Meta",
+          "hcl": "meta",
+          "kind": "block",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "MultiregionStrategy": {
+      "name": "MultiregionStrategy",
+      "fields": [
+        {
+          "field": "MaxParallel",
+          "hcl": "max_parallel",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "OnFailure",
+          "hcl": "on_failure",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "NUMAResource": {
+      "name": "NUMAResource",
+      "fields": [
+        {
+          "field": "Affinity",
+          "hcl": "affinity",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Affinity must be one of \"none\", \"prefer\", \"require\"."
+        },
+        {
+          "field": "Devices",
+          "hcl": "devices",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Devices is the subset of devices requested by the task that must share\nthe same numa node, along with the tasks reserved cpu cores."
+        }
+      ]
+    },
+    "Namespace": {
+      "name": "Namespace",
+      "fields": [
+        {
+          "field": "Capabilities",
+          "hcl": "capabilities",
+          "kind": "block",
+          "go_type": "*NamespaceCapabilities",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "NodePoolConfiguration",
+          "hcl": "node_pool_config",
+          "kind": "block",
+          "go_type": "*NamespaceNodePoolConfiguration",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "VaultConfiguration",
+          "hcl": "vault",
+          "kind": "block",
+          "go_type": "*NamespaceVaultConfiguration",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ConsulConfiguration",
+          "hcl": "consul",
+          "kind": "block",
+          "go_type": "*NamespaceConsulConfiguration",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "NamespaceCapabilities": {
+      "name": "NamespaceCapabilities",
+      "fields": [
+        {
+          "field": "EnabledTaskDrivers",
+          "hcl": "enabled_task_drivers",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "DisabledTaskDrivers",
+          "hcl": "disabled_task_drivers",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "EnabledNetworkModes",
+          "hcl": "enabled_network_modes",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "DisabledNetworkModes",
+          "hcl": "disabled_network_modes",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "NetworkResource": {
+      "name": "NetworkResource",
+      "fields": [
+        {
+          "field": "Mode",
+          "hcl": "mode",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Device",
+          "hcl": "device",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "CIDR",
+          "hcl": "cidr",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "IP",
+          "hcl": "ip",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "DNS",
+          "hcl": "dns",
+          "kind": "block",
+          "go_type": "*DNSConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ReservedPorts",
+          "hcl": "reserved_ports",
+          "kind": "block",
+          "go_type": "[]Port",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "DynamicPorts",
+          "hcl": "port",
+          "kind": "block",
+          "go_type": "[]Port",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Hostname",
+          "hcl": "hostname",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "MBits",
+          "hcl": "mbits",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "COMPAT(0.13)\nXXX Deprecated. Please do not use. The field will be removed in Nomad\n0.13 and is only being kept to allow any references to be removed before\nthen."
+        },
+        {
+          "field": "CNI",
+          "hcl": "cni",
+          "kind": "block",
+          "go_type": "*CNIConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "NodePool": {
+      "name": "NodePool",
+      "fields": [
+        {
+          "field": "Name",
+          "hcl": "name",
+          "kind": "label",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": true,
+          "deprecated": false
+        },
+        {
+          "field": "Description",
+          "hcl": "description",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Meta",
+          "hcl": "meta",
+          "kind": "block",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "NodeIdentityTTL",
+          "hcl": "node_identity_ttl",
+          "kind": "attribute",
+          "go_type": "time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "SchedulerConfiguration",
+          "hcl": "scheduler_config",
+          "kind": "block",
+          "go_type": "*NodePoolSchedulerConfiguration",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "BatchQueueConfig",
+          "hcl": "batch_queue",
+          "kind": "block",
+          "go_type": "*BatchQueueConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "NodePoolLimit": {
+      "name": "NodePoolLimit",
+      "fields": [
+        {
+          "field": "NodePool",
+          "hcl": "",
+          "kind": "label",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": true,
+          "deprecated": false
+        },
+        {
+          "field": "CPU",
+          "hcl": "cpu",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Cores",
+          "hcl": "cores",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "MemoryMB",
+          "hcl": "memory",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "MemoryMaxMB",
+          "hcl": "memory_max",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Devices",
+          "hcl": "device",
+          "kind": "block",
+          "go_type": "[]*RequestedDevice",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "NUMA",
+          "hcl": "numa",
+          "kind": "block",
+          "go_type": "*NUMAResource",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "SecretsMB",
+          "hcl": "secrets",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Storage",
+          "hcl": "storage",
+          "kind": "block",
+          "go_type": "*QuotaStorageResources",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "NodePoolSchedulerConfiguration": {
+      "name": "NodePoolSchedulerConfiguration",
+      "fields": [
+        {
+          "field": "SchedulerAlgorithm",
+          "hcl": "scheduler_algorithm",
+          "kind": "attribute",
+          "go_type": "SchedulerAlgorithm",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "MemoryOversubscriptionEnabled",
+          "hcl": "memory_oversubscription_enabled",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "ParameterizedJobConfig": {
+      "name": "ParameterizedJobConfig",
+      "fields": [
+        {
+          "field": "Payload",
+          "hcl": "payload",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "MetaRequired",
+          "hcl": "meta_required",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "MetaOptional",
+          "hcl": "meta_optional",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "PeriodicConfig": {
+      "name": "PeriodicConfig",
+      "fields": [
+        {
+          "field": "Enabled",
+          "hcl": "enabled",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Spec",
+          "hcl": "cron",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Specs",
+          "hcl": "crons",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ProhibitOverlap",
+          "hcl": "prohibit_overlap",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "TimeZone",
+          "hcl": "time_zone",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "Port": {
+      "name": "Port",
+      "fields": [
+        {
+          "field": "Label",
+          "hcl": "",
+          "kind": "label",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": true,
+          "deprecated": false
+        },
+        {
+          "field": "Value",
+          "hcl": "static",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "To",
+          "hcl": "to",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "HostNetwork",
+          "hcl": "host_network",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "IgnoreCollision",
+          "hcl": "ignore_collision",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "QuotaLimit": {
+      "name": "QuotaLimit",
+      "fields": [
+        {
+          "field": "VariablesLimit",
+          "hcl": "variables_limit",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "VariablesLimit is the maximum total size of all variables\nVariable.EncryptedData. A value of zero is treated as unlimited and a\nnegative value is treated as fully disallowed.\n\nDEPRECATED: use RegionLimit.Storage.VariablesMB instead. This field will\nbe removed in Nomad 1.12.0."
+        }
+      ]
+    },
+    "QuotaResources": {
+      "name": "QuotaResources",
+      "fields": [
+        {
+          "field": "CPU",
+          "hcl": "cpu",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Cores",
+          "hcl": "cores",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "MemoryMB",
+          "hcl": "memory",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "MemoryMaxMB",
+          "hcl": "memory_max",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Devices",
+          "hcl": "device",
+          "kind": "block",
+          "go_type": "[]*RequestedDevice",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "NUMA",
+          "hcl": "numa",
+          "kind": "block",
+          "go_type": "*NUMAResource",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "SecretsMB",
+          "hcl": "secrets",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Storage",
+          "hcl": "storage",
+          "kind": "block",
+          "go_type": "*QuotaStorageResources",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "NodePools",
+          "hcl": "node_pool",
+          "kind": "block",
+          "go_type": "[]*NodePoolLimit",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "QuotaStorageResources": {
+      "name": "QuotaStorageResources",
+      "fields": [
+        {
+          "field": "VariablesMB",
+          "hcl": "variables",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "VariablesMB is the maximum total size of all variables\nVariable.EncryptedData, in megabytes (2^20 bytes). A value of zero is\ntreated as unlimited and a negative value is treated as fully disallowed."
+        },
+        {
+          "field": "HostVolumesMB",
+          "hcl": "host_volumes",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "HostVolumesMB is the maximum provisioned size of all dynamic host\nvolumes, in megabytes (2^20 bytes). A value of zero is treated as\nunlimited and a negative value is treated as fully disallowed."
+        }
+      ]
+    },
+    "RequestedDevice": {
+      "name": "RequestedDevice",
+      "fields": [
+        {
+          "field": "Name",
+          "hcl": "",
+          "kind": "label",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": true,
+          "deprecated": false,
+          "doc": "Name is the request name. The possible values are as follows:\n* <type>: A single value only specifies the type of request.\n* <vendor>/<type>: A single slash delimiter assumes the vendor and type of device is specified.\n* <vendor>/<type>/<name>: Two slash delimiters assume vendor, type and specific model are specified.\n\nExamples are as follows:\n* \"gpu\"\n* \"nvidia/gpu\"\n* \"nvidia/gpu/GTX2080Ti\""
+        },
+        {
+          "field": "Count",
+          "hcl": "count",
+          "kind": "attribute",
+          "go_type": "*uint64",
+          "underlying_type": "uint64",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Count is the number of requested devices"
+        },
+        {
+          "field": "Constraints",
+          "hcl": "constraint",
+          "kind": "block",
+          "go_type": "[]*Constraint",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Constraints are a set of constraints to apply when selecting the device\nto use."
+        },
+        {
+          "field": "Affinities",
+          "hcl": "affinity",
+          "kind": "block",
+          "go_type": "[]*Affinity",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Affinities are a set of affinites to apply when selecting the device\nto use."
+        }
+      ]
+    },
+    "ReschedulePolicy": {
+      "name": "ReschedulePolicy",
+      "fields": [
+        {
+          "field": "Attempts",
+          "hcl": "attempts",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Attempts limits the number of rescheduling attempts that can occur in an interval."
+        },
+        {
+          "field": "Interval",
+          "hcl": "interval",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Interval is a duration in which we can limit the number of reschedule attempts."
+        },
+        {
+          "field": "Delay",
+          "hcl": "delay",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Delay is a minimum duration to wait between reschedule attempts.\nThe delay function determines how much subsequent reschedule attempts are delayed by."
+        },
+        {
+          "field": "DelayFunction",
+          "hcl": "delay_function",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "DelayFunction determines how the delay progressively changes on subsequent reschedule\nattempts. Valid values are \"exponential\", \"constant\", and \"fibonacci\"."
+        },
+        {
+          "field": "MaxDelay",
+          "hcl": "max_delay",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "MaxDelay is an upper bound on the delay."
+        },
+        {
+          "field": "Unlimited",
+          "hcl": "unlimited",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Unlimited allows rescheduling attempts until they succeed"
+        }
+      ]
+    },
+    "Resources": {
+      "name": "Resources",
+      "fields": [
+        {
+          "field": "CPU",
+          "hcl": "cpu",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Cores",
+          "hcl": "cores",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "MemoryMB",
+          "hcl": "memory",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "MemoryMaxMB",
+          "hcl": "memory_max",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "DiskMB",
+          "hcl": "disk",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Networks",
+          "hcl": "network",
+          "kind": "block",
+          "go_type": "[]*NetworkResource",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Devices",
+          "hcl": "device",
+          "kind": "block",
+          "go_type": "[]*RequestedDevice",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "NUMA",
+          "hcl": "numa",
+          "kind": "block",
+          "go_type": "*NUMAResource",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "SecretsMB",
+          "hcl": "secrets",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "IOPS",
+          "hcl": "iops",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "COMPAT(0.10)\nXXX Deprecated. Please do not use. The field will be removed in Nomad\n0.10 and is only being kept to allow any references to be removed before\nthen."
+        }
+      ]
+    },
+    "RestartPolicy": {
+      "name": "RestartPolicy",
+      "fields": [
+        {
+          "field": "Interval",
+          "hcl": "interval",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Attempts",
+          "hcl": "attempts",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Delay",
+          "hcl": "delay",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Mode",
+          "hcl": "mode",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "RenderTemplates",
+          "hcl": "render_templates",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "ScalingPolicy": {
+      "name": "ScalingPolicy",
+      "fields": [
+        {
+          "field": "Min",
+          "hcl": "min",
+          "kind": "attribute",
+          "go_type": "*int64",
+          "underlying_type": "int64",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Max",
+          "hcl": "max",
+          "kind": "attribute",
+          "go_type": "*int64",
+          "underlying_type": "int64",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Policy",
+          "hcl": "policy",
+          "kind": "block",
+          "go_type": "map[string]any",
+          "underlying_type": "map[string]any",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Enabled",
+          "hcl": "enabled",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Type",
+          "hcl": "type",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "Secret": {
+      "name": "Secret",
+      "fields": [
+        {
+          "field": "Name",
+          "hcl": "name",
+          "kind": "label",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": true,
+          "deprecated": false
+        },
+        {
+          "field": "Provider",
+          "hcl": "provider",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Path",
+          "hcl": "path",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Config",
+          "hcl": "config",
+          "kind": "block",
+          "go_type": "map[string]any",
+          "underlying_type": "map[string]any",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Env",
+          "hcl": "env",
+          "kind": "block",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "Service": {
+      "name": "Service",
+      "fields": [
+        {
+          "field": "Name",
+          "hcl": "name",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Tags",
+          "hcl": "tags",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "CanaryTags",
+          "hcl": "canary_tags",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "EnableTagOverride",
+          "hcl": "enable_tag_override",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "PortLabel",
+          "hcl": "port",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "AddressMode",
+          "hcl": "address_mode",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Address",
+          "hcl": "address",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Checks",
+          "hcl": "check",
+          "kind": "block",
+          "go_type": "[]ServiceCheck",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "CheckRestart",
+          "hcl": "check_restart",
+          "kind": "block",
+          "go_type": "*CheckRestart",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Connect",
+          "hcl": "connect",
+          "kind": "block",
+          "go_type": "*ConsulConnect",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Meta",
+          "hcl": "meta",
+          "kind": "block",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "CanaryMeta",
+          "hcl": "canary_meta",
+          "kind": "block",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "TaggedAddresses",
+          "hcl": "tagged_addresses",
+          "kind": "block",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "TaskName",
+          "hcl": "task",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "OnUpdate",
+          "hcl": "on_update",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Identity",
+          "hcl": "identity",
+          "kind": "block",
+          "go_type": "*WorkloadIdentity",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Weights",
+          "hcl": "weights",
+          "kind": "block",
+          "go_type": "*ServiceWeights",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Provider",
+          "hcl": "provider",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Provider defines which backend system provides the service registration,\neither \"consul\" (default) or \"nomad\"."
+        },
+        {
+          "field": "Cluster",
+          "hcl": "cluster",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Cluster is valid only for Nomad Enterprise with provider: consul"
+        },
+        {
+          "field": "Kind",
+          "hcl": "kind",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Kind defines the consul service kind, valid only when provider: consul"
+        }
+      ]
+    },
+    "ServiceCheck": {
+      "name": "ServiceCheck",
+      "fields": [
+        {
+          "field": "Name",
+          "hcl": "name",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Type",
+          "hcl": "type",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Command",
+          "hcl": "command",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Args",
+          "hcl": "args",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Path",
+          "hcl": "path",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Protocol",
+          "hcl": "protocol",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "PortLabel",
+          "hcl": "port",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Expose",
+          "hcl": "expose",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "AddressMode",
+          "hcl": "address_mode",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Advertise",
+          "hcl": "advertise",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Interval",
+          "hcl": "interval",
+          "kind": "attribute",
+          "go_type": "time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Timeout",
+          "hcl": "timeout",
+          "kind": "attribute",
+          "go_type": "time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "InitialStatus",
+          "hcl": "initial_status",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Notes",
+          "hcl": "notes",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "TLSServerName",
+          "hcl": "tls_server_name",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "TLSSkipVerify",
+          "hcl": "tls_skip_verify",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Header",
+          "hcl": "header",
+          "kind": "block",
+          "go_type": "map[string][]string",
+          "underlying_type": "map[string][]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Method",
+          "hcl": "method",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "CheckRestart",
+          "hcl": "check_restart",
+          "kind": "block",
+          "go_type": "*CheckRestart",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "GRPCService",
+          "hcl": "grpc_service",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "GRPCUseTLS",
+          "hcl": "grpc_use_tls",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "TaskName",
+          "hcl": "task",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "SuccessBeforePassing",
+          "hcl": "success_before_passing",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "FailuresBeforeCritical",
+          "hcl": "failures_before_critical",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "FailuresBeforeWarning",
+          "hcl": "failures_before_warning",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Body",
+          "hcl": "body",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "OnUpdate",
+          "hcl": "on_update",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "ServiceWeights": {
+      "name": "ServiceWeights",
+      "fields": [
+        {
+          "field": "Passing",
+          "hcl": "passing",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Warning",
+          "hcl": "warning",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "SidecarTask": {
+      "name": "SidecarTask",
+      "fields": [
+        {
+          "field": "Name",
+          "hcl": "name",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Driver",
+          "hcl": "driver",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "User",
+          "hcl": "user",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Config",
+          "hcl": "config",
+          "kind": "block",
+          "go_type": "map[string]any",
+          "underlying_type": "map[string]any",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Env",
+          "hcl": "env",
+          "kind": "block",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Resources",
+          "hcl": "resources",
+          "kind": "block",
+          "go_type": "*Resources",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Meta",
+          "hcl": "meta",
+          "kind": "block",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "KillTimeout",
+          "hcl": "kill_timeout",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "LogConfig",
+          "hcl": "logs",
+          "kind": "block",
+          "go_type": "*LogConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ShutdownDelay",
+          "hcl": "shutdown_delay",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "KillSignal",
+          "hcl": "kill_signal",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "VolumeMounts",
+          "hcl": "volume_mount",
+          "kind": "block",
+          "go_type": "[]*VolumeMount",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Identities",
+          "hcl": "identity",
+          "kind": "block",
+          "go_type": "[]*WorkloadIdentity",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "Spread": {
+      "name": "Spread",
+      "fields": [
+        {
+          "field": "Attribute",
+          "hcl": "attribute",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Weight",
+          "hcl": "weight",
+          "kind": "attribute",
+          "go_type": "*int8",
+          "underlying_type": "int8",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "SpreadTarget",
+          "hcl": "target",
+          "kind": "block",
+          "go_type": "[]*SpreadTarget",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "SpreadTarget": {
+      "name": "SpreadTarget",
+      "fields": [
+        {
+          "field": "Value",
+          "hcl": "",
+          "kind": "label",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": true,
+          "deprecated": false
+        },
+        {
+          "field": "Percent",
+          "hcl": "percent",
+          "kind": "attribute",
+          "go_type": "uint8",
+          "underlying_type": "uint8",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "Task": {
+      "name": "Task",
+      "fields": [
+        {
+          "field": "Name",
+          "hcl": "name",
+          "kind": "label",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": true,
+          "deprecated": false
+        },
+        {
+          "field": "Driver",
+          "hcl": "driver",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "User",
+          "hcl": "user",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Lifecycle",
+          "hcl": "lifecycle",
+          "kind": "block",
+          "go_type": "*TaskLifecycle",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Config",
+          "hcl": "config",
+          "kind": "block",
+          "go_type": "map[string]any",
+          "underlying_type": "map[string]any",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Constraints",
+          "hcl": "constraint",
+          "kind": "block",
+          "go_type": "[]*Constraint",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Affinities",
+          "hcl": "affinity",
+          "kind": "block",
+          "go_type": "[]*Affinity",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Env",
+          "hcl": "env",
+          "kind": "block",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Services",
+          "hcl": "service",
+          "kind": "block",
+          "go_type": "[]*Service",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Resources",
+          "hcl": "resources",
+          "kind": "block",
+          "go_type": "*Resources",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "RestartPolicy",
+          "hcl": "restart",
+          "kind": "block",
+          "go_type": "*RestartPolicy",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Meta",
+          "hcl": "meta",
+          "kind": "block",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "KillTimeout",
+          "hcl": "kill_timeout",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "LogConfig",
+          "hcl": "logs",
+          "kind": "block",
+          "go_type": "*LogConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Artifacts",
+          "hcl": "artifact",
+          "kind": "block",
+          "go_type": "[]*TaskArtifact",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Vault",
+          "hcl": "vault",
+          "kind": "block",
+          "go_type": "*Vault",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Consul",
+          "hcl": "consul",
+          "kind": "block",
+          "go_type": "*Consul",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Templates",
+          "hcl": "template",
+          "kind": "block",
+          "go_type": "[]*Template",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "DispatchPayload",
+          "hcl": "dispatch_payload",
+          "kind": "block",
+          "go_type": "*DispatchPayloadConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "VolumeMounts",
+          "hcl": "volume_mount",
+          "kind": "block",
+          "go_type": "[]*VolumeMount",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "CSIPluginConfig",
+          "hcl": "csi_plugin",
+          "kind": "block",
+          "go_type": "*TaskCSIPluginConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Leader",
+          "hcl": "leader",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ShutdownDelay",
+          "hcl": "shutdown_delay",
+          "kind": "attribute",
+          "go_type": "time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "KillSignal",
+          "hcl": "kill_signal",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Kind",
+          "hcl": "kind",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ScalingPolicies",
+          "hcl": "scaling",
+          "kind": "block",
+          "go_type": "[]*ScalingPolicy",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Secrets",
+          "hcl": "secret",
+          "kind": "block",
+          "go_type": "[]*Secret",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Identities",
+          "hcl": "identity",
+          "kind": "block",
+          "go_type": "[]*WorkloadIdentity",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Workload Identities"
+        },
+        {
+          "field": "Actions",
+          "hcl": "action",
+          "kind": "block",
+          "go_type": "[]*Action",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Schedule",
+          "hcl": "schedule",
+          "kind": "block",
+          "go_type": "*TaskSchedule",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "TaskArtifact": {
+      "name": "TaskArtifact",
+      "fields": [
+        {
+          "field": "GetterSource",
+          "hcl": "source",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "GetterOptions",
+          "hcl": "options",
+          "kind": "block",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "GetterHeaders",
+          "hcl": "headers",
+          "kind": "block",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "GetterMode",
+          "hcl": "mode",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "GetterInsecure",
+          "hcl": "insecure",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "RelativeDest",
+          "hcl": "destination",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Chown",
+          "hcl": "chown",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "TaskCSIPluginConfig": {
+      "name": "TaskCSIPluginConfig",
+      "fields": [
+        {
+          "field": "ID",
+          "hcl": "id",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "ID is the identifier of the plugin.\nIdeally this should be the FQDN of the plugin."
+        },
+        {
+          "field": "Type",
+          "hcl": "type",
+          "kind": "attribute",
+          "go_type": "CSIPluginType",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "CSIPluginType instructs Nomad on how to handle processing a plugin"
+        },
+        {
+          "field": "MountDir",
+          "hcl": "mount_dir",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "MountDir is the directory (within its container) in which the plugin creates a\nsocket (called CSISocketName) for communication with Nomad. Default is /csi."
+        },
+        {
+          "field": "StagePublishBaseDir",
+          "hcl": "stage_publish_base_dir",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "StagePublishBaseDir is the base directory (within its container) in which the plugin\nmounts volumes being staged and bind mounts volumes being published.\ne.g. staging_target_path = {StagePublishBaseDir}/staging/{volume-id}/{usage-mode}\ne.g. target_path = {StagePublishBaseDir}/per-alloc/{alloc-id}/{volume-id}/{usage-mode}\nDefault is /local/csi."
+        },
+        {
+          "field": "HealthTimeout",
+          "hcl": "health_timeout",
+          "kind": "attribute",
+          "go_type": "time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "HealthTimeout is the time after which the CSI plugin tasks will be killed\nif the CSI Plugin is not healthy."
+        }
+      ]
+    },
+    "TaskGroup": {
+      "name": "TaskGroup",
+      "fields": [
+        {
+          "field": "Name",
+          "hcl": "name",
+          "kind": "label",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": true,
+          "deprecated": false
+        },
+        {
+          "field": "Count",
+          "hcl": "count",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Constraints",
+          "hcl": "constraint",
+          "kind": "block",
+          "go_type": "[]*Constraint",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Affinities",
+          "hcl": "affinity",
+          "kind": "block",
+          "go_type": "[]*Affinity",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Tasks",
+          "hcl": "task",
+          "kind": "block",
+          "go_type": "[]*Task",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Spreads",
+          "hcl": "spread",
+          "kind": "block",
+          "go_type": "[]*Spread",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Volumes",
+          "hcl": "volume",
+          "kind": "block",
+          "go_type": "map[string]*VolumeRequest",
+          "underlying_type": "map[string]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "RestartPolicy",
+          "hcl": "restart",
+          "kind": "block",
+          "go_type": "*RestartPolicy",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Disconnect",
+          "hcl": "disconnect",
+          "kind": "block",
+          "go_type": "*DisconnectStrategy",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ReschedulePolicy",
+          "hcl": "reschedule",
+          "kind": "block",
+          "go_type": "*ReschedulePolicy",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "EphemeralDisk",
+          "hcl": "ephemeral_disk",
+          "kind": "block",
+          "go_type": "*EphemeralDisk",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Update",
+          "hcl": "update",
+          "kind": "block",
+          "go_type": "*UpdateStrategy",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Migrate",
+          "hcl": "migrate",
+          "kind": "block",
+          "go_type": "*MigrateStrategy",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Networks",
+          "hcl": "network",
+          "kind": "block",
+          "go_type": "[]*NetworkResource",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Meta",
+          "hcl": "meta",
+          "kind": "block",
+          "go_type": "map[string]string",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Services",
+          "hcl": "service",
+          "kind": "block",
+          "go_type": "[]*Service",
+          "underlying_type": "[]struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ShutdownDelay",
+          "hcl": "shutdown_delay",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "MaxRunDuration",
+          "hcl": "max_run_duration",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "StopAfterClientDisconnect",
+          "hcl": "stop_after_client_disconnect",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": true,
+          "doc": "Deprecated: StopAfterClientDisconnect is deprecated in Nomad 1.8 and ignored in Nomad 1.10. Use Disconnect.StopOnClientAfter."
+        },
+        {
+          "field": "MaxClientDisconnect",
+          "hcl": "max_client_disconnect",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": true,
+          "doc": "Deprecated: MaxClientDisconnect is deprecated in Nomad 1.8.0 and ignored in Nomad 1.10. Use Disconnect.LostAfter."
+        },
+        {
+          "field": "Scaling",
+          "hcl": "scaling",
+          "kind": "block",
+          "go_type": "*ScalingPolicy",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Consul",
+          "hcl": "consul",
+          "kind": "block",
+          "go_type": "*Consul",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "PreventRescheduleOnLost",
+          "hcl": "prevent_reschedule_on_lost",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": true,
+          "doc": "Deprecated: PreventRescheduleOnLost is deprecated in Nomad 1.8.0 and ignored in Nomad 1.10. Use Disconnect.Replace."
+        }
+      ]
+    },
+    "TaskLifecycle": {
+      "name": "TaskLifecycle",
+      "fields": [
+        {
+          "field": "Hook",
+          "hcl": "hook",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Sidecar",
+          "hcl": "sidecar",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "TaskSchedule": {
+      "name": "TaskSchedule",
+      "fields": [
+        {
+          "field": "Cron",
+          "hcl": "cron",
+          "kind": "block",
+          "go_type": "*TaskScheduleCron",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "TaskScheduleCron": {
+      "name": "TaskScheduleCron",
+      "fields": [
+        {
+          "field": "Start",
+          "hcl": "start",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "End",
+          "hcl": "end",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Timezone",
+          "hcl": "timezone",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "Template": {
+      "name": "Template",
+      "fields": [
+        {
+          "field": "SourcePath",
+          "hcl": "source",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "DestPath",
+          "hcl": "destination",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "EmbeddedTmpl",
+          "hcl": "data",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ChangeMode",
+          "hcl": "change_mode",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ChangeScript",
+          "hcl": "change_script",
+          "kind": "block",
+          "go_type": "*ChangeScript",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ChangeSignal",
+          "hcl": "change_signal",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Once",
+          "hcl": "once",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Splay",
+          "hcl": "splay",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Perms",
+          "hcl": "perms",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Uid",
+          "hcl": "uid",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Gid",
+          "hcl": "gid",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "LeftDelim",
+          "hcl": "left_delimiter",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "RightDelim",
+          "hcl": "right_delimiter",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Envvars",
+          "hcl": "env",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "VaultGrace",
+          "hcl": "vault_grace",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Wait",
+          "hcl": "wait",
+          "kind": "block",
+          "go_type": "*WaitConfig",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ErrMissingKey",
+          "hcl": "error_on_missing_key",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "TenantFairshareConfig": {
+      "name": "TenantFairshareConfig",
+      "fields": [
+        {
+          "field": "TenantType",
+          "hcl": "tenant_type",
+          "kind": "attribute",
+          "go_type": "BatchQueueTenant",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "TenantType determines how jobs are categorized into tenants,\nmay be either \"namespace\" or \"metadata\". If \"metadata\" is used,\nMetadataKey must be specified."
+        },
+        {
+          "field": "MetadataKey",
+          "hcl": "metadata_key",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "MetadataKey specifies the key used in job meta{} block.\nEach unique value is treated as a separate tenant.\nOnly valid with TenantType = \"metadata\""
+        },
+        {
+          "field": "CpuWeight",
+          "hcl": "cpu_weight",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "CpuWeight determines how much a tenant's cpu usage affects\nthe priority of all of its queued jobs."
+        },
+        {
+          "field": "MemoryWeight",
+          "hcl": "memory_weight",
+          "kind": "attribute",
+          "go_type": "int",
+          "underlying_type": "int",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "MemoryWeight determines how much a tenant's memory usage affects\nthe priority of all of its queued jobs."
+        },
+        {
+          "field": "ExcludeAllocStatuses",
+          "hcl": "exclude_alloc_statuses",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "ExcludeAllocStatuses defines the alloc statuses to exclude from\ntenant resource usage calculations."
+        }
+      ]
+    },
+    "UpdateStrategy": {
+      "name": "UpdateStrategy",
+      "fields": [
+        {
+          "field": "Stagger",
+          "hcl": "stagger",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "MaxParallel",
+          "hcl": "max_parallel",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "HealthCheck",
+          "hcl": "health_check",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "MinHealthyTime",
+          "hcl": "min_healthy_time",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "HealthyDeadline",
+          "hcl": "healthy_deadline",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ProgressDeadline",
+          "hcl": "progress_deadline",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Canary",
+          "hcl": "canary",
+          "kind": "attribute",
+          "go_type": "*int",
+          "underlying_type": "int",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "AutoRevert",
+          "hcl": "auto_revert",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "AutoPromote",
+          "hcl": "auto_promote",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "Variable": {
+      "name": "Variable",
+      "fields": [
+        {
+          "field": "Namespace",
+          "hcl": "namespace",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Namespace is the Nomad namespace associated with the variable"
+        },
+        {
+          "field": "Path",
+          "hcl": "path",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Path is the path to the variable"
+        },
+        {
+          "field": "CreateIndex",
+          "hcl": "create_index",
+          "kind": "attribute",
+          "go_type": "uint64",
+          "underlying_type": "uint64",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "CreateIndex tracks the index of creation time"
+        },
+        {
+          "field": "ModifyIndex",
+          "hcl": "modify_index",
+          "kind": "attribute",
+          "go_type": "uint64",
+          "underlying_type": "uint64",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "ModifyTime is the unix nano of the last modified time"
+        },
+        {
+          "field": "CreateTime",
+          "hcl": "create_time",
+          "kind": "attribute",
+          "go_type": "int64",
+          "underlying_type": "int64",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "CreateTime is the unix nano of the creation time"
+        },
+        {
+          "field": "ModifyTime",
+          "hcl": "modify_time",
+          "kind": "attribute",
+          "go_type": "int64",
+          "underlying_type": "int64",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "ModifyTime is the unix nano of the last modified time"
+        },
+        {
+          "field": "Items",
+          "hcl": "items",
+          "kind": "attribute",
+          "go_type": "VariableItems",
+          "underlying_type": "map[string]string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Items contains the k/v variable component"
+        },
+        {
+          "field": "Lock",
+          "hcl": "",
+          "kind": "attribute",
+          "go_type": "*VariableLock",
+          "underlying_type": "struct",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Lock holds the information about the variable lock if its being used."
+        }
+      ]
+    },
+    "VariableMetadata": {
+      "name": "VariableMetadata",
+      "fields": [
+        {
+          "field": "Namespace",
+          "hcl": "namespace",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Namespace is the Nomad namespace associated with the variable"
+        },
+        {
+          "field": "Path",
+          "hcl": "path",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "Path is the path to the variable"
+        },
+        {
+          "field": "CreateIndex",
+          "hcl": "create_index",
+          "kind": "attribute",
+          "go_type": "uint64",
+          "underlying_type": "uint64",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "CreateIndex tracks the index of creation time"
+        },
+        {
+          "field": "ModifyIndex",
+          "hcl": "modify_index",
+          "kind": "attribute",
+          "go_type": "uint64",
+          "underlying_type": "uint64",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "ModifyTime is the unix nano of the last modified time"
+        },
+        {
+          "field": "CreateTime",
+          "hcl": "create_time",
+          "kind": "attribute",
+          "go_type": "int64",
+          "underlying_type": "int64",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "CreateTime is the unix nano of the creation time"
+        },
+        {
+          "field": "ModifyTime",
+          "hcl": "modify_time",
+          "kind": "attribute",
+          "go_type": "int64",
+          "underlying_type": "int64",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false,
+          "doc": "ModifyTime is the unix nano of the last modified time"
+        },
+        {
+          "field": "Lock",
+          "hcl": "",
+          "kind": "attribute",
+          "go_type": "*VariableLock",
+          "underlying_type": "struct",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false,
+          "doc": "Lock holds the information about the variable lock if its being used."
+        }
+      ]
+    },
+    "Vault": {
+      "name": "Vault",
+      "fields": [
+        {
+          "field": "Policies",
+          "hcl": "policies",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Role",
+          "hcl": "role",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Namespace",
+          "hcl": "namespace",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Cluster",
+          "hcl": "cluster",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Env",
+          "hcl": "env",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "DisableFile",
+          "hcl": "disable_file",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ChangeMode",
+          "hcl": "change_mode",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ChangeSignal",
+          "hcl": "change_signal",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "AllowTokenExpiration",
+          "hcl": "allow_token_expiration",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "VolumeMount": {
+      "name": "VolumeMount",
+      "fields": [
+        {
+          "field": "Volume",
+          "hcl": "volume",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Destination",
+          "hcl": "destination",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ReadOnly",
+          "hcl": "read_only",
+          "kind": "attribute",
+          "go_type": "*bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "PropagationMode",
+          "hcl": "propagation_mode",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "SELinuxLabel",
+          "hcl": "selinux_label",
+          "kind": "attribute",
+          "go_type": "*string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "VolumeRequest": {
+      "name": "VolumeRequest",
+      "fields": [
+        {
+          "field": "Name",
+          "hcl": "name",
+          "kind": "label",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": false,
+          "required": true,
+          "label": true,
+          "deprecated": false
+        },
+        {
+          "field": "Type",
+          "hcl": "type",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Source",
+          "hcl": "source",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ReadOnly",
+          "hcl": "read_only",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Sticky",
+          "hcl": "sticky",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "AccessMode",
+          "hcl": "access_mode",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "AttachmentMode",
+          "hcl": "attachment_mode",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "MountOptions",
+          "hcl": "mount_options",
+          "kind": "block",
+          "go_type": "*CSIMountOptions",
+          "underlying_type": "struct",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "PerAlloc",
+          "hcl": "per_alloc",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "WaitConfig": {
+      "name": "WaitConfig",
+      "fields": [
+        {
+          "field": "Min",
+          "hcl": "min",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Max",
+          "hcl": "max",
+          "kind": "attribute",
+          "go_type": "*time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": false,
+          "required": true,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    },
+    "WorkloadIdentity": {
+      "name": "WorkloadIdentity",
+      "fields": [
+        {
+          "field": "Name",
+          "hcl": "name",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Audience",
+          "hcl": "aud",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ChangeMode",
+          "hcl": "change_mode",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ChangeSignal",
+          "hcl": "change_signal",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Env",
+          "hcl": "env",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "File",
+          "hcl": "file",
+          "kind": "attribute",
+          "go_type": "bool",
+          "underlying_type": "bool",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "Filepath",
+          "hcl": "filepath",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ServiceName",
+          "hcl": "service_name",
+          "kind": "attribute",
+          "go_type": "string",
+          "underlying_type": "string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "TTL",
+          "hcl": "ttl",
+          "kind": "attribute",
+          "go_type": "time.Duration",
+          "underlying_type": "time.Duration",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        },
+        {
+          "field": "ExtraClaims",
+          "hcl": "extra_claims",
+          "kind": "attribute",
+          "go_type": "[]string",
+          "underlying_type": "[]string",
+          "optional": true,
+          "required": false,
+          "label": false,
+          "deprecated": false
+        }
+      ]
+    }
+  }
+}

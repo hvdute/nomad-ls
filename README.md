@@ -21,6 +21,12 @@ schema is checked against that release with a generated spec manifest.
 | unreleased       | 2.1.1              | 2026-10-29         | Current pin. |
 | v0.0.8           | not pinned         |                    | Released before the specification was pinned. |
 
+Regenerate the spec manifest from a Nomad checkout at the pinned tag:
+
+```shell
+$ go run ./tools/specgen -nomad-dir /path/to/nomad
+```
+
 ### Building
 
 ```shell
