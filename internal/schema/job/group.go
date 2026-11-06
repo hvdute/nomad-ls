@@ -23,6 +23,14 @@ var GroupSchema = &schema.BodySchema{
 			},
 			IsOptional: true,
 		},
+		"meta": {
+			Description: lang.Markdown("Specifies a key-value map that annotates with user-defined metadata. Both the block form and the object assignment form are accepted."),
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.Map(cty.String)},
+				schema.AnyExpression{OfType: cty.Map(cty.String)},
+			},
+			IsOptional: true,
+		},
 		"shutdown_delay": {
 			Description: lang.PlainText("Specifies the duration to wait when stopping a group's tasks. The delay occurs between Consul or Nomad service deregistration and sending each task a shutdown signal. Ideally, services would fail health checks once they receive a shutdown signal. Alternatively, shutdown_delay may be set to give in-flight requests time to complete before shutting down. A group level shutdown_delay will run regardless if there are any defined group services and only applies to these services. In addition, tasks may have their own shutdown_delay which waits between de-registering task services and stopping the task."),
 			DefaultValue: schema.DefaultValue{
@@ -127,8 +135,11 @@ var GroupSchema = &schema.BodySchema{
 		},
 		// TODO: add docs
 		"secret": {
-			Description: lang.PlainText("secret docs"),
-			Body:        SecretSchema,
+			Description: lang.PlainText("Specifies a secret to expose to the task or group."),
+			Labels: []*schema.LabelSchema{
+				{Name: "name"},
+			},
+			Body: SecretSchema,
 		},
 		"task": {
 			Description: lang.PlainText("Specifies one or more tasks to run within this group. This can be specified multiple times, to add a task as part of the group."),

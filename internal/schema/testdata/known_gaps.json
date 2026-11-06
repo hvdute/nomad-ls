@@ -148,88 +148,11 @@
       "task": "SPEC-09"
     },
     {
-      "body": "job.group.secret",
-      "field": "env",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.secret",
-      "field": "labels",
-      "kind": "label_mismatch",
-      "reason": "Nomad struct has 1 label field(s), the schema models 0 label(s) (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.service",
-      "field": "tagged_addresses",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.service.connect.gateway.ingress.listener.service.request_headers",
-      "field": "add",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.service.connect.gateway.ingress.listener.service.request_headers",
-      "field": "set",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.service.connect.gateway.ingress.listener.service.response_headers",
-      "field": "add",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.service.connect.gateway.ingress.listener.service.response_headers",
-      "field": "set",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
       "body": "job.group.service.connect.gateway.ingress.tls.sds",
       "field": "cert_resource",
       "kind": "type_mismatch",
       "reason": "Nomad type string (string), schema type list of string (Nomad v2.1.1).",
       "task": "SPEC-13"
-    },
-    {
-      "body": "job.group.service.connect.gateway.proxy",
-      "field": "config",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.service.connect.gateway.proxy",
-      "field": "envoy_gateway_bind_addresses",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.service.connect.sidecar_service",
-      "field": "meta",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.service.connect.sidecar_service.proxy",
-      "field": "config",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
     },
     {
       "body": "job.group.service.connect.sidecar_service.proxy",
@@ -253,13 +176,6 @@
       "task": "SPEC-13"
     },
     {
-      "body": "job.group.service.connect.sidecar_service.proxy.expose.path",
-      "field": "listener_port",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as an attribute, the schema models it as a block (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
       "body": "job.group.service.connect.sidecar_service.proxy.transparent_proxy",
       "field": "exclude_uids",
       "kind": "type_mismatch",
@@ -272,48 +188,6 @@
       "kind": "extra_in_schema",
       "reason": "Schema-only block; Nomad v2.1.1 does not have this block.",
       "task": "SPEC-13"
-    },
-    {
-      "body": "job.group.service.connect.sidecar_service.proxy.upstreams",
-      "field": "config",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.service.connect.sidecar_task",
-      "field": "config",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.service.connect.sidecar_task",
-      "field": "env",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.service.connect.sidecar_task",
-      "field": "meta",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.task.artifact",
-      "field": "headers",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.task.artifact",
-      "field": "options",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
     },
     {
       "body": "job.group.task.constraint",
@@ -400,88 +274,11 @@
       "task": "SPEC-09"
     },
     {
-      "body": "job.group.task.secret",
-      "field": "env",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.task.secret",
-      "field": "labels",
-      "kind": "label_mismatch",
-      "reason": "Nomad struct has 1 label field(s), the schema models 0 label(s) (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.task.service",
-      "field": "tagged_addresses",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.task.service.connect.gateway.ingress.listener.service.request_headers",
-      "field": "add",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.task.service.connect.gateway.ingress.listener.service.request_headers",
-      "field": "set",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.task.service.connect.gateway.ingress.listener.service.response_headers",
-      "field": "add",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.task.service.connect.gateway.ingress.listener.service.response_headers",
-      "field": "set",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
       "body": "job.group.task.service.connect.gateway.ingress.tls.sds",
       "field": "cert_resource",
       "kind": "type_mismatch",
       "reason": "Nomad type string (string), schema type list of string (Nomad v2.1.1).",
       "task": "SPEC-13"
-    },
-    {
-      "body": "job.group.task.service.connect.gateway.proxy",
-      "field": "config",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.task.service.connect.gateway.proxy",
-      "field": "envoy_gateway_bind_addresses",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.task.service.connect.sidecar_service",
-      "field": "meta",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.task.service.connect.sidecar_service.proxy",
-      "field": "config",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
     },
     {
       "body": "job.group.task.service.connect.sidecar_service.proxy",
@@ -505,13 +302,6 @@
       "task": "SPEC-13"
     },
     {
-      "body": "job.group.task.service.connect.sidecar_service.proxy.expose.path",
-      "field": "listener_port",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as an attribute, the schema models it as a block (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
       "body": "job.group.task.service.connect.sidecar_service.proxy.transparent_proxy",
       "field": "exclude_uids",
       "kind": "type_mismatch",
@@ -524,34 +314,6 @@
       "kind": "extra_in_schema",
       "reason": "Schema-only block; Nomad v2.1.1 does not have this block.",
       "task": "SPEC-13"
-    },
-    {
-      "body": "job.group.task.service.connect.sidecar_service.proxy.upstreams",
-      "field": "config",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.task.service.connect.sidecar_task",
-      "field": "config",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.task.service.connect.sidecar_task",
-      "field": "env",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.group.task.service.connect.sidecar_task",
-      "field": "meta",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
     },
     {
       "body": "job.group.task.template",
@@ -575,32 +337,11 @@
       "task": "SPEC-08"
     },
     {
-      "body": "job.group.volume",
-      "field": "mount_options",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes `mount_options` as a block with fs_type and mount_flags.",
-      "task": "SPEC-10"
-    },
-    {
       "body": "job.periodic",
       "field": "cron",
       "kind": "deprecation_mismatch",
       "reason": "Nomad documents `cron` as deprecated in favor of `crons`; the api struct has no Deprecated comment.",
       "task": "SPEC-09"
-    },
-    {
-      "body": "job.secret",
-      "field": "env",
-      "kind": "shape_mismatch",
-      "reason": "Nomad decodes this field as a block, the schema models it as an attribute (Nomad v2.1.1).",
-      "task": "SPEC-10"
-    },
-    {
-      "body": "job.secret",
-      "field": "labels",
-      "kind": "label_mismatch",
-      "reason": "Nomad struct has 1 label field(s), the schema models 0 label(s) (Nomad v2.1.1).",
-      "task": "SPEC-10"
     },
     {
       "body": "job.vault",

@@ -52,6 +52,14 @@ var JobSchema = &schema.BodySchema{
 			},
 			IsOptional: true,
 		},
+		"meta": {
+			Description: lang.Markdown("Specifies a key-value map that annotates with user-defined metadata. Both the block form and the object assignment form are accepted."),
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.Map(cty.String)},
+				schema.AnyExpression{OfType: cty.Map(cty.String)},
+			},
+			IsOptional: true,
+		},
 		"priority": {
 			Description:  lang.Markdown("Specifies the job priority which is used to prioritize scheduling and access to resources. Must be between 1 and `job_max_priority` inclusively, with a larger value corresponding to a higher priority. If value 0 is provided this will fallback to `job_default_priority`. Priority only has an effect when job preemption is enabled. It does not have an effect on which of multiple pending jobs is run first."),
 			DefaultValue: schema.DefaultValue{Value: cty.NumberIntVal(50)},
@@ -149,8 +157,11 @@ var JobSchema = &schema.BodySchema{
 		},
 		// TODO: update docs
 		"secret": {
-			Description: lang.PlainText("secret docs"),
-			Body:        SecretSchema,
+			Description: lang.PlainText("Specifies a secret to expose to the task or group."),
+			Labels: []*schema.LabelSchema{
+				{Name: "name"},
+			},
+			Body: SecretSchema,
 		},
 	},
 	Description: lang.Markdown("The `job` block is the top-most configuration option in the job specification. A job is a declarative specification of tasks that Nomad should run. Jobs have one or more task groups, which are themselves collections of one or more tasks. Job names are unique per [region](https://nomad/docs/deploy/clusters/federate-regions) or [namespace](https://developer.hashicorp.com/nomad/docs/govern/namespaces)."),

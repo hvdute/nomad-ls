@@ -30,29 +30,6 @@ var ArtifactSchema = &schema.BodySchema{
 			},
 			IsOptional: true,
 		},
-		// TODO: change the default value type?
-		"options": {
-			Description: lang.Markdown("Specifies configuration parameters to fetch the artifact. The key-value pairs map directly to parameters appended to the supplied `source` URL. Please see the [`go-getter` documentation](https://github.com/hashicorp/go-getter) for a complete list of options and examples."),
-			DefaultValue: schema.DefaultValue{
-				Value: cty.MapValEmpty(cty.String),
-			},
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.Map(cty.String)},
-				schema.AnyExpression{OfType: cty.Map(cty.String)},
-			},
-			IsOptional: true,
-		},
-		"headers": {
-			Description: lang.Markdown("Specifies HTTP headers to set when fetching the artifact using `http` or `https` protocol. Please see the [`go-getter` headers documentation](https://github.com/hashicorp/go-getter#headers) for more information."),
-			DefaultValue: schema.DefaultValue{
-				Value: cty.MapValEmpty(cty.String),
-			},
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.Map(cty.String)},
-				schema.AnyExpression{OfType: cty.Map(cty.String)},
-			},
-			IsOptional: true,
-		},
 		"source": {
 			Description: lang.Markdown("Specifies the URL of the artifact to download. See [`go-getter`](https://github.com/hashicorp/go-getter) for details."),
 			DefaultValue: schema.DefaultValue{
@@ -85,6 +62,16 @@ var ArtifactSchema = &schema.BodySchema{
 				schema.AnyExpression{OfType: cty.Bool},
 			},
 			IsOptional: true,
+		},
+	},
+	Blocks: map[string]*schema.BlockSchema{
+		"options": {
+			Description: lang.Markdown("Specifies configuration parameters to fetch the artifact. The key-value pairs map directly to parameters appended to the supplied `source` URL. Please see the [`go-getter` documentation](https://github.com/hashicorp/go-getter) for a complete list of options and examples."),
+			Body:        mapBlockBody(cty.String),
+		},
+		"headers": {
+			Description: lang.Markdown("Specifies HTTP headers to set when fetching the artifact using `http` or `https` protocol. Please see the [`go-getter` headers documentation](https://github.com/hashicorp/go-getter#headers) for more information."),
+			Body:        mapBlockBody(cty.String),
 		},
 	},
 }

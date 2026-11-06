@@ -86,17 +86,31 @@ var VolumeSchema = &schema.BodySchema{
 			},
 			IsOptional: true,
 		},
-		// TODO: check if constraint is correct
-		// TODO: change mount_flags to cty.List?
+	},
+	Blocks: map[string]*schema.BlockSchema{
 		"mount_options": {
 			Description: lang.Markdown("Options for mounting CSI volumes that have the `file-system` [attachment mode](https://developer.hashicorp.com/nomad/commands/volume/register#attachment_mode). These options override the `mount_options` field from [volume registration](https://developer.hashicorp.com/nomad/commands/volume/register#mount_options). Consult the documentation for your storage provider and CSI plugin as to whether these options are required or necessary."),
-			DefaultValue: schema.DefaultValue{
-				Value: cty.MapVal(map[string]cty.Value{
-					"fs_type":     cty.StringVal("ext4"),
-					"mount_flags": cty.StringVal("[\"ro\", \"noatime\"]"),
-				}),
+			Body:        MountOptionsSchema,
+		},
+	},
+}
+
+var MountOptionsSchema = &schema.BodySchema{
+	Attributes: map[string]*schema.AttributeSchema{
+		"fs_type": {
+			Description: lang.Markdown("Specifies the filesystem type to mount the volume as, such as `ext4`."),
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.String},
+				schema.AnyExpression{OfType: cty.String},
 			},
-			Constraint: schema.LiteralType{Type: cty.Map(cty.String)},
+			IsOptional: true,
+		},
+		"mount_flags": {
+			Description: lang.Markdown("Specifies the flags to pass to the mount command, such as `ro` or `noatime`."),
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.List(cty.String)},
+				schema.AnyExpression{OfType: cty.List(cty.String)},
+			},
 			IsOptional: true,
 		},
 	},

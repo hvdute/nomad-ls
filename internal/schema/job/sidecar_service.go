@@ -17,14 +17,6 @@ var SidecarServiceSchema = &schema.BodySchema{
 			},
 			IsOptional: true,
 		},
-		"meta": {
-			Description: lang.Markdown("Specifies arbitrary KV metadata pairs."),
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.Map(cty.String)},
-				schema.AnyExpression{OfType: cty.Map(cty.String)},
-			},
-			IsOptional: true,
-		},
 		// TODO: docs don't have default value?
 		"port": {
 			Description:  lang.Markdown("Port label for sidecar service."),
@@ -45,6 +37,10 @@ var SidecarServiceSchema = &schema.BodySchema{
 		},
 	},
 	Blocks: map[string]*schema.BlockSchema{
+		"meta": {
+			Description: lang.Markdown("Specifies arbitrary KV metadata pairs."),
+			Body:        mapBlockBody(cty.String),
+		},
 		"proxy": {
 			Description: lang.Markdown("This is used to configure the sidecar proxy service."),
 			Body:        ProxySchema,
@@ -54,14 +50,6 @@ var SidecarServiceSchema = &schema.BodySchema{
 
 var ProxySchema = &schema.BodySchema{
 	Attributes: map[string]*schema.AttributeSchema{
-		"config": {
-			Description: lang.Markdown("Proxy configuration that is opaque to Nomad and passed directly to Consul. See [Consul service mesh documentation](https://developer.hashicorp.com/consul/docs/connect/proxies/envoy#dynamic-configuration) for details. Keys and values support [runtime variable interpolation](https://developer.hashicorp.com/nomad/docs/reference/runtime-variable-interpolation)."),
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.Map(cty.String)},
-				schema.AnyExpression{OfType: cty.Map(cty.String)},
-			},
-			IsOptional: true,
-		},
 		"meta": {
 			Description: lang.Markdown("Specifies arbitrary KV metadata pairs."),
 			Constraint: schema.OneOf{
@@ -99,6 +87,10 @@ var ProxySchema = &schema.BodySchema{
 		},
 	},
 	Blocks: map[string]*schema.BlockSchema{
+		"config": {
+			Description: lang.Markdown("Proxy configuration that is opaque to Nomad and passed directly to Consul. See [Consul service mesh documentation](https://developer.hashicorp.com/consul/docs/connect/proxies/envoy#dynamic-configuration) for details. Keys and values support [runtime variable interpolation](https://developer.hashicorp.com/nomad/docs/reference/runtime-variable-interpolation)."),
+			Body:        mapBlockBody(cty.DynamicPseudoType),
+		},
 		// TODO: this can also be set to `true` or the `ExposeSchema`
 		"expose": {
 			Description: lang.Markdown("Used to configure expose path configuration for Envoy. See Consul's [Expose Paths Configuration Reference](https://developer.hashicorp.com/consul/docs/connect/proxies/proxy-config-reference#expose-paths-configuration-reference) for more information."),
@@ -149,11 +141,13 @@ var PathSchema = &schema.BodySchema{
 			},
 			IsOptional: true,
 		},
-	},
-	Blocks: map[string]*schema.BlockSchema{
 		"listener_port": {
 			Description: lang.Markdown("The name of the port to use for the exposed listener. The port should be configured to [map inside](https://developer.hashicorp.com/nomad/docs/job-specification/network#to) the task's network namespace."),
-			Body:        PortSchema,
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.String},
+				schema.AnyExpression{OfType: cty.String},
+			},
+			IsOptional: true,
 		},
 	},
 }
@@ -230,14 +224,6 @@ var TransparentProxySchema = &schema.BodySchema{
 
 var UpstreamsSchema = &schema.BodySchema{
 	Attributes: map[string]*schema.AttributeSchema{
-		"config": {
-			Description: lang.Markdown("Upstream configuration that is opaque to Nomad and passed directly to Consul. See [Consul service mesh documentation](https://developer.hashicorp.com/consul/docs/connect/proxies/proxy-config-reference#expose-paths-configuration-reference) for details. Keys and values support [runtime variable interpolation](https://developer.hashicorp.com/nomad/docs/reference/runtime-variable-interpolation)."),
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.Map(cty.String)},
-				schema.AnyExpression{OfType: cty.Map(cty.String)},
-			},
-			IsOptional: true,
-		},
 		"destination_name": {
 			Description: lang.Markdown("Name of the upstream service."),
 			Constraint: schema.OneOf{
@@ -327,6 +313,10 @@ var UpstreamsSchema = &schema.BodySchema{
 		},
 	},
 	Blocks: map[string]*schema.BlockSchema{
+		"config": {
+			Description: lang.Markdown("Upstream configuration that is opaque to Nomad and passed directly to Consul. See [Consul service mesh documentation](https://developer.hashicorp.com/consul/docs/connect/proxies/proxy-config-reference#expose-paths-configuration-reference) for details. Keys and values support [runtime variable interpolation](https://developer.hashicorp.com/nomad/docs/reference/runtime-variable-interpolation)."),
+			Body:        mapBlockBody(cty.DynamicPseudoType),
+		},
 		"mesh_gateway": {
 			Description: lang.Markdown("Configures the mesh gateway behavior for connecting to this upstream."),
 			Body:        MeshGatewaySchema,

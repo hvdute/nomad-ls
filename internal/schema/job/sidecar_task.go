@@ -34,30 +34,6 @@ var SidecarTaskSchema = &schema.BodySchema{
 			},
 			IsOptional: true,
 		},
-		"config": {
-			Description: lang.Markdown("Configuration provided to the driver for initialization. Keys and values support [runtime variable interpolation](https://developer.hashicorp.com/nomad/docs/reference/runtime-variable-interpolation)."),
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.Map(cty.String)},
-				schema.AnyExpression{OfType: cty.Map(cty.String)},
-			},
-			IsOptional: true,
-		},
-		"env": {
-			Description: lang.Markdown("Map of environment variables used by the driver."),
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.Map(cty.String)},
-				schema.AnyExpression{OfType: cty.Map(cty.String)},
-			},
-			IsOptional: true,
-		},
-		"meta": {
-			Description: lang.Markdown("Arbitrary metadata associated with this task that's opaque to Nomad."),
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.Map(cty.String)},
-				schema.AnyExpression{OfType: cty.Map(cty.String)},
-			},
-			IsOptional: true,
-		},
 		"kill_timeout": {
 			Description:  lang.Markdown("Time between signalling a task that will be killed and killing it."),
 			DefaultValue: schema.DefaultValue{Value: cty.StringVal("5s")},
@@ -87,6 +63,18 @@ var SidecarTaskSchema = &schema.BodySchema{
 		},
 	},
 	Blocks: map[string]*schema.BlockSchema{
+		"config": {
+			Description: lang.Markdown("Configuration provided to the driver for initialization. Keys and values support [runtime variable interpolation](https://developer.hashicorp.com/nomad/docs/reference/runtime-variable-interpolation)."),
+			Body:        mapBlockBody(cty.DynamicPseudoType),
+		},
+		"env": {
+			Description: lang.Markdown("Map of environment variables used by the driver."),
+			Body:        mapBlockBody(cty.String),
+		},
+		"meta": {
+			Description: lang.Markdown("Arbitrary metadata associated with this task that's opaque to Nomad."),
+			Body:        mapBlockBody(cty.String),
+		},
 		// TODO: add docs in future
 		"identity": {
 			Description: lang.Markdown("identity docs"),

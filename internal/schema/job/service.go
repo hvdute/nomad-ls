@@ -89,14 +89,6 @@ var ServiceSchema = &schema.BodySchema{
 			},
 			IsOptional: true,
 		},
-		"tagged_addresses": {
-			Description: lang.Markdown("Specifies custom [tagged addresses](https://developer.hashicorp.com/consul/docs/discovery/services#tagged-addresses) to advertise in the Consul service registration. Only available where `provider = \"consul\"`."),
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.Map(cty.String)},
-				schema.AnyExpression{OfType: cty.Map(cty.String)},
-			},
-			IsOptional: true,
-		},
 		"address_mode": {
 			Description:  lang.Markdown("Specifies which address (host, alloc, alloc_ipv6 or driver-specific) this service should advertise. See [below for examples.](https://developer.hashicorp.com/nomad/docs/job-specification/service#using-driver-address-mode) Valid options are:\n\n- [`alloc`](https://developer.hashicorp.com/nomad/docs/job-specification/service#alloc-1) - For allocations which create a network namespace, this address mode uses the IP address inside the namespace. Can only be used with \"bridge\" and \"cni\" [networking modes](https://developer.hashicorp.com/nomad/docs/job-specification/network#mode). A numeric port may be specified for situations where no port mapping is necessary. This mode can only be set for services which are defined in a \"group\" block.\n- [`alloc_ipv6`](https://developer.hashicorp.com/nomad/docs/job-specification/service#alloc_ipv6-1) - Same as `alloc` but use the IPv6 address in case of dual-stack or IPv6-only.\n- [`auto`](https://developer.hashicorp.com/nomad/docs/job-specification/service#auto) - Allows the driver to determine whether the host or driver address should be used. Defaults to `host` and only implemented by Docker. If you use a Docker network plugin such as weave, Docker will automatically use its address.\n- [`driver`](https://developer.hashicorp.com/nomad/docs/job-specification/service#driver-1) - Use the IP specified by the driver, and the port specified in a port map. A numeric port may be specified since port maps aren't required by all network plugins. Useful for advertising SDN and overlay network addresses. Task will fail if driver network cannot be determined. Only implemented for Docker. This mode can only be set for services which are defined in a \"task\" block.\n- [`host`](https://developer.hashicorp.com/nomad/docs/job-specification/service#host-1) - Use the host IP and port."),
 			DefaultValue: schema.DefaultValue{Value: cty.StringVal("auto")},
@@ -135,6 +127,10 @@ var ServiceSchema = &schema.BodySchema{
 		"check": {
 			Description: lang.PlainText("Specifies a health check associated with the service. This can be specified multiple times to define multiple checks for the service. At this time, a check using the Nomad provider supports `tcp` and `http` checks. The Consul integration supports the `grpc`, `http`, `script`1, and `tcp` checks."),
 			Body:        CheckSchema,
+		},
+		"tagged_addresses": {
+			Description: lang.Markdown("Specifies custom [tagged addresses](https://developer.hashicorp.com/consul/docs/discovery/services#tagged-addresses) to advertise in the Consul service registration. Only available where `provider = \"consul\"`."),
+			Body:        mapBlockBody(cty.String),
 		},
 		"check_restart": {
 			Description: lang.Markdown("Sets a default `check_restart` policy for every check in this service. Each check inherits these values unless the check defines its own `check_restart` block.\n\nThis is an undocumented API field: it is accepted by Nomad but is not described in the job specification documentation. See the [`check_restart`](https://developer.hashicorp.com/nomad/docs/job-specification/check_restart) block documentation for the body."),

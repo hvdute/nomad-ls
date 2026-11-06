@@ -26,16 +26,12 @@ var SecretSchema = &schema.BodySchema{
 			},
 			IsOptional: true,
 		},
-		"env": {
-			Description: lang.Markdown("Specifies any environment variables to pass to a custom plugin provider. Only available for custom providers."),
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.Map(cty.String)},
-				schema.AnyExpression{OfType: cty.Map(cty.String)},
-			},
-			IsOptional: true,
-		},
 	},
 	Blocks: map[string]*schema.BlockSchema{
+		"env": {
+			Description: lang.Markdown("Specifies any environment variables to pass to a custom plugin provider. Only available for custom providers."),
+			Body:        mapBlockBody(cty.String),
+		},
 		"config": {
 			Description: lang.Markdown("Specifies any custom attributes used by built-in providers order to fetch the secret. Only available for built-in `vault` and `nomad` providers."),
 		},

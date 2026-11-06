@@ -47,15 +47,6 @@ var GatewayProxySchema = &schema.BodySchema{
 			},
 			IsOptional: true,
 		},
-		// TODO: fix constraints and add example
-		"envoy_gateway_bind_addresses": {
-			Description: lang.Markdown("A map of additional addresses to be bound. The keys to this map are the same of the listeners to be created and the values are a map with two keys - address and port, that combined make the address to bind the listener to. These are bound in addition to the default address. If `bridge` networking is in use, this map is automatically populated with additional listeners enabling the Envoy proxy to work from inside the network namespace."),
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.Map(cty.String)},
-				schema.AnyExpression{OfType: cty.Map(cty.String)},
-			},
-			IsOptional: true,
-		},
 		"envoy_gateway_no_default_bind": {
 			Description:  lang.Markdown("Prevents binding to the default address of the gateway service. This should be used with one of the other options to configure the gateway's bind addresses. If `bridge` networking is in use, this value will default to `true` since the Envoy proxy does not need to bind to the service address from inside the network namespace."),
 			DefaultValue: schema.DefaultValue{Value: cty.BoolVal(false)},
@@ -73,14 +64,18 @@ var GatewayProxySchema = &schema.BodySchema{
 			},
 			IsOptional: true,
 		},
-		// TODO: fix constraints
+	},
+	Blocks: map[string]*schema.BlockSchema{
+		"envoy_gateway_bind_addresses": {
+			Description: lang.Markdown("A map of additional addresses to be bound. The block label is the name of the listener to be created and the block body contains the `address` and `port` that make up the address to bind the listener to. These are bound in addition to the default address. If `bridge` networking is in use, this map is automatically populated with additional listeners enabling the Envoy proxy to work from inside the network namespace."),
+			Labels: []*schema.LabelSchema{
+				{Name: "name"},
+			},
+			Body: AddressSchema,
+		},
 		"config": {
 			Description: lang.Markdown("Escape hatch for [Advanced Configuration](https://developer.hashicorp.com/consul/docs/connect/proxies/envoy#advanced-configuration) of Envoy. Keys and values support [runtime variable interpolation](https://developer.hashicorp.com/nomad/docs/reference/runtime-variable-interpolation)."),
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.List(cty.String)},
-				schema.AnyExpression{OfType: cty.List(cty.String)},
-			},
-			IsOptional: true,
+			Body:        mapBlockBody(cty.DynamicPseudoType),
 		},
 	},
 }
@@ -275,22 +270,6 @@ var ListenerServiceSchema = &schema.BodySchema{
 
 var HeaderModifierSchema = &schema.BodySchema{
 	Attributes: map[string]*schema.AttributeSchema{
-		"add": {
-			Description: lang.Markdown("A set of key-value pairs to add to the headers, where header names are keys and header values are the values. Header names are not case-sensitive. If header values with the same name already exist, the value is appended and Consul applies both headers."),
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.Map(cty.String)},
-				schema.AnyExpression{OfType: cty.Map(cty.String)},
-			},
-			IsOptional: true,
-		},
-		"set": {
-			Description: lang.Markdown("A set of key-value pairs to add to the response header or to replace existing header values with. Use header names as the keys. Header names are not case-sensitive. If header values with the same names already exist, Consul replaces the header values."),
-			Constraint: schema.OneOf{
-				schema.LiteralType{Type: cty.Map(cty.String)},
-				schema.AnyExpression{OfType: cty.Map(cty.String)},
-			},
-			IsOptional: true,
-		},
 		"remove": {
 			Description: lang.Markdown("Defines a list of headers to remove. Consul removes only headers containing exact matches. Header names are not case-sensitive."),
 			Constraint: schema.OneOf{
@@ -298,6 +277,16 @@ var HeaderModifierSchema = &schema.BodySchema{
 				schema.AnyExpression{OfType: cty.List(cty.String)},
 			},
 			IsOptional: true,
+		},
+	},
+	Blocks: map[string]*schema.BlockSchema{
+		"add": {
+			Description: lang.Markdown("A set of key-value pairs to add to the headers, where header names are keys and header values are the values. Header names are not case-sensitive. If header values with the same name already exist, the value is appended and Consul applies both headers."),
+			Body:        mapBlockBody(cty.String),
+		},
+		"set": {
+			Description: lang.Markdown("A set of key-value pairs to add to the response header or to replace existing header values with. Use header names as the keys. Header names are not case-sensitive. If header values with the same names already exist, Consul replaces the header values."),
+			Body:        mapBlockBody(cty.String),
 		},
 	},
 }

@@ -23,6 +23,22 @@ var TaskSchema = &schema.BodySchema{
 			IsRequired: true,
 			IsDepKey:   true,
 		},
+		"env": {
+			Description: lang.Markdown("Specifies a key-value map of environment variables to populate the task's environment before starting. Both the block form and the object assignment form are accepted."),
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.Map(cty.String)},
+				schema.AnyExpression{OfType: cty.Map(cty.String)},
+			},
+			IsOptional: true,
+		},
+		"meta": {
+			Description: lang.Markdown("Specifies a key-value map that annotates the task with user-defined metadata. Both the block form and the object assignment form are accepted."),
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.Map(cty.String)},
+				schema.AnyExpression{OfType: cty.Map(cty.String)},
+			},
+			IsOptional: true,
+		},
 		"kill_timeout": {
 			Description: lang.Markdown("Specifies the duration to wait for an application to gracefully quit before force-killing. Nomad first sends a [`kill_signal`](https://developer.hashicorp.com/nomad/docs/job-specification/task#kill_signal). If the task does not exit before the configured timeout, `SIGKILL` is sent to the task. Note that the value set here is capped at the value set for [`max_kill_timeout`](https://developer.hashicorp.com/nomad/docs/configuration/client#max_kill_timeout) on the agent running the task, which has a default value of 30 seconds."),
 			DefaultValue: schema.DefaultValue{
@@ -102,7 +118,7 @@ var TaskSchema = &schema.BodySchema{
 					Name: "name",
 				},
 			},
-			Body:        ActionSchema,
+			Body: ActionSchema,
 		},
 		"artifact": {
 			Description: lang.PlainText("Defines an artifact to download before running the task. This may be specified multiple times to download multiple artifacts."),
@@ -168,8 +184,11 @@ var TaskSchema = &schema.BodySchema{
 		},
 		// TODO: add docs
 		"secret": {
-			Description: lang.PlainText("secret docs"),
-			Body:        SecretSchema,
+			Description: lang.PlainText("Specifies a secret to expose to the task or group."),
+			Labels: []*schema.LabelSchema{
+				{Name: "name"},
+			},
+			Body: SecretSchema,
 		},
 		"schedule": {
 			Body: ScheduleSchema,
