@@ -12,7 +12,6 @@ import (
 	"github.com/hashicorp/hcl-lang/decoder"
 	"github.com/hashicorp/hcl-lang/lang"
 	"github.com/hashicorp/hcl/v2"
-	"github.com/hashicorp/hcl/v2/hclwrite"
 	"go.lsp.dev/protocol"
 
 	"github.com/loczek/nomad-ls/internal/hcl2lsp"
@@ -405,14 +404,14 @@ func (s *Service) HandleTextDocumentFormatting(ctx context.Context, params *prot
 		return nil, err
 	}
 
-	hclFile := file.HCL()
-	outBytes := hclwrite.Format(hclFile.Bytes)
+	src := file.Content()
+	outBytes := formatSource(src, params.Options)
 
 	var edits []protocol.TextEdit
 
-	if !bytes.Equal(hclFile.Bytes, outBytes) {
+	if !bytes.Equal(src, outBytes) {
 		startPos := protocol.Position{Line: 0, Character: 0}
-		endPos := hcl2lsp.EndPosition(hclFile.Bytes)
+		endPos := hcl2lsp.EndPosition(src)
 
 		edits = append(edits, protocol.TextEdit{
 			Range: protocol.Range{

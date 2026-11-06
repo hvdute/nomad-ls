@@ -273,6 +273,22 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 		}
 
 		return s.HandleTextDocumentFoldingRange(ctx, &params)
+	case protocol.MethodTextDocumentRangeFormatting:
+		params := protocol.DocumentRangeFormattingParams{}
+		err := json.Unmarshal(req.Params(), &params)
+		if err != nil {
+			return nil, err
+		}
+
+		return s.HandleTextDocumentRangeFormatting(ctx, &params)
+	case protocol.MethodTextDocumentOnTypeFormatting:
+		params := protocol.DocumentOnTypeFormattingParams{}
+		err := json.Unmarshal(req.Params(), &params)
+		if err != nil {
+			return nil, err
+		}
+
+		return s.HandleTextDocumentOnTypeFormatting(ctx, &params)
 	case protocol.MethodTextDocumentFormatting:
 		params := protocol.DocumentFormattingParams{}
 

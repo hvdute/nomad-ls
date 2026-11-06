@@ -228,12 +228,17 @@ func (s *Service) serverCapabilities() ServerCapabilities {
 			TriggerCharacters:   []string{"(", ","},
 			RetriggerCharacters: []string{")"},
 		},
-		DefinitionProvider:         true,
-		RenameProvider:             &protocol.RenameOptions{PrepareProvider: true},
-		ReferencesProvider:         true,
-		DocumentSymbolProvider:     true,
-		FoldingRangeProvider:       true,
-		DocumentFormattingProvider: &protocol.DocumentFormattingOptions{},
+		DefinitionProvider:              true,
+		RenameProvider:                  &protocol.RenameOptions{PrepareProvider: true},
+		ReferencesProvider:              true,
+		DocumentSymbolProvider:          true,
+		FoldingRangeProvider:            true,
+		DocumentFormattingProvider:      &protocol.DocumentFormattingOptions{},
+		DocumentRangeFormattingProvider: &protocol.DocumentRangeFormattingOptions{},
+		DocumentOnTypeFormattingProvider: &protocol.DocumentOnTypeFormattingOptions{
+			FirstTriggerCharacter: "}",
+			MoreTriggerCharacter:  []string{"\n"},
+		},
 	}
 
 	if client.codeActionLiterals {
