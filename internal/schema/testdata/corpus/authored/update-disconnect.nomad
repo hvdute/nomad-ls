@@ -20,9 +20,8 @@ job "update" {
 
   group "g" {
     disconnect {
-      lost_after          = "5m"
-      replace             = true
-      stop_on_client_after = "10m"
+      lost_after = "5m"
+      replace    = true
     }
 
     restart {

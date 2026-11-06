@@ -119,7 +119,9 @@ func renderChain(chain []blockStep, extra string, depth int) string {
 		return renderBlock(step, extra, depth)
 	}
 
-	content := renderBody(step.body, depth+1) + renderChain(chain[1:], extra, depth+1)
+	// The required blocks of this body already include the block rendered by
+	// the rest of the chain, so skip it here to avoid a duplicate.
+	content := renderBodyExcept(step.body, depth+1, chain[1].name) + renderChain(chain[1:], extra, depth+1)
 
 	return renderBlock(step, content, depth)
 }
@@ -136,6 +138,12 @@ func renderBlock(step blockStep, content string, depth int) string {
 }
 
 func renderBody(body *schema.BodySchema, depth int) string {
+	return renderBodyExcept(body, depth, "")
+}
+
+// renderBodyExcept renders the required content of a body, skipping the named
+// block because the caller renders it separately.
+func renderBodyExcept(body *schema.BodySchema, depth int, skipBlock string) string {
 	var out strings.Builder
 
 	names := make([]string, 0, len(body.Attributes))
@@ -160,10 +168,21 @@ func renderBody(body *schema.BodySchema, depth int) string {
 
 	for _, name := range blockNames {
 		block := body.Blocks[name]
+		if name == skipBlock {
+			continue
+		}
 		if block.MinItems == 0 || block.Body == nil || depth > 10 {
 			continue
 		}
 		out.WriteString(renderBlock(blockStep{name: name, block: block}, renderBody(block.Body, depth+1), depth))
+	}
+
+	// Some bodies need an optional attribute to satisfy cross-field rules.
+	switch body {
+	case job.CheckSchema:
+		out.WriteString(indent(depth) + `port = "http"` + "\n")
+	case job.TemplateSchema:
+		out.WriteString(indent(depth) + `source = "example.tpl"` + "\n")
 	}
 
 	return out.String()

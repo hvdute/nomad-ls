@@ -7,8 +7,10 @@ func TestMapTypedBlocks(t *testing.T) {
 job "example" {
   group "example" {
     volume "data" {
-      type   = "csi"
-      source = "example-volume"
+      type            = "csi"
+      source          = "example-volume"
+      access_mode     = "single-node-writer"
+      attachment_mode = "file-system"
 
       mount_options {
         fs_type     = "ext4"

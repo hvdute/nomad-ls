@@ -10,7 +10,6 @@ job "resources" {
 
       resources {
         cpu        = 500
-        cores      = 2
         memory     = 256
         memory_max = 512
         secrets    = 64
