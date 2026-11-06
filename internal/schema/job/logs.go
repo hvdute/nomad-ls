@@ -30,8 +30,20 @@ var LogsSchema = &schema.BodySchema{
 			},
 			IsOptional: true,
 		},
+		"enabled": {
+			Description: lang.Markdown("**Deprecated:** use `disabled` instead, which has the opposite meaning.\n\nSpecifies that log collection should be enabled for this task. If set to `false`, the task driver will attach stdout/stderr of the task to `/dev/null` (or `NUL` on Windows). You should only disable log collection if your application has some other way of emitting logs, such as writing to a remote syslog server. Note that the `nomad alloc logs` command and related APIs will return errors (404 \"not found\") if logging is disabled."),
+			DefaultValue: schema.DefaultValue{
+				Value: cty.BoolVal(true),
+			},
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.Bool},
+				schema.AnyExpression{OfType: cty.Bool},
+			},
+			IsOptional:   true,
+			IsDeprecated: true,
+		},
 		"disabled": {
-			Description: lang.Markdown("Specifies that log collection should be enabled for this task. If set to `true`, the task driver will attach stdout/stderr of the task to `/dev/null` (or `NUL` on Windows). You should only disable log collection if your application has some other way of emitting logs, such as writing to a remote syslog server. Note that the `nomad alloc logs` command and related APIs will return errors (404 \"not found\") if logging is disabled."),
+			Description: lang.Markdown("Specifies that log collection should be disabled for this task. If set to `true`, the task driver will attach stdout/stderr of the task to `/dev/null` (or `NUL` on Windows). You should only disable log collection if your application has some other way of emitting logs, such as writing to a remote syslog server. Note that the `nomad alloc logs` command and related APIs will return errors (404 \"not found\") if logging is disabled."),
 			DefaultValue: schema.DefaultValue{
 				Value: cty.BoolVal(false),
 			},

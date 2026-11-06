@@ -437,8 +437,8 @@
     {
       "body": "job.group.task.logs",
       "field": "enabled",
-      "kind": "missing_in_schema",
-      "reason": "Nomad LogConfig has a deprecated `enabled` attribute alongside `disabled`.",
+      "kind": "deprecation_mismatch",
+      "reason": "Nomad documents `enabled` as deprecated in favor of `disabled`; the api struct uses a COMPAT comment instead of a Deprecated comment.",
       "task": "SPEC-07"
     },
     {
@@ -643,13 +643,6 @@
       "kind": "deprecation_mismatch",
       "reason": "Nomad does not deprecate `vault_grace`.",
       "task": "SPEC-08"
-    },
-    {
-      "body": "job.group.task.template.change_script",
-      "field": "run_on_first_render",
-      "kind": "missing_in_schema",
-      "reason": "Nomad v2.1.1 defines this attribute; the schema does not model it.",
-      "task": "SPEC-07"
     },
     {
       "body": "job.group.volume",

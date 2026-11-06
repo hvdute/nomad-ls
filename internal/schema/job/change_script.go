@@ -32,6 +32,15 @@ var ChangeScriptSchema = &schema.BodySchema{
 			},
 			IsOptional: true,
 		},
+		"run_on_first_render": {
+			Description:  lang.Markdown("Specifies whether the script should run when the template is rendered for the first time. Defaults to `false`.\n\nThis is an undocumented API field: it is accepted by Nomad but is not described in the job specification documentation."),
+			DefaultValue: schema.DefaultValue{Value: cty.BoolVal(false)},
+			Constraint: schema.OneOf{
+				schema.LiteralType{Type: cty.Bool},
+				schema.AnyExpression{OfType: cty.Bool},
+			},
+			IsOptional: true,
+		},
 		"fail_on_error": {
 			Description:  lang.Markdown("If `true`, Nomad will kill the task if the script execution fails. If `false`, script failure will be logged but the task will continue uninterrupted."),
 			DefaultValue: schema.DefaultValue{Value: cty.BoolVal(false)},
