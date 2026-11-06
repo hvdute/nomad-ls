@@ -95,6 +95,14 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 		}
 
 		return s.HandleTextDocumentSignatureHelp(ctx, &params)
+	case protocol.MethodCompletionItemResolve:
+		params := protocol.CompletionItem{}
+		err := json.Unmarshal(req.Params(), &params)
+		if err != nil {
+			return nil, err
+		}
+
+		return s.HandleCompletionItemResolve(ctx, &params)
 	case protocol.MethodTextDocumentCompletion:
 		params := protocol.CompletionParams{}
 		err := json.Unmarshal(req.Params(), &params)

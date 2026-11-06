@@ -3,6 +3,7 @@ package lsp
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"log/slog"
 	"runtime/debug"
@@ -138,12 +139,117 @@ func (s *Service) HandleTextDocumentCompletion(ctx context.Context, params *prot
 		return nil, err
 	}
 
-	completions := hcl2lsp.Completions(cands)
+	s.mu.RLock()
+	snippetSupport := s.client.snippetSupport
+	s.mu.RUnlock()
+
+	completions := hcl2lsp.CompletionsWithSource(cands, snippetSupport, hclFile.Bytes)
+
+	// Keep the resolve hook and the document path on the item so that a
+	// completionItem/resolve request can enrich the item later.
+	for i, candidate := range cands.List {
+		if candidate.ResolveHook == nil {
+			continue
+		}
+		completions[i].Data = CompletionResolveData{
+			ResolveHook: candidate.ResolveHook,
+			Path:        fileName,
+		}
+	}
 
 	return &protocol.CompletionList{
 		IsIncomplete: hcl2lsp.IsIncomplete(cands),
 		Items:        completions,
 	}, nil
+}
+
+// CompletionResolveData is stored on a completion item and sent back by the
+// client on completionItem/resolve.
+type CompletionResolveData struct {
+	ResolveHook *lang.ResolveHook `json:"resolveHook,omitempty"`
+	Path        string            `json:"path,omitempty"`
+}
+
+func (s *Service) HandleCompletionItemResolve(ctx context.Context, item *protocol.CompletionItem) (*protocol.CompletionItem, error) {
+	data, ok := resolveData(item.Data)
+	if !ok || data.ResolveHook == nil {
+		return item, nil
+	}
+
+	dec := decoder.NewDecoder(&s.store)
+	dec.SetContext(decoder.NewDecoderContext())
+
+	resolved, err := dec.ResolveCandidate(ctx, decoder.UnresolvedCandidate{ResolveHook: data.ResolveHook})
+	if err != nil {
+		return nil, err
+	}
+	if resolved == nil {
+		return item, nil
+	}
+
+	if resolved.Description.Value != "" {
+		item.Documentation = protocol.MarkupContent{
+			Kind:  protocol.Markdown,
+			Value: resolved.Description.Value,
+		}
+	}
+	if resolved.Detail != "" {
+		item.Detail = resolved.Detail
+	}
+
+	src := s.documentSource(data.Path)
+	for _, edit := range resolved.AdditionalTextEdits {
+		item.AdditionalTextEdits = append(item.AdditionalTextEdits, protocol.TextEdit{
+			Range:   hcl2lsp.RangeFromHCL(edit.Range, src),
+			NewText: additionalCompletionText(edit, item.InsertTextFormat == protocol.InsertTextFormatSnippet),
+		})
+	}
+
+	return item, nil
+}
+
+// resolveData decodes the data field of a completion item. The client sends
+// the value back as generic JSON, so it cannot be type asserted directly.
+func resolveData(value any) (CompletionResolveData, bool) {
+	if data, ok := value.(CompletionResolveData); ok {
+		return data, true
+	}
+
+	raw, err := json.Marshal(value)
+	if err != nil {
+		return CompletionResolveData{}, false
+	}
+
+	data := CompletionResolveData{}
+	if err := json.Unmarshal(raw, &data); err != nil {
+		return CompletionResolveData{}, false
+	}
+
+	return data, true
+}
+
+func (s *Service) documentSource(fileName string) []byte {
+	if fileName == "" {
+		return nil
+	}
+
+	file, err := s.store.GetFile(fileName)
+	if err != nil {
+		return nil
+	}
+
+	return file.Content()
+}
+
+func additionalCompletionText(edit lang.TextEdit, snippetSupport bool) string {
+	if snippetSupport && edit.Snippet != "" {
+		return edit.Snippet
+	}
+	if edit.NewText != "" {
+		return edit.NewText
+	}
+
+	return edit.Snippet
 }
 
 func (s *Service) HandleTextDocumentDidOpen(ctx context.Context, params *protocol.DidOpenTextDocumentParams) (*[]protocol.Diagnostic, error) {

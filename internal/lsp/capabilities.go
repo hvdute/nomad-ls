@@ -168,8 +168,11 @@ func (s *Service) serverCapabilities() ServerCapabilities {
 			OpenClose: true,
 			Save:      &protocol.SaveOptions{},
 		},
-		CompletionProvider: &protocol.CompletionOptions{},
-		HoverProvider:      &protocol.HoverOptions{},
+		CompletionProvider: &protocol.CompletionOptions{
+			ResolveProvider:   true,
+			TriggerCharacters: []string{"=", ".", "\"", "{", "(", ","},
+		},
+		HoverProvider: &protocol.HoverOptions{},
 		SignatureHelpProvider: &protocol.SignatureHelpOptions{
 			TriggerCharacters:   []string{"(", ","},
 			RetriggerCharacters: []string{")"},

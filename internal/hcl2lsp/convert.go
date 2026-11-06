@@ -30,21 +30,9 @@ func CompletionsWithSource(cands lang.Candidates, snippetSupport bool, src []byt
 	completions := make([]protocol.CompletionItem, 0, len(cands.List))
 
 	for _, v := range cands.List {
-		newKind := v.Kind
-		newLabel := v.Label
-
-		switch v.Kind {
-		case 14:
-			newKind = 2 // constant to function
-		case 1:
-			newKind = 6 // text to variable
-		case 2:
-			newKind = 14 // method to keyword
-		}
-
 		item := protocol.CompletionItem{
-			Label:            newLabel,
-			Kind:             protocol.CompletionItemKind(newKind),
+			Label:            v.Label,
+			Kind:             completionItemKind(v.Kind),
 			Detail:           v.Detail,
 			Deprecated:       v.IsDeprecated,
 			InsertTextFormat: protocol.InsertTextFormatPlainText,
@@ -99,6 +87,36 @@ func CompletionsWithSource(cands lang.Candidates, snippetSupport bool, src []byt
 // typing more characters.
 func IsIncomplete(cands lang.Candidates) bool {
 	return !cands.IsComplete
+}
+
+// completionItemKind maps an hcl-lang candidate kind onto the LSP completion
+// item kind that best describes it.
+func completionItemKind(kind lang.CandidateKind) protocol.CompletionItemKind {
+	switch kind {
+	case lang.AttributeCandidateKind:
+		return protocol.CompletionItemKindProperty
+	case lang.BlockCandidateKind:
+		return protocol.CompletionItemKindClass
+	case lang.LabelCandidateKind:
+		return protocol.CompletionItemKindValue
+	case lang.BoolCandidateKind,
+		lang.NumberCandidateKind,
+		lang.StringCandidateKind,
+		lang.ListCandidateKind,
+		lang.MapCandidateKind,
+		lang.ObjectCandidateKind,
+		lang.SetCandidateKind,
+		lang.TupleCandidateKind:
+		return protocol.CompletionItemKindValue
+	case lang.KeywordCandidateKind:
+		return protocol.CompletionItemKindKeyword
+	case lang.ReferenceCandidateKind:
+		return protocol.CompletionItemKindReference
+	case lang.FunctionCandidateKind:
+		return protocol.CompletionItemKindFunction
+	default:
+		return protocol.CompletionItemKindText
+	}
 }
 
 func hasTextEdit(edit lang.TextEdit) bool {

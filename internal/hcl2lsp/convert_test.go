@@ -263,3 +263,73 @@ func TestDiagnosticsNoTagForCurrentConfiguration(t *testing.T) {
 		t.Fatalf("tags = %v, want none", got[0].Tags)
 	}
 }
+
+func TestCompletionItemKind(t *testing.T) {
+	tests := []struct {
+		kind lang.CandidateKind
+		want protocol.CompletionItemKind
+	}{
+		{lang.NilCandidateKind, protocol.CompletionItemKindText},
+		{lang.AttributeCandidateKind, protocol.CompletionItemKindProperty},
+		{lang.BlockCandidateKind, protocol.CompletionItemKindClass},
+		{lang.LabelCandidateKind, protocol.CompletionItemKindValue},
+		{lang.BoolCandidateKind, protocol.CompletionItemKindValue},
+		{lang.KeywordCandidateKind, protocol.CompletionItemKindKeyword},
+		{lang.ListCandidateKind, protocol.CompletionItemKindValue},
+		{lang.MapCandidateKind, protocol.CompletionItemKindValue},
+		{lang.NumberCandidateKind, protocol.CompletionItemKindValue},
+		{lang.ObjectCandidateKind, protocol.CompletionItemKindValue},
+		{lang.SetCandidateKind, protocol.CompletionItemKindValue},
+		{lang.StringCandidateKind, protocol.CompletionItemKindValue},
+		{lang.TupleCandidateKind, protocol.CompletionItemKindValue},
+		{lang.ReferenceCandidateKind, protocol.CompletionItemKindReference},
+		{lang.FunctionCandidateKind, protocol.CompletionItemKindFunction},
+	}
+
+	for _, tt := range tests {
+		if got := completionItemKind(tt.kind); got != tt.want {
+			t.Errorf("completionItemKind(%d) = %v, want %v", tt.kind, got, tt.want)
+		}
+	}
+}
+
+func TestCompletionsMapCandidateKinds(t *testing.T) {
+	cands := lang.CompleteCandidates([]lang.Candidate{
+		{Label: "datacenters", Kind: lang.AttributeCandidateKind},
+		{Label: "group", Kind: lang.BlockCandidateKind},
+	})
+
+	items := Completions(cands)
+	if len(items) != 2 {
+		t.Fatalf("got %d items, want 2", len(items))
+	}
+	if items[0].Kind != protocol.CompletionItemKindProperty {
+		t.Errorf("attribute kind = %v, want property", items[0].Kind)
+	}
+	if items[1].Kind != protocol.CompletionItemKindClass {
+		t.Errorf("block kind = %v, want class", items[1].Kind)
+	}
+}
+
+func TestCompletionsIncludeAdditionalTextEdits(t *testing.T) {
+	cands := lang.CompleteCandidates([]lang.Candidate{{
+		Label: "task",
+		TextEdit: lang.TextEdit{
+			Range:   hcl.Range{Start: hcl.Pos{Line: 1, Column: 1}, End: hcl.Pos{Line: 1, Column: 5}},
+			NewText: "task",
+		},
+		AdditionalTextEdits: []lang.TextEdit{{
+			Range:   hcl.Range{Start: hcl.Pos{Line: 0, Column: 1}, End: hcl.Pos{Line: 0, Column: 1}},
+			NewText: "driver = \"docker\"\n",
+			Snippet: "driver = \"${1:docker}\"\n",
+		}},
+	}})
+
+	items := CompletionsWithSnippetSupport(cands, false)
+	if len(items) != 1 || len(items[0].AdditionalTextEdits) != 1 {
+		t.Fatalf("additional text edits were not converted: %+v", items)
+	}
+	if got := items[0].AdditionalTextEdits[0].NewText; got != "driver = \"docker\"\n" {
+		t.Errorf("additional edit text = %q, want plain text", got)
+	}
+}
