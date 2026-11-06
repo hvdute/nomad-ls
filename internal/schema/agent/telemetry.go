@@ -86,6 +86,12 @@ var TelemetrySchema = &schema.BodySchema{
 			Constraint:   schema.LiteralType{Type: cty.Bool},
 			IsOptional:   true,
 		},
+		"disable_rpc_rate_metrics_labels": {
+			Description:  lang.Markdown("Drops the label that identifies the requester when publishing RPC rate metrics on the server. This lowers metrics cardinality in environments where request rate is controlled but the number of requesters is high."),
+			DefaultValue: schema.DefaultValue{Value: cty.BoolVal(false)},
+			Constraint:   schema.LiteralType{Type: cty.Bool},
+			IsOptional:   true,
+		},
 		"disable_allocation_hook_metrics": {
 			Description:  lang.Markdown("Specifies if the Nomad client should publish metrics related to allocation and task hooks."),
 			DefaultValue: schema.DefaultValue{Value: cty.BoolVal(false)},

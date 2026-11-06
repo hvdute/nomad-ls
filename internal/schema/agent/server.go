@@ -277,6 +277,31 @@ var ServerSchema = &schema.BodySchema{
 			Constraint:   schema.LiteralType{Type: cty.String},
 			IsOptional:   true,
 		},
+		"protocol_version": {
+			Description:  lang.Markdown("**Deprecated:** this attribute has never been used and Nomad emits a warning if it is nonzero. Do not set it."),
+			DefaultValue: schema.DefaultValue{Value: cty.NumberIntVal(0)},
+			Constraint:   schema.LiteralType{Type: cty.Number},
+			IsOptional:   true,
+			IsDeprecated: true,
+		},
+		"plan_apply_pipeline": {
+			Description:  lang.Markdown("Specifies the maximum number of outstanding plans that may wait on a Raft apply. The default is `1`."),
+			DefaultValue: schema.DefaultValue{Value: cty.NumberIntVal(1)},
+			Constraint:   schema.LiteralType{Type: cty.Number},
+			IsOptional:   true,
+		},
+		"deploy_query_rate_limit": {
+			Description:  lang.Markdown("Specifies the rate limit in queries per second that the `DeploymentWatcher` uses to throttle simultaneous deployment queries."),
+			DefaultValue: schema.DefaultValue{Value: cty.NumberIntVal(0)},
+			Constraint:   schema.LiteralType{Type: cty.Number},
+			IsOptional:   true,
+		},
+		"log_file": {
+			Description:  lang.Markdown("Specifies the path of the file that the server writes its logs to."),
+			DefaultValue: schema.DefaultValue{Value: cty.StringVal("")},
+			Constraint:   schema.LiteralType{Type: cty.String},
+			IsOptional:   true,
+		},
 	},
 	Blocks: map[string]*schema.BlockSchema{
 		"client_introduction": {

@@ -33,6 +33,18 @@ var RootSchema = &schema.BodySchema{
 			Constraint:   schema.LiteralType{Type: cty.Bool},
 			IsOptional:   true,
 		},
+		"http_disable_http2": {
+			Description:  lang.Markdown("Specifies if the HTTP server should disable support for the HTTP/2 protocol. Nomad serves the HTTP API and web UI over HTTP/2 by default when TLS is enabled."),
+			DefaultValue: schema.DefaultValue{Value: cty.BoolVal(false)},
+			Constraint:   schema.LiteralType{Type: cty.Bool},
+			IsOptional:   true,
+		},
+		"http_disable_websocket_origin_check": {
+			Description:  lang.Markdown("Specifies if the HTTP server should skip the origin check when upgrading an HTTP connection to a WebSocket. Disabling the check is useful for debugging and development, but it is not recommended in production."),
+			DefaultValue: schema.DefaultValue{Value: cty.BoolVal(false)},
+			Constraint:   schema.LiteralType{Type: cty.Bool},
+			IsOptional:   true,
+		},
 		"disable_update_check": {
 			Description:  lang.Markdown("Specifies if Nomad should not check for updates and security bulletins. This defaults to `true` in Nomad Enterprise."),
 			DefaultValue: schema.DefaultValue{Value: cty.BoolVal(false)},

@@ -50,6 +50,12 @@ var ClientSchema = &schema.BodySchema{
 			Constraint:   schema.LiteralType{Type: cty.String},
 			IsOptional:   true,
 		},
+		"network_speed": {
+			Description:  lang.Markdown("Specifies an override for the network link speed. This value is used by the scheduler to compute the network resources available on the client. If unset, Nomad uses the speed reported by the host's network interface."),
+			DefaultValue: schema.DefaultValue{Value: cty.NumberIntVal(0)},
+			Constraint:   schema.LiteralType{Type: cty.Number},
+			IsOptional:   true,
+		},
 		"cpu_disable_dmidecode": {
 			Description:  lang.Markdown("Specifies the client should not use dmidecode as a method of cpu detection. Nomad ignores this field on all platforms except Linux."),
 			DefaultValue: schema.DefaultValue{Value: cty.BoolVal(false)},
@@ -79,6 +85,24 @@ var ClientSchema = &schema.BodySchema{
 			DefaultValue: schema.DefaultValue{Value: cty.NumberIntVal(0)},
 			Constraint:   schema.LiteralType{Type: cty.Number},
 			IsDeprecated: true,
+			IsOptional:   true,
+		},
+		"reservable_cores": {
+			Description:  lang.Markdown("Specifies a comma-separated list of CPU cores, or a range such as `\"1-3\"`, that Nomad must not use for allocations. This overrides the cores that Nomad detects as reservable."),
+			DefaultValue: schema.DefaultValue{Value: cty.StringVal("")},
+			Constraint:   schema.LiteralType{Type: cty.String},
+			IsOptional:   true,
+		},
+		"client_min_port": {
+			Description:  lang.Markdown("Specifies the lower bound of the port range that the client uses for communication with plugin subsystems."),
+			DefaultValue: schema.DefaultValue{Value: cty.NumberIntVal(14000)},
+			Constraint:   schema.LiteralType{Type: cty.Number},
+			IsOptional:   true,
+		},
+		"client_max_port": {
+			Description:  lang.Markdown("Specifies the upper bound of the port range that the client uses for communication with plugin subsystems."),
+			DefaultValue: schema.DefaultValue{Value: cty.NumberIntVal(14512)},
+			Constraint:   schema.LiteralType{Type: cty.Number},
 			IsOptional:   true,
 		},
 		"min_dynamic_port": {
@@ -206,6 +230,12 @@ var ClientSchema = &schema.BodySchema{
 			Constraint:   schema.LiteralType{Type: cty.Bool},
 			IsOptional:   true,
 		},
+		"bind_wildcard_default_host_network": {
+			Description:  lang.Markdown("Specifies whether port mapping rules match the default network address (`false`) or any destination address (`true`) when no host networks are defined. Defaults to `true`."),
+			DefaultValue: schema.DefaultValue{Value: cty.BoolVal(true)},
+			Constraint:   schema.LiteralType{Type: cty.Bool},
+			IsOptional:   true,
+		},
 		"common_plugin_dir": {
 			Description:  lang.Markdown("Specifies the directory where you should place plugins that conform to the common plugins interface. When this parameter is empty, Nomad generates the path using the top-level data-dir suffixed with common_plugins, like \"/opt/nomad/common_plugins\". This must be an absolute path."),
 			DefaultValue: schema.DefaultValue{Value: cty.StringVal("")},
@@ -227,6 +257,24 @@ var ClientSchema = &schema.BodySchema{
 		"cgroup_parent": {
 			Description:  lang.Markdown("Specifies the cgroup parent for which cgroup subsystems managed by Nomad will be mounted under. Currently this only applies to the cpuset subsystems. This field is ignored on non Linux platforms."),
 			DefaultValue: schema.DefaultValue{Value: cty.StringVal("/nomad")},
+			Constraint:   schema.LiteralType{Type: cty.String},
+			IsOptional:   true,
+		},
+		"nomad_service_discovery": {
+			Description:  lang.Markdown("Enables or disables [Nomad native service discovery](https://developer.hashicorp.com/nomad/docs/networking/service-discovery) on the client. The value is exposed through node fingerprinting so that the scheduler can place allocations that require it. Defaults to `true`."),
+			DefaultValue: schema.DefaultValue{Value: cty.BoolVal(true)},
+			Constraint:   schema.LiteralType{Type: cty.Bool},
+			IsOptional:   true,
+		},
+		"default_ineligible": {
+			Description:  lang.Markdown("Makes newly-registered nodes ineligible for scheduling by default. Operators must explicitly mark a node eligible before Nomad places allocations on it."),
+			DefaultValue: schema.DefaultValue{Value: cty.BoolVal(false)},
+			Constraint:   schema.LiteralType{Type: cty.Bool},
+			IsOptional:   true,
+		},
+		"log_file": {
+			Description:  lang.Markdown("Specifies the path of the file that the client uses to stream its logs to `nomad alloc logs`."),
+			DefaultValue: schema.DefaultValue{Value: cty.StringVal("")},
 			Constraint:   schema.LiteralType{Type: cty.String},
 			IsOptional:   true,
 		},
