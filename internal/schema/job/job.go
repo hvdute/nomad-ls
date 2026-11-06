@@ -107,6 +107,7 @@ var JobSchema = withDocsLinks(withDynamicBlocks(&schema.BodySchema{
 			Description: lang.PlainText("This can be provided multiple times to define criteria for spreading allocations across a node attribute or metadata. See the [Nomad spread reference](https://developer.hashicorp.com/nomad/docs/job-specification/spread) for more details."),
 			Body:        SpreadSchema,
 		},
+		"task": taskBlockSchema(lang.Markdown("Specifies a task to run at the job level. Nomad wraps job-level tasks in an implicit group whose name is derived from the task name, so a job can define either `group` blocks or direct `task` blocks."), 0),
 		"group": {
 			Description: lang.PlainText("Specifies the start of a group of tasks. This can be provided multiple times to define additional groups. Group names must be unique within the job file."),
 			Body:        GroupSchema,
@@ -115,7 +116,8 @@ var JobSchema = withDocsLinks(withDynamicBlocks(&schema.BodySchema{
 					Name: "name",
 				},
 			},
-			MinItems: 1,
+			// A job may define group blocks or direct task blocks, so neither
+			// block can be marked as required here.
 		},
 		"meta": {
 			Description: lang.PlainText("Specifies a key-value map that annotates with user-defined metadata."),

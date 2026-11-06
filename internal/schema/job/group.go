@@ -140,23 +140,7 @@ var GroupSchema = &schema.BodySchema{
 			},
 			Body: SecretSchema,
 		},
-		"task": {
-			Description: lang.PlainText("Specifies one or more tasks to run within this group. This can be specified multiple times, to add a task as part of the group."),
-			Labels: []*schema.LabelSchema{
-				{
-					Name: "name",
-				},
-			},
-			Body: TaskSchema,
-			DependentBody: map[schema.SchemaKey]*schema.BodySchema{
-				attrKey("docker"):   createConfigSchema(drivers.DockerDriverSchema),
-				attrKey("exec"):     createConfigSchema(drivers.ExecDriverSchema),
-				attrKey("raw_exec"): createConfigSchema(drivers.RawExecDriverSchema),
-				attrKey("java"):     createConfigSchema(drivers.JavaDriverSchema),
-				attrKey("qemu"):     createConfigSchema(drivers.QemuDriverSchema),
-			},
-			MinItems: 1,
-		},
+		"task": taskBlockSchema(lang.PlainText("Specifies one or more tasks to run within this group. This can be specified multiple times, to add a task as part of the group."), 1),
 		"update": {
 			Description: lang.PlainText("Specifies the task's update strategy. When omitted, a default update strategy is applied."),
 			Body:        UpdateSchema,
@@ -175,6 +159,26 @@ var GroupSchema = &schema.BodySchema{
 			},
 		},
 	},
+}
+
+// taskBlockSchema describes a `task` block. Job-level tasks are wrapped in an
+// implicit group by Nomad, so the same block schema is used at both levels.
+func taskBlockSchema(description lang.MarkupContent, minItems uint64) *schema.BlockSchema {
+	return &schema.BlockSchema{
+		Description: description,
+		Labels: []*schema.LabelSchema{
+			{Name: "name"},
+		},
+		Body: TaskSchema,
+		DependentBody: map[schema.SchemaKey]*schema.BodySchema{
+			attrKey("docker"):   createConfigSchema(drivers.DockerDriverSchema),
+			attrKey("exec"):     createConfigSchema(drivers.ExecDriverSchema),
+			attrKey("raw_exec"): createConfigSchema(drivers.RawExecDriverSchema),
+			attrKey("java"):     createConfigSchema(drivers.JavaDriverSchema),
+			attrKey("qemu"):     createConfigSchema(drivers.QemuDriverSchema),
+		},
+		MinItems: minItems,
+	}
 }
 
 func attrKey(value string) schema.SchemaKey {

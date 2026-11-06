@@ -5,10 +5,6 @@
       {
         "summary": "Attribute redefined",
         "detail": "The argument \"datacenters\" was already set at duplicate-attribute.nomad:2,3-14. Each argument may be set only once."
-      },
-      {
-        "summary": "Too few blocks specified for \"group\"",
-        "detail": "At least 1 block(s) are expected for \"group\""
       }
     ],
     "invalid/group-without-task.nomad": [
@@ -21,40 +17,24 @@
       {
         "summary": "Not enough labels specified for \"job\"",
         "detail": "All \"job\" blocks must have 1 label(s)"
-      },
-      {
-        "summary": "Too few blocks specified for \"group\"",
-        "detail": "At least 1 block(s) are expected for \"group\""
       }
     ],
     "invalid/unclosed-block.nomad": [
       {
         "summary": "Unclosed configuration block",
         "detail": "There is no closing brace for this block before the end of the file. This may be caused by incorrect brace nesting elsewhere in this file."
-      },
-      {
-        "summary": "Too few blocks specified for \"group\"",
-        "detail": "At least 1 block(s) are expected for \"group\""
       }
     ],
     "invalid/unknown-attribute.nomad": [
       {
         "summary": "Unexpected attribute",
         "detail": "An attribute named \"datacenter\" is not expected here"
-      },
-      {
-        "summary": "Too few blocks specified for \"group\"",
-        "detail": "At least 1 block(s) are expected for \"group\""
       }
     ],
     "invalid/unknown-block.nomad": [
       {
         "summary": "Unexpected block",
         "detail": "Blocks of type \"frobnicate\" are not expected here"
-      },
-      {
-        "summary": "Too few blocks specified for \"group\"",
-        "detail": "At least 1 block(s) are expected for \"group\""
       }
     ]
   }

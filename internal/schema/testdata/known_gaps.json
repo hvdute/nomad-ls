@@ -9,6 +9,13 @@
     },
     {
       "body": "job",
+      "field": "task",
+      "kind": "extra_in_schema",
+      "reason": "jobspec2 wraps job-level `task` blocks in an implicit group; the api Job struct has no task block.",
+      "task": "SPEC-15"
+    },
+    {
+      "body": "job",
       "field": "vault",
       "kind": "extra_in_schema",
       "reason": "jobspec2 decodes job-level `vault` and `secret` blocks as top-level extras and propagates them to tasks; the api Job struct has no such fields, so the manifest comparison cannot see them.",
