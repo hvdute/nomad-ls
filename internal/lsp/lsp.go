@@ -177,6 +177,22 @@ func (s *Service) Handle(ctx context.Context, reply jsonrpc2.Replier, req jsonrp
 		s.publishDiagnostics(params.TextDocument.URI, 0, nil)
 
 		return nil, err
+	case methodTextDocumentInlayHint:
+		params := inlayHintParams{}
+		err := json.Unmarshal(req.Params(), &params)
+		if err != nil {
+			return nil, err
+		}
+
+		return s.HandleTextDocumentInlayHint(ctx, &params)
+	case methodTextDocumentSelectionRange:
+		params := protocol.SelectionRangeParams{}
+		err := json.Unmarshal(req.Params(), &params)
+		if err != nil {
+			return nil, err
+		}
+
+		return s.HandleTextDocumentSelectionRange(ctx, &params)
 	case protocol.MethodTextDocumentCodeAction:
 		params := protocol.CodeActionParams{}
 		err := json.Unmarshal(req.Params(), &params)

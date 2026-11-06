@@ -19,6 +19,8 @@ type ServerCapabilities struct {
 	PositionEncoding string `json:"positionEncoding,omitempty"`
 
 	DiagnosticProvider *diagnosticOptions `json:"diagnosticProvider,omitempty"`
+
+	InlayHintProvider *inlayHintOptions `json:"inlayHintProvider,omitempty"`
 }
 
 // settings is the server configuration provided in initializationOptions.
@@ -26,6 +28,9 @@ type settings struct {
 	Diagnostics struct {
 		Mode string `json:"mode,omitempty"`
 	} `json:"diagnostics,omitempty"`
+	InlayHints struct {
+		Enabled *bool `json:"enabled,omitempty"`
+	} `json:"inlayHints,omitempty"`
 }
 
 type rawInitializeOptions struct {
@@ -36,7 +41,13 @@ type rawInitializeOptions struct {
 		Diagnostics *struct {
 			Mode string `json:"mode,omitempty"`
 		} `json:"diagnostics,omitempty"`
+		InlayHints *struct {
+			Enabled *bool `json:"enabled,omitempty"`
+		} `json:"inlayHints,omitempty"`
 	} `json:"nomad-ls,omitempty"`
+	InlayHints *struct {
+		Enabled *bool `json:"enabled,omitempty"`
+	} `json:"inlayHints,omitempty"`
 }
 
 // parseSettings reads initializationOptions. Unknown or invalid values keep
@@ -62,6 +73,12 @@ func parseSettings(raw json.RawMessage) settings {
 	switch mode {
 	case diagnosticsModePush, diagnosticsModePull:
 		result.Diagnostics.Mode = mode
+	}
+
+	if options.InlayHints != nil {
+		result.InlayHints.Enabled = options.InlayHints.Enabled
+	} else if options.NomadLS != nil && options.NomadLS.InlayHints != nil {
+		result.InlayHints.Enabled = options.NomadLS.InlayHints.Enabled
 	}
 
 	return result
@@ -213,6 +230,11 @@ func (s *Service) serverCapabilities() ServerCapabilities {
 
 	pullActive := client.pullDiagnostics && currentSettings.Diagnostics.Mode != diagnosticsModePush
 
+	inlayHintsActive := client.inlayHints
+	if inlayHintsActive && currentSettings.InlayHints.Enabled != nil {
+		inlayHintsActive = *currentSettings.InlayHints.Enabled
+	}
+
 	capabilities := protocol.ServerCapabilities{
 		TextDocumentSync: &protocol.TextDocumentSyncOptions{
 			Change:    protocol.TextDocumentSyncKindIncremental,
@@ -235,6 +257,7 @@ func (s *Service) serverCapabilities() ServerCapabilities {
 		FoldingRangeProvider:            true,
 		DocumentFormattingProvider:      &protocol.DocumentFormattingOptions{},
 		DocumentRangeFormattingProvider: &protocol.DocumentRangeFormattingOptions{},
+		SelectionRangeProvider:          true,
 		DocumentOnTypeFormattingProvider: &protocol.DocumentOnTypeFormattingOptions{
 			FirstTriggerCharacter: "}",
 			MoreTriggerCharacter:  []string{"\n"},
@@ -284,6 +307,10 @@ func (s *Service) serverCapabilities() ServerCapabilities {
 			InterFileDependencies: false,
 			WorkspaceDiagnostics:  false,
 		}
+	}
+
+	if inlayHintsActive {
+		result.InlayHintProvider = &inlayHintOptions{}
 	}
 
 	return result
