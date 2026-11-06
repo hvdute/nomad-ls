@@ -5,15 +5,26 @@ import (
 	"sync"
 )
 
-// Store holds open documents. All methods are safe for concurrent use.
+// Store holds open documents and the workspace index. All methods are safe
+// for concurrent use.
 type Store struct {
 	mu    sync.RWMutex
 	files map[string]*Document
+
+	// folders are the workspace folders to index.
+	folders []string
+
+	// index caches the metadata and variable declarations of workspace files.
+	index map[string]*IndexedFile
+
+	// variableFilePatterns holds the configured variable file globs.
+	variableFilePatterns []string
 }
 
 func NewStore() Store {
 	return Store{
 		files: make(map[string]*Document),
+		index: make(map[string]*IndexedFile),
 	}
 }
 

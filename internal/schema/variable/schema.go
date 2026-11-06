@@ -19,6 +19,15 @@ var RootSchema = &schema.BodySchema{
 			IsOptional:  true,
 		},
 	},
+	// A variable file is either a Nomad Variables document (with `path` and
+	// `items`) or a job variable file passed with -var-file. The latter
+	// declares one input variable per top-level attribute, so unknown
+	// attributes cannot be rejected.
+	AnyAttribute: &schema.AttributeSchema{
+		Description: lang.Markdown("Defines an input variable for a job spec passed with -var-file."),
+		Constraint:  schema.LiteralType{Type: cty.DynamicPseudoType},
+		IsOptional:  true,
+	},
 	Blocks: map[string]*schema.BlockSchema{
 		"items": {
 			Body: &schema.BodySchema{

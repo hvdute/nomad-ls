@@ -28,6 +28,7 @@ func (p *Store) PathContext(path lang.Path) (*decoder.PathContext, error) {
 	}
 
 	targets, origins := file.References()
+	targets = append(targets, p.VariableTargets(path.Path)...)
 
 	return &decoder.PathContext{
 		Schema:           &langSchema,
