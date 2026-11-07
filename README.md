@@ -4,28 +4,33 @@ A simple language server for [nomad](https://developer.hashicorp.com/nomad).
 
 ### Features
 
-- Autocomplete
-- Diagnostics
-- Formatting
-- Hover information
+- Autocomplete for blocks, attributes, values, and references
+- Diagnostics from the parser, the schema, and static validators
+- Document formatting
+- Hover information and signature help
 - Driver support (docker, exec, raw_exec, qemu, java)
+- Supported document kinds: job, agent, ACL, namespace, node pool, resource quota, CSI
+  volume, dynamic host volume, Nomad Variables, and job variable files
+
+The full feature list, the supported LSP methods, and the limitations are in
+[`FEATURES.md`](FEATURES.md).
 
 ### Compatibility
 
-`nomad-ls` models the Nomad specification of one pinned Nomad release at a time. The
-pin lives in [`internal/nomad/version.go`](internal/nomad/version.go) and the bundled
-schema is checked against that release with a generated spec manifest.
+`nomad-ls` models the Nomad specification of one pinned Nomad release at a time. The pin lives
+in [`internal/nomad/version.go`](internal/nomad/version.go) and the bundled schema is checked
+against that release with a generated spec manifest.
 
 | nomad-ls version | Nomad spec version | Nomad release date | Notes |
 | ---------------- | ------------------ | ------------------ | ----- |
 | unreleased       | 2.1.1              | 2026-10-29         | Current pin. |
 | v0.0.8           | not pinned         |                    | Released before the specification was pinned. |
 
-Regenerate the spec manifest from a Nomad checkout at the pinned tag:
+The [compatibility matrix](docs/compatibility.md) records the known gaps per document kind and
+the file kinds the server understands.
 
-```shell
-$ go run ./tools/specgen -nomad-dir /path/to/nomad
-```
+To regenerate the spec manifest from a Nomad checkout at the pinned tag, and to update the pin
+itself, follow the workflow in [`CONTRIBUTING.md`](CONTRIBUTING.md#updating-the-pinned-nomad-specification).
 
 ### Supported files
 
@@ -70,7 +75,7 @@ edited, saved, or closed.
 
 Variable files (`*.vars.hcl` by default) declare input variables for job files in the
 same workspace folder. A variable declared there is not reported as undeclared, and
-hovering a `var.` reference points at its declaration.
+hovering a `var.` reference shows its declaration.
 
 `*.vars.hcl` is the default; configure the glob patterns with `variableFiles` (see
 [Settings](#settings)).
@@ -143,3 +148,20 @@ If you are already using the [Zed Nomad Extension](https://github.com/loczek/zed
 
 1. Run `go install` in this repo to install the updated binary to your `$GOPATH`.
 1. Open Zed's command palette (`Cmd+Shift+P`) and run `editor: restart language server`
+
+### Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). It documents the development setup, the test and
+lint commands, the commit conventions, and the workflow for updating the pinned Nomad
+specification.
+
+### Changelog
+
+See [`CHANGELOG.md`](CHANGELOG.md).
+
+### License
+
+`nomad-ls` is licensed under the Apache License, Version 2.0. See [`LICENSE`](LICENSE).
+
+The job fixtures under `internal/schema/testdata/corpus/upstream/` are third-party material
+and keep their own license (MPL-2.0). See [`NOTICE`](NOTICE) for the attribution.
