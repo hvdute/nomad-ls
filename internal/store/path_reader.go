@@ -60,7 +60,7 @@ func (p *Store) PathContext(path lang.Path) (*decoder.PathContext, error) {
 
 func (p *Store) buildPathContext(path lang.Path, file *Document) (*decoder.PathContext, error) {
 	langID := languages.LanguageID(path.LanguageID)
-	langSchema, err := languages.ToSchema(langID)
+	langSchema, err := languages.ToSchema(langID, file.Content())
 	if err != nil {
 		return nil, err
 	}

@@ -57,6 +57,8 @@ func suffixForKind(languageID languages.LanguageID) string {
 		return ".nomad.csi"
 	case languages.NomadDynamicHostVolume:
 		return ".nomad.dyn"
+	case languages.NomadVolume:
+		return ".nomad.volume"
 	case languages.NomadNodePool:
 		return ".nomad.np"
 	case languages.NomadNapespace:

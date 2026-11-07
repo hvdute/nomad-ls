@@ -257,7 +257,7 @@ func TestDetectUnsupported(t *testing.T) {
 }
 
 func TestToSchemaUnknownLanguage(t *testing.T) {
-	if _, err := ToSchema(LanguageID("nope")); !errors.Is(err, ErrUnsupportedFileKind) {
+	if _, err := ToSchema(LanguageID("nope"), nil); !errors.Is(err, ErrUnsupportedFileKind) {
 		t.Fatalf("ToSchema returned %v, want an ErrUnsupportedFileKind error", err)
 	}
 }

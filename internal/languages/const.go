@@ -21,6 +21,10 @@ const (
 	// `nomad var put -f`, not the job `-var-file` format. Job variable files
 	// use NomadJobVars.
 	NomadVariable LanguageID = "nomad-variable"
+	// NomadVolume is a volume specification whose body is selected by its
+	// `type` attribute. NomadCSIVolume and NomadDynamicHostVolume remain as
+	// aliases for the individual volume kinds.
+	NomadVolume LanguageID = "nomad-volume"
 )
 
 // ErrUnsupportedFileKind is returned when a document cannot be mapped to a
@@ -58,6 +62,7 @@ var languageIDs = map[string]LanguageID{
 	"nomad-node-pool":           NomadNodePool,
 	"nomad-resource-quota":      NomadResourceQuota,
 	"nomad-variable":            NomadVariable,
+	"nomad-volume":              NomadVolume,
 }
 
 func (l LanguageID) String() string {

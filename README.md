@@ -54,6 +54,13 @@ The two variable formats are different documents. `.nomad.var` is a Nomad Variab
 specification for `nomad var put -f`, with a `path` and an `items` block. `.nomad.vars`
 and `.vars.hcl` are flat job variable files for `nomad job run -var-file`.
 
+Volume specifications do not state whether they are used with `volume create` or
+`volume register`. `nomad-ls` infers the mode: for CSI volumes, an `external_id` means
+registration; for dynamic host volumes, a `host_path` means registration. The inferred
+mode only controls which attributes are required. The `nomad-volume` language ID accepts
+either volume kind and selects the rest of the body from `type`; `nomad-csi-volume` and
+`nomad-dynamic-host-volume` remain available for editor compatibility.
+
 ### Workspace support
 
 On `initialize`, `nomad-ls` indexes the workspace folders (`workspaceFolders`, or

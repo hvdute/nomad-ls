@@ -1,0 +1,6 @@
+type      = "host"
+name      = "data-create"
+plugin_id = "mkdir"
+
+capacity_min = "10GiB"
+capacity_max = "10GiB"

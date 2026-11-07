@@ -1,12 +1,8 @@
-id          = "csi-volume-id"
-name        = "csi-volume-name"
+id          = "csi-volume-register"
+name        = "csi-volume-register"
 type        = "csi"
 plugin_id   = "aws-ebs0"
 external_id = "vol-0123456789abcdef0"
-snapshot_id = "snap-0123456789abcdef0"
-
-capacity_min = "10GiB"
-capacity_max = "20GiB"
 
 capability {
   access_mode     = "single-node-writer"
