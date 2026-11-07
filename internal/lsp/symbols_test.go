@@ -32,8 +32,8 @@ func TestDocumentSymbolsAreHierarchical(t *testing.T) {
 	if job == nil {
 		t.Fatalf("job symbol not found in %v", symbolNames(symbols))
 	}
-	if job.Kind != protocol.SymbolKindObject {
-		t.Errorf("job kind = %v, want object", job.Kind)
+	if job.Kind != protocol.SymbolKindStruct {
+		t.Errorf("job kind = %v, want struct", job.Kind)
 	}
 
 	group := descendantSymbol(job.Children, `group "app"`)

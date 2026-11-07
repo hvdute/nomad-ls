@@ -91,9 +91,11 @@ func flatSymbols(symbols []decoder.Symbol, fileName string, src []byte) []protoc
 	return result
 }
 
-// symbolKind maps a decoded symbol onto an LSP symbol kind. Block types that
-// describe actual job structure get a dedicated kind; everything else is an
-// object.
+// blockSymbolKind maps a decoded symbol onto an LSP symbol kind. Block types
+// that describe actual job structure get a dedicated kind. Every other block is
+// a Struct: clients such as the snacks.nvim picker only show a default list of
+// kinds, and Object is not in it, which would hide whole documents (agent
+// configurations, or the job block itself) from their outline.
 func symbolKind(symbol decoder.Symbol) protocol.SymbolKind {
 	switch s := symbol.(type) {
 	case *decoder.BlockSymbol:
@@ -115,8 +117,6 @@ func symbolKind(symbol decoder.Symbol) protocol.SymbolKind {
 
 func blockSymbolKind(blockType string) protocol.SymbolKind {
 	switch blockType {
-	case "job":
-		return protocol.SymbolKindObject
 	case "group":
 		return protocol.SymbolKindModule
 	case "task":
@@ -125,17 +125,12 @@ func blockSymbolKind(blockType string) protocol.SymbolKind {
 		return protocol.SymbolKindInterface
 	case "variable", "variables", "locals":
 		return protocol.SymbolKindNamespace
-	case "volume", "network", "resources", "artifact", "template", "vault", "identity",
-		"logs", "restart", "reschedule", "migrate", "update", "constraint", "affinity",
-		"spread", "scaling", "periodic", "parameterized", "multiregion", "connect",
-		"gateway", "meta", "env", "config", "device", "port", "mount_options",
-		"change_script", "sidecar_service", "sidecar_task", "lifecycle", "disconnect",
-		"ephemeral_disk", "csi_plugin", "numa", "dispatch_payload", "schedule", "action",
-		"ui", "consul", "expose", "header", "upstream", "proxy":
-		return protocol.SymbolKindStruct
 	}
 
-	return protocol.SymbolKindObject
+	// Every remaining block (agent configuration blocks, driver config blocks,
+	// and any future block type) is a Struct so that clients rendering a
+	// default set of symbol kinds still show it.
+	return protocol.SymbolKindStruct
 }
 
 func exprSymbolKind(kind lang.SymbolExprKind, fallback protocol.SymbolKind) protocol.SymbolKind {
