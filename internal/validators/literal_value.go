@@ -42,6 +42,10 @@ func (v AllowedValues) Visit(ctx context.Context, node hclsyntax.Node, nodeSchem
 		return ctx, diags
 	}
 
+	if list, ok := listConstraint(attrSchema.Constraint); ok {
+		return ctx, listValueDiagnostics(attr, list)
+	}
+
 	allowed := constraintValues(attrSchema.Constraint)
 	if len(allowed) == 0 {
 		return ctx, diags
@@ -87,6 +91,85 @@ func (v AllowedValues) Visit(ctx context.Context, node hclsyntax.Node, nodeSchem
 	})
 
 	return ctx, diags
+}
+
+// listConstraint returns the list constraint in cons, if any. A OneOf is
+// searched because schemas may combine a list with another constraint.
+func listConstraint(cons schema.Constraint) (schema.List, bool) {
+	switch c := cons.(type) {
+	case schema.List:
+		return c, true
+	case schema.OneOf:
+		for _, inner := range c {
+			if list, ok := listConstraint(inner); ok {
+				return list, true
+			}
+		}
+	}
+
+	return schema.List{}, false
+}
+
+// listValueDiagnostics reports list elements which are not part of the
+// element's LiteralValue (enum) constraint.
+func listValueDiagnostics(attr *hclsyntax.Attribute, list schema.List) hcl.Diagnostics {
+	var diags hcl.Diagnostics
+
+	if list.Elem == nil {
+		return diags
+	}
+
+	allowed := constraintValues(list.Elem)
+	if len(allowed) == 0 {
+		return diags
+	}
+
+	tuple, ok := attr.Expr.(*hclsyntax.TupleConsExpr)
+	if !ok {
+		return diags
+	}
+
+	for _, elemExpr := range tuple.Exprs {
+		val, ok := literalExpressionValue(elemExpr)
+		if !ok || !val.IsWhollyKnown() || val.IsNull() {
+			continue
+		}
+
+		valType := val.Type()
+		hasSameType := false
+		for _, candidate := range allowed {
+			if candidate.Type().Equals(valType) {
+				hasSameType = true
+				break
+			}
+		}
+		if !hasSameType {
+			// Type mismatches are reported by AttributeType.
+			continue
+		}
+
+		valid := false
+		for _, candidate := range allowed {
+			if candidate.RawEquals(val) || matchesPrefix(candidate, val) {
+				valid = true
+				break
+			}
+		}
+		if valid {
+			continue
+		}
+
+		rng := elemExpr.Range()
+		diags = append(diags, &hcl.Diagnostic{
+			Severity: hcl.DiagError,
+			Summary:  "Invalid attribute value",
+			Detail: fmt.Sprintf("Incorrect value for attribute %q: %s is not one of %s.",
+				attr.Name, formatValue(val), formatValues(allowed)),
+			Subject: &rng,
+		})
+	}
+
+	return diags
 }
 
 // constraintValues collects every LiteralValue accepted by a constraint,

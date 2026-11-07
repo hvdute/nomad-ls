@@ -215,3 +215,14 @@ var DeleteServiceRegistrationCapability = schema.LiteralValue{
 	Value:       cty.StringVal("delete-service-registration"),
 	Description: lang.Markdown("Allows an individual service registration to be deleted, usually used by operators."),
 }
+
+// capabilityList models a `capabilities` attribute: a list of strings whose
+// elements are completed and validated against the given values.
+func capabilityList(values ...schema.LiteralValue) schema.List {
+	elems := make(schema.OneOf, 0, len(values))
+	for _, value := range values {
+		elems = append(elems, value)
+	}
+
+	return schema.List{Elem: elems}
+}

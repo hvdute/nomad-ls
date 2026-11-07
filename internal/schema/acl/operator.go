@@ -32,27 +32,28 @@ var OperatorSnapshotSaveCapability = schema.LiteralValue{
 }
 
 var OperatorSchema = &schema.BodySchema{
+	Description: lang.Markdown("Grants access to the operator APIs. Nomad accepts a shorthand `policy` attribute, a fine-grained `capabilities` list, or both."),
 	Attributes: map[string]*schema.AttributeSchema{
 		"policy": {
-			Description: lang.Markdown("The Nomad region that the limit applies to."),
+			Description: lang.Markdown("Specifies the shorthand policy level for operator APIs. Either `policy` or `capabilities` must be set."),
 			Constraint: schema.OneOf{
 				ReadPolicy,
 				WritePolicy,
 				DenyPolicy,
 			},
-			IsRequired: true,
+			IsOptional: true,
 		},
 		"capabilities": {
-			Description: lang.Markdown("The Nomad region that the limit applies to."),
-			Constraint: schema.OneOf{
+			Description: lang.Markdown("Specifies a list of fine-grained capabilities for operator APIs. Either `policy` or `capabilities` must be set."),
+			Constraint: capabilityList(
 				OperatorDenyCapability,
 				OperatorKeyringRotateCapability,
 				OperatorKeyringDeleteCapability,
 				OperatorKeyringReadCapability,
 				OperatorLicenseReadCapability,
 				OperatorSnapshotSaveCapability,
-			},
-			IsRequired: true,
+			),
+			IsOptional: true,
 		},
 	},
 }

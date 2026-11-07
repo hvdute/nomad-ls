@@ -76,12 +76,12 @@ func (p *Store) buildPathContext(path lang.Path, file *Document) (*decoder.PathC
 			path.Path: file.HCL(),
 		},
 		Functions:  funcs.Functions,
-		Validators: p.validators(),
+		Validators: p.validators(langID),
 	}, nil
 }
 
-// validators returns the enabled validator groups for the current settings.
-func (p *Store) validators() []validator.Validator {
+// validators returns the enabled validator groups for a document kind.
+func (p *Store) validators(langID languages.LanguageID) []validator.Validator {
 	p.mu.RLock()
 	settings := p.validation
 	p.mu.RUnlock()
@@ -108,6 +108,11 @@ func (p *Store) validators() []validator.Validator {
 			validator.UnexpectedAttribute{},
 			validator.UnexpectedBlock{},
 		)
+
+		// Nomad rejects an ACL policy that declares no policy blocks.
+		if langID == languages.NomadACL {
+			validators = append(validators, custom_validators.ACLPolicy{})
+		}
 	}
 
 	return validators
