@@ -11,13 +11,11 @@ import (
 )
 
 // suffixLanguages lists the file suffixes nomad-ls understands. Longer
-// suffixes come first so that ".nomad.json" is not matched as ".json" and
-// ".vars.hcl" is not matched as a plain HCL file.
+// suffixes come first so that ".vars.hcl" is not matched as a plain HCL file.
 var suffixLanguages = []struct {
 	suffix string
 	lang   LanguageID
 }{
-	{".nomad.json", NomadJob},
 	{".nomad.hcl", NomadJob},
 	{".nomad.var", NomadVariable},
 	{".nomad.vars", NomadJobVars},
@@ -30,7 +28,6 @@ var suffixLanguages = []struct {
 	{".nomad.rq", NomadResourceQuota},
 	{".vars.hcl", NomadJobVars},
 	{".nomad", NomadJob},
-	{".json", NomadJob},
 }
 
 // Detect returns the document kind for a file. The detection applies the

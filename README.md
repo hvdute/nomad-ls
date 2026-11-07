@@ -36,7 +36,7 @@ recognized as an agent configuration.
 
 | Document kind        | Suffixes                                                   |
 | -------------------- | ---------------------------------------------------------- |
-| Job                  | `.nomad`, `.nomad.hcl`, `.nomad.json`, `.json`             |
+| Job                  | `.nomad`, `.nomad.hcl`                                     |
 | Agent configuration  | `.nomad.agent`                                             |
 | ACL policy           | `.nomad.acl`                                               |
 | Namespace            | `.nomad.ns`                                                |

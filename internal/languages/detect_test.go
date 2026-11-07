@@ -12,8 +12,6 @@ func TestDetectFromSuffix(t *testing.T) {
 	}{
 		{"job.nomad", NomadJob},
 		{"job.nomad.hcl", NomadJob},
-		{"job.nomad.json", NomadJob},
-		{"job.json", NomadJob},
 		{"policy.nomad.acl", NomadACL},
 		{"agent.nomad.agent", NomadAgent},
 		{"volume.nomad.csi", NomadCSIVolume},
@@ -41,7 +39,7 @@ func TestDetectFromSuffix(t *testing.T) {
 }
 
 func TestDetectFromSuffixUnknown(t *testing.T) {
-	for _, filename := range []string{"", "agent.hcl", "notes.txt", "job.nomadx"} {
+	for _, filename := range []string{"", "agent.hcl", "notes.txt", "job.nomadx", "job.nomad.json", "job.json"} {
 		if got, ok := DetectFromSuffix(filename); ok {
 			t.Errorf("DetectFromSuffix(%q) = %q, want no match", filename, got)
 		}

@@ -5,7 +5,7 @@
     "Nomad Agent": ["**/*.nomad.agent"],
     "Nomad CSI Volume": ["**/*.nomad.csi"],
     "Nomad Dynamic Host Volume": ["**/*.nomad.dyn"],
-    "Nomad Job": ["**/*.nomad", "**/*.nomad.hcl", "**/*.nomad.json"],
+    "Nomad Job": ["**/*.nomad", "**/*.nomad.hcl"],
     "Nomad Namespace": ["**/*.nomad.ns"],
     "Nomad Node Pool": ["**/*.nomad.np"],
     "Nomad Resource Quota": ["**/*.nomad.rq"],
