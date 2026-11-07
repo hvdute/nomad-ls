@@ -173,17 +173,107 @@ request or validation that finds nothing changed does not walk the schema again.
 $ make
 ```
 
-### Editor Extensions
+### Editor Integration
 
-- [Zed](https://github.com/loczek/zed-nomad-extension)
-- [VSCode](https://github.com/loczek/vscode-nomad-extension)
+#### Neovim
 
-### Development setup with Zed
+Neovim 0.11 and later need no plugin: `nomad-ls` is configured with `vim.lsp.config` and
+enabled with `vim.lsp.enable`. Add `lsp/nomad_ls.lua` to your Neovim config directory:
 
-If you are already using the [Zed Nomad Extension](https://github.com/loczek/zed-nomad-extension) and want your changes in this repo to be reflected, please
+```lua
+---@type vim.lsp.Config
+return {
+  cmd = { 'nomad-ls', '--stdio' },
+  filetypes = { 'hcl', 'nomad' },
+  root_markers = { '.git' },
+}
+```
 
-1. Run `go install` in this repo to install the updated binary to your `$GOPATH`.
-1. Open Zed's command palette (`Cmd+Shift+P`) and run `editor: restart language server`
+Then enable the server in your `init.lua`:
+
+```lua
+vim.lsp.enable('nomad_ls')
+```
+
+Neovim has no built-in filetype detection for Nomad files, so a `.nomad` file opens with an
+empty filetype and no server attaches. Register the suffixes in `after/ftdetect/nomad.lua`:
+
+```lua
+vim.filetype.add {
+  pattern = {
+    ['.*%.nomad%.hcl']   = 'nomad',
+    ['.*%.nomad%.acl']   = 'nomad',
+    ['.*%.nomad%.agent'] = 'nomad',
+    ['.*%.nomad%.csi']   = 'nomad',
+    ['.*%.nomad%.dyn']   = 'nomad',
+    ['.*%.nomad%.var']   = 'nomad',
+    ['.*%.nomad%.vars']  = 'nomad',
+    ['.*%.nomad%.ns']    = 'nomad',
+    ['.*%.nomad%.np']    = 'nomad',
+    ['.*%.nomad%.rq']    = 'nomad',
+    ['.*%.vars%.hcl']    = 'nomad',
+    ['.*%.nomad']        = 'nomad',
+  },
+}
+
+-- Nomad files are HCL, so the hcl tree-sitter grammar highlights them.
+vim.treesitter.language.register('hcl', 'nomad')
+```
+
+The patterns must not end in `$`: `vim.filetype.add` already anchors them, and a trailing
+`$` silently matches nothing.
+
+Because the server picks the document kind from the language identifier, then the suffix,
+then the content, a file named `<name>.job.hcl` is detected by content sniffing only. While
+the buffer is empty it has no schema, so completion returns nothing. Prefer the suffixes in
+[Supported files](#supported-files) (`.nomad`, `.nomad.hcl`, `.nomad.<kind>`).
+
+#### Zed
+
+Install the [Zed Nomad Extension](https://github.com/loczek/zed-nomad-extension).
+
+#### VS Code
+
+Install the [VS Code Nomad
+Extension](https://github.com/loczek/vscode-nomad-extension).
+
+#### Other editors
+
+Any client that can start a language server over stdio works:
+
+```shell
+$ nomad-ls --stdio
+```
+
+Use `--pipe <path>` for a unix socket or named pipe, and `--socket <port>` for TCP. Add
+`--log-level debug` when reporting a problem.
+
+### Trying a local build
+
+Install the binary from this repository, then point your editor at it.
+
+```shell
+$ go install
+```
+
+`go install` writes `nomad-ls` to `$(go env GOPATH)/bin`. That directory must come before any
+other `nomad-ls` on `PATH`; check with `which -a nomad-ls`.
+
+**Zed.** Open the command palette (`Cmd+Shift+P`) and run
+`editor: restart language server`.
+
+**Neovim.** Restart Neovim, or restart just the client with
+`:lua vim.lsp.enable('nomad_ls', false)` followed by `:lua vim.lsp.enable('nomad_ls')` and
+re-opening the buffer. `:checkhealth vim.lsp` shows the attached clients and their versions. To
+test a build without touching `PATH`, point `cmd` at the binary directly:
+
+```lua
+cmd = { '/absolute/path/to/nomad-ls', '--stdio' },
+```
+
+The server logs the build revision at startup; the Neovim LSP log
+(`:lua vim.cmd.edit(vim.lsp.log.get_filename())`) or the Zed log shows it, and it should match
+the commit you built.
 
 ### Contributing
 
