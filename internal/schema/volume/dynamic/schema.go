@@ -65,6 +65,14 @@ func newRootSchema(mode Mode) *schema.BodySchema {
 				Constraint:  schema.LiteralType{Type: cty.String},
 				IsOptional:  true,
 			},
+			"parameters": {
+				Description: lang.Markdown("An optional key-value map of strings passed directly to the plugin to configure the volume. Both the block form and the object assignment form are accepted. The details of these parameters are specific to the plugin."),
+				Constraint: schema.OneOf{
+					schema.LiteralType{Type: cty.Map(cty.String)},
+					schema.AnyExpression{OfType: cty.Map(cty.String)},
+				},
+				IsOptional: true,
+			},
 			"name": {
 				Description: lang.Markdown("The name of the volume, which is used as the [`volume.source`](https://developer.hashicorp.com/nomad/docs/job-specification/volume#source) field in job specifications that claim this volume. Host volume names must be unique per node. Names are visible to any user with `node:read` ACL, even across namespaces, so they should not be treated as sensitive values."),
 				Constraint:  schema.LiteralType{Type: cty.String},

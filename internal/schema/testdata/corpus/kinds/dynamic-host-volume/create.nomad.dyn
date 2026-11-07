@@ -4,3 +4,15 @@ plugin_id = "mkdir"
 
 capacity_min = "10GiB"
 capacity_max = "10GiB"
+
+capability {
+  access_mode     = "single-node-single-writer"
+  attachment_mode = "file-system"
+}
+
+# Nomad decodes the spec through hcl.DecodeObject plus mapstructure, so the
+# plugin parameters accept the object assignment form as well as the block form.
+parameters = {
+  uid = "1000"
+  gid = "1000"
+}

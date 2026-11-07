@@ -161,3 +161,42 @@ clone_id = "vol-0123456789abcdef0"
 	requireKindError(t, languages.NomadVolume, src,
 		"Unexpected attribute", `An attribute named "clone_id" is not expected here`)
 }
+
+func TestVolumeHostParametersObjectForm(t *testing.T) {
+	// Nomad decodes the volume spec with hcl.DecodeObject plus
+	// mapstructure.WeakDecode, so the plugin parameters can be written as an
+	// object assignment as well as a block.
+	requireCleanKind(t, languages.NomadDynamicHostVolume, hostVolumeCreate+`
+parameters = {
+  uid = "1000"
+  gid = "1000"
+}
+`)
+	requireCleanKind(t, languages.NomadDynamicHostVolume, hostVolumeCreate+`
+parameters {
+  uid = "1000"
+  gid = "1000"
+}
+`)
+	requireCleanKind(t, languages.NomadVolume, hostVolumeCreate+`
+parameters = {
+  uid = "1000"
+}
+`)
+}
+
+func TestVolumeCSIParametersObjectForm(t *testing.T) {
+	requireCleanKind(t, languages.NomadCSIVolume, csiVolumeCreate+`
+parameters = {
+  skuname = "Premium_LRS"
+}
+
+secrets = {
+  example_secret = "xyzzy"
+}
+
+context = {
+  endpoint = "http://192.168.1.101:9425"
+}
+`)
+}

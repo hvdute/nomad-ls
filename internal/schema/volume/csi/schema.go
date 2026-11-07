@@ -73,6 +73,30 @@ func newRootSchema(mode Mode) *schema.BodySchema {
 				Constraint:  schema.LiteralType{Type: cty.String},
 				IsOptional:  true,
 			},
+			"parameters": {
+				Description: lang.Markdown("An optional key-value map of strings passed directly to the CSI plugin to configure the volume. The details of these parameters are specific to each storage provider, so consult the specific plugin documentation for more information. Both the block form and the object assignment form are accepted."),
+				Constraint: schema.OneOf{
+					schema.LiteralType{Type: cty.Map(cty.String)},
+					schema.AnyExpression{OfType: cty.Map(cty.String)},
+				},
+				IsOptional: true,
+			},
+			"secrets": {
+				Description: lang.Markdown("An optional key-value map of strings used as credentials for publishing and unpublishing volumes. Both the block form and the object assignment form are accepted."),
+				Constraint: schema.OneOf{
+					schema.LiteralType{Type: cty.Map(cty.String)},
+					schema.AnyExpression{OfType: cty.Map(cty.String)},
+				},
+				IsOptional: true,
+			},
+			"context": {
+				Description: lang.Markdown("An optional key-value map of strings passed to the CSI plugin to configure the volume during registration. Both the block form and the object assignment form are accepted."),
+				Constraint: schema.OneOf{
+					schema.LiteralType{Type: cty.Map(cty.String)},
+					schema.AnyExpression{OfType: cty.Map(cty.String)},
+				},
+				IsOptional: true,
+			},
 			"plugin_id": {
 				Description: lang.Markdown("The ID of the [CSI plugin](https://developer.hashicorp.com/nomad/docs/job-specification/csi_plugin) that manages this volume."),
 				Constraint:  schema.LiteralType{Type: cty.String},
@@ -111,7 +135,7 @@ func newRootSchema(mode Mode) *schema.BodySchema {
 				MaxItems:    1,
 			},
 			"parameters": {
-				Description: lang.Markdown("An optional key-value map of strings passed directly to the CSI plugin to configure the volume. The details of these parameters are specific to each storage provider, so consult the specific plugin documentation for more information."),
+				Description: lang.Markdown("An optional key-value map of strings passed directly to the CSI plugin to configure the volume. Both the block form and the object assignment form are accepted. The details of these parameters are specific to each storage provider, so consult the specific plugin documentation for more information."),
 				Body: &schema.BodySchema{
 					AnyAttribute: &schema.AttributeSchema{
 						Constraint: schema.LiteralType{Type: cty.String},
@@ -120,7 +144,7 @@ func newRootSchema(mode Mode) *schema.BodySchema {
 				},
 			},
 			"secrets": {
-				Description: lang.Markdown("An optional key-value map of strings used as credentials for publishing and unpublishing volumes."),
+				Description: lang.Markdown("An optional key-value map of strings used as credentials for publishing and unpublishing volumes. Both the block form and the object assignment form are accepted."),
 				Body: &schema.BodySchema{
 					AnyAttribute: &schema.AttributeSchema{
 						Constraint: schema.LiteralType{Type: cty.String},
