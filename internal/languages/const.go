@@ -17,7 +17,10 @@ const (
 	NomadNapespace         LanguageID = "nomad-namespace"
 	NomadNodePool          LanguageID = "nomad-node-pool"
 	NomadResourceQuota     LanguageID = "nomad-resource-quota"
-	NomadVariable          LanguageID = "nomad-variable"
+	// NomadVariable is the Nomad Variables specification for
+	// `nomad var put -f`, not the job `-var-file` format. Job variable files
+	// use NomadJobVars.
+	NomadVariable LanguageID = "nomad-variable"
 )
 
 // ErrUnsupportedFileKind is returned when a document cannot be mapped to a

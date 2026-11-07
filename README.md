@@ -44,10 +44,15 @@ recognized as an agent configuration.
 | Resource quota       | `.nomad.rq`                                                |
 | CSI volume           | `.nomad.csi`                                               |
 | Dynamic host volume  | `.nomad.dyn`                                               |
-| Variable file        | `.nomad.var`, `.nomad.vars`, `.vars.hcl`                   |
+| Nomad Variables      | `.nomad.var`                                               |
+| Job variable file    | `.nomad.vars`, `.vars.hcl`                                 |
 
 A file that matches no supported kind is reported as unsupported. It does not receive
 job diagnostics.
+
+The two variable formats are different documents. `.nomad.var` is a Nomad Variables
+specification for `nomad var put -f`, with a `path` and an `items` block. `.nomad.vars`
+and `.vars.hcl` are flat job variable files for `nomad job run -var-file`.
 
 ### Workspace support
 
