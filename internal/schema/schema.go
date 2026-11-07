@@ -17,6 +17,7 @@ var NomadAgent = agent.RootSchema
 var NomadCSIVolume = csi.RootSchema
 var NomadDynamicHostVolume = dynamic.RootSchema
 var NomadJob = job.RootSchema
+var NomadJobVars = job.VarsSchema
 var NomadNamespace = namespace.RootSchema
 var NomadNodePool = nodePool.RootSchema
 var NomadResourceQuota = resourceQuota.RootSchema

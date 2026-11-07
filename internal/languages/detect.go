@@ -20,7 +20,7 @@ var suffixLanguages = []struct {
 	{".nomad.json", NomadJob},
 	{".nomad.hcl", NomadJob},
 	{".nomad.var", NomadVariable},
-	{".nomad.vars", NomadVariable},
+	{".nomad.vars", NomadJobVars},
 	{".nomad.acl", NomadACL},
 	{".nomad.agent", NomadAgent},
 	{".nomad.csi", NomadCSIVolume},
@@ -28,7 +28,7 @@ var suffixLanguages = []struct {
 	{".nomad.ns", NomadNapespace},
 	{".nomad.np", NomadNodePool},
 	{".nomad.rq", NomadResourceQuota},
-	{".vars.hcl", NomadVariable},
+	{".vars.hcl", NomadJobVars},
 	{".nomad", NomadJob},
 	{".json", NomadJob},
 }
@@ -143,7 +143,20 @@ func DetectFromContent(content []byte) (LanguageID, bool) {
 		return NomadAgent, true
 	}
 
+	// A .hcl file with only flat assignments is a job variable file passed to
+	// -var-file. Job specs always have a job, variable, locals, or variables
+	// block, so they cannot reach this branch.
+	if isJobVarsBody(body) {
+		return NomadJobVars, true
+	}
+
 	return "", false
+}
+
+// isJobVarsBody reports whether the body looks like a flat job variable file:
+// it has at least one attribute and no blocks.
+func isJobVarsBody(body *hclsyntax.Body) bool {
+	return len(body.Attributes) > 0 && len(body.Blocks) == 0
 }
 
 // parseBody parses an HCL document and returns its top-level body. It returns

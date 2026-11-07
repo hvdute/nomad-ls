@@ -11,6 +11,7 @@ var schemaMap = map[LanguageID]*hclSchema.BodySchema{
 	NomadCSIVolume:         schema.NomadCSIVolume,
 	NomadDynamicHostVolume: schema.NomadDynamicHostVolume,
 	NomadJob:               schema.NomadJob,
+	NomadJobVars:           schema.NomadJobVars,
 	NomadNapespace:         schema.NomadNamespace,
 	NomadNodePool:          schema.NomadNodePool,
 	NomadResourceQuota:     schema.NomadResourceQuota,

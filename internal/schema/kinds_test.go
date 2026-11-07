@@ -65,6 +65,8 @@ func suffixForKind(languageID languages.LanguageID) string {
 		return ".nomad.rq"
 	case languages.NomadVariable:
 		return ".nomad.var"
+	case languages.NomadJobVars:
+		return ".vars.hcl"
 	default:
 		return ".nomad"
 	}

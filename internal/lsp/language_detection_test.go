@@ -88,7 +88,7 @@ mount_options {}
 
 func TestDidOpenVariableFileIsNotAJob(t *testing.T) {
 	service := newTestService()
-	documentURI, diags := openDetectedDocument(t, service, "example.vars.hcl", "hcl", `
+	documentURI, diags := openDetectedDocument(t, service, "example.nomad.var", "hcl", `
 path = "nomad/jobs/example"
 
 items {
@@ -98,6 +98,17 @@ items {
 
 	requireNoErrorDiagnostics(t, diags)
 	requireDocumentLanguage(t, service, documentURI, languages.NomadVariable)
+}
+
+func TestDidOpenJobVarsFileIsNotAJob(t *testing.T) {
+	service := newTestService()
+	documentURI, diags := openDetectedDocument(t, service, "example.vars.hcl", "hcl", `
+dc     = "dc1"
+region = "global"
+`)
+
+	requireNoErrorDiagnostics(t, diags)
+	requireDocumentLanguage(t, service, documentURI, languages.NomadJobVars)
 }
 
 func TestDidOpenLanguageIDWins(t *testing.T) {

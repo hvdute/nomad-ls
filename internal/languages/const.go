@@ -13,6 +13,7 @@ const (
 	NomadCSIVolume         LanguageID = "nomad-csi-volume"
 	NomadDynamicHostVolume LanguageID = "nomad-dynamic-host-volume"
 	NomadJob               LanguageID = "nomad-job"
+	NomadJobVars           LanguageID = "nomad-job-vars"
 	NomadNapespace         LanguageID = "nomad-namespace"
 	NomadNodePool          LanguageID = "nomad-node-pool"
 	NomadResourceQuota     LanguageID = "nomad-resource-quota"
@@ -49,6 +50,7 @@ var languageIDs = map[string]LanguageID{
 	"nomad-csi-volume":          NomadCSIVolume,
 	"nomad-dynamic-host-volume": NomadDynamicHostVolume,
 	"nomad-job":                 NomadJob,
+	"nomad-job-vars":            NomadJobVars,
 	"nomad-namespace":           NomadNapespace,
 	"nomad-node-pool":           NomadNodePool,
 	"nomad-resource-quota":      NomadResourceQuota,

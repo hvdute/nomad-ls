@@ -22,8 +22,8 @@ func TestDetectFromSuffix(t *testing.T) {
 		{"pool.nomad.np", NomadNodePool},
 		{"quota.nomad.rq", NomadResourceQuota},
 		{"vars.nomad.var", NomadVariable},
-		{"vars.nomad.vars", NomadVariable},
-		{"terraform.tfvars.vars.hcl", NomadVariable},
+		{"vars.nomad.vars", NomadJobVars},
+		{"terraform.tfvars.vars.hcl", NomadJobVars},
 		{"/tmp/dir/job.NOMAD", NomadJob},
 	}
 
@@ -120,9 +120,14 @@ func TestDetectFromContent(t *testing.T) {
 			want:    NomadDynamicHostVolume,
 		},
 		{
-			name:    "variable file",
+			name:    "variable API file",
 			content: "path = \"nomad/jobs/example\"\nitems {\n  key = \"value\"\n}",
 			want:    NomadVariable,
+		},
+		{
+			name:    "job variable file",
+			content: "dc     = \"dc1\"\nregion = \"global\"\ncount  = 3",
+			want:    NomadJobVars,
 		},
 		{
 			name:    "agent data_dir",
@@ -168,7 +173,6 @@ func TestDetectFromContentUnknown(t *testing.T) {
 	for _, content := range []string{
 		"",
 		"   \n\t",
-		`foo = "bar"`,
 		"plugin \"docker\" {}",
 	} {
 		if got, ok := DetectFromContent([]byte(content)); ok {
@@ -207,11 +211,11 @@ func TestDetectPrecedence(t *testing.T) {
 			want:       NomadAgent,
 		},
 		{
-			name:       "content is used for a variable file",
+			name:       "suffix marks a job variable file",
 			languageID: "hcl",
 			filename:   "example.vars.hcl",
-			content:    "path = \"nomad/jobs/example\"\nitems {\n  key = \"value\"\n}",
-			want:       NomadVariable,
+			content:    "dc = \"dc1\"",
+			want:       NomadJobVars,
 		},
 		{
 			name:       "empty language id falls back to the suffix",
