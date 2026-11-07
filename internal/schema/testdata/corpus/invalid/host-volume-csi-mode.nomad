@@ -3,7 +3,7 @@ job "example" {
     volume "data" {
       type        = "host"
       source      = "example"
-      access_mode = "single-node-writer"
+      access_mode = "multi-node-reader-only"
     }
 
     task "example" {

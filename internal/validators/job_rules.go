@@ -210,20 +210,69 @@ func validateVolumeBlock(block *hclsyntax.Block) hcl.Diagnostics {
 			))
 		}
 	case "host":
-		for _, name := range csiOnly {
-			attr, ok := block.Body.Attributes[name]
-			if !ok {
-				continue
-			}
-			diags = append(diags, newDiagnostic(
-				"Invalid \"volume\" block",
-				fmt.Sprintf("%q is only valid for CSI volumes, but this is a host volume.", name),
-				attr.SrcRange,
-			))
-		}
+		// Nomad accepts access_mode on host volumes: VolumeRequest.Validate
+		// switches on it for VolumeTypeHost and only rejects the CSI-only
+		// modes. attachment_mode is not checked for host volumes at all, so
+		// neither attribute is reported as misplaced here.
+		diags = append(diags, validateHostVolumeAccessMode(block)...)
 	}
 
 	return diags
+}
+
+// hostVolumeAccessModes are the access modes VolumeRequest.Validate accepts for
+// host volumes. Nomad defaults them from read_only, so an empty value is fine.
+var hostVolumeAccessModes = map[string]bool{
+	"":                          true,
+	"single-node-reader-only":   true,
+	"single-node-writer":        true,
+	"single-node-single-writer": true,
+	"single-node-multi-writer":  true,
+}
+
+func validateHostVolumeAccessMode(block *hclsyntax.Block) hcl.Diagnostics {
+	attr, ok := block.Body.Attributes["access_mode"]
+	if !ok {
+		return nil
+	}
+
+	mode, ok := literalString(block.Body, "access_mode")
+	if !ok {
+		return nil
+	}
+
+	if !hostVolumeAccessModes[mode] {
+		return append(hcl.Diagnostics{}, newDiagnostic(
+			"Invalid \"volume\" block",
+			fmt.Sprintf("%q is a CSI-only access mode; host volumes cannot be mounted with it.", mode),
+			attr.SrcRange,
+		))
+	}
+
+	if mode != "single-node-reader-only" {
+		return nil
+	}
+
+	// Nomad requires read_only for single-node-reader-only. Skip the check when
+	// read_only is an expression that cannot be resolved statically; an absent
+	// attribute means the default, false.
+	readOnlyAttr, hasReadOnly := block.Body.Attributes["read_only"]
+	if hasReadOnly {
+		if readOnly, literal := literalBool(block.Body, "read_only"); !literal || readOnly {
+			return nil
+		}
+	}
+
+	target := attr.SrcRange
+	if hasReadOnly {
+		target = readOnlyAttr.SrcRange
+	}
+
+	return append(hcl.Diagnostics{}, newDiagnostic(
+		"Invalid \"volume\" block",
+		"`access_mode = \"single-node-reader-only\"` requires `read_only = true` for host volumes.",
+		target,
+	))
 }
 
 func validateDisconnectBlock(block *hclsyntax.Block) hcl.Diagnostics {

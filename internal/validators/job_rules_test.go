@@ -266,7 +266,72 @@ job "example" {
 	requireNoRuleError(t, valid, summary)
 }
 
-func TestJobRules_HostVolumeRejectsCSIModes(t *testing.T) {
+// Nomad's VolumeRequest.Validate accepts access_mode for host volumes and only
+// rejects the CSI-only modes, so a host volume with a host access mode must stay
+// clean.
+func TestJobRules_HostVolumeAcceptsHostAccessModes(t *testing.T) {
+	const summary = `Invalid "volume" block`
+
+	for _, mode := range []string{
+		"single-node-writer",
+		"single-node-single-writer",
+		"single-node-multi-writer",
+	} {
+		src := `
+job "example" {
+  group "example" {
+    volume "data" {
+      type        = "host"
+      source      = "example"
+      access_mode = "` + mode + `"
+    }
+
+    task "example" {
+      driver = "exec"
+    }
+  }
+}`
+		requireNoRuleError(t, src, summary)
+	}
+
+	// single-node-reader-only is valid as long as the volume is read-only.
+	readOnly := `
+job "example" {
+  group "example" {
+    volume "data" {
+      type        = "host"
+      source      = "example"
+      read_only   = true
+      access_mode = "single-node-reader-only"
+    }
+
+    task "example" {
+      driver = "exec"
+    }
+  }
+}`
+	requireNoRuleError(t, readOnly, summary)
+
+	// attachment_mode is ignored by Nomad for host volumes.
+	withAttachmentMode := `
+job "example" {
+  group "example" {
+    volume "data" {
+      type            = "host"
+      source          = "example"
+      access_mode     = "single-node-writer"
+      attachment_mode = "file-system"
+    }
+
+    task "example" {
+      driver = "exec"
+    }
+  }
+}`
+	requireNoRuleError(t, withAttachmentMode, summary)
+}
+
+func TestJobRules_HostVolumeRejectsCSIAccessModes(t *testing.T) {
 	const summary = `Invalid "volume" block`
 
 	src := `
@@ -275,7 +340,7 @@ job "example" {
     volume "data" {
       type        = "host"
       source      = "example"
-      access_mode = "single-node-writer"
+      access_mode = "multi-node-reader-only"
     }
 
     task "example" {
@@ -283,7 +348,27 @@ job "example" {
     }
   }
 }`
-	requireRuleError(t, src, summary, `"access_mode" is only valid for CSI volumes`)
+	requireRuleError(t, src, summary, "is a CSI-only access mode")
+}
+
+func TestJobRules_HostVolumeReaderOnlyRequiresReadOnly(t *testing.T) {
+	const summary = `Invalid "volume" block`
+
+	src := `
+job "example" {
+  group "example" {
+    volume "data" {
+      type        = "host"
+      source      = "example"
+      access_mode = "single-node-reader-only"
+    }
+
+    task "example" {
+      driver = "exec"
+    }
+  }
+}`
+	requireRuleError(t, src, summary, "requires `read_only = true`")
 }
 
 func TestJobRules_DisconnectDurationsAreExclusive(t *testing.T) {

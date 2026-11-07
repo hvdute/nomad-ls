@@ -258,7 +258,7 @@
     "invalid/host-volume-csi-mode.nomad": [
       {
         "summary": "Invalid \"volume\" block",
-        "detail": "\"access_mode\" is only valid for CSI volumes, but this is a host volume.",
+        "detail": "\"multi-node-reader-only\" is a CSI-only access mode; host volumes cannot be mounted with it.",
         "severity": "error",
         "range": {
           "start": {
@@ -267,11 +267,11 @@
           },
           "end": {
             "line": 5,
-            "character": 40
+            "character": 44
           }
         },
         "task": "VAL-03",
-        "reason": "A host volume does not accept the CSI access_mode field."
+        "reason": "Host volumes only accept the host access modes; Nomad rejects the CSI-only modes (VolumeRequest.Validate)."
       }
     ],
     "invalid/invalid-enum.nomad": [
