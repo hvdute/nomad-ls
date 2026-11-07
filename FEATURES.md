@@ -54,7 +54,17 @@ The pin is [`internal/nomad/version.go`](internal/nomad/version.go); see the
 | `textDocument/rangeFormatting`, `onTypeFormatting` | Supported; on-type triggers on `}` and newline |
 | `textDocument/inlayHint` | Supported when the client advertises inlay hints and the setting is enabled |
 | `workspace/didChangeConfiguration`, `didChangeWorkspaceFolders`, `didChangeWatchedFiles` | Supported |
-| `workspace/symbol` | Not supported |
+
+Not supported: `workspace/symbol`, `textDocument/documentHighlight`,
+`textDocument/linkedEditingRange`, `textDocument/moniker`, `textDocument/declaration`,
+`textDocument/typeDefinition`, `textDocument/implementation`,
+`textDocument/semanticTokens/range`, `textDocument/semanticTokens/full/delta`,
+`codeAction/resolve`, `codeLens/resolve`, `documentLink/resolve`, `textDocument/willSave`,
+`textDocument/willSaveWaitUntil`, `workspace/diagnostic`,
+`workspace/didCreateFiles`, `workspace/didRenameFiles`, `workspace/didDeleteFiles`,
+`callHierarchy/*`, `typeHierarchy/*`, `textDocument/inlineValue`, and `notebookDocument/*`.
+The index refreshes from watched-file events instead of file-operation notifications, and
+positions are always UTF-16.
 
 Diagnostics are produced by the HCL parser, the schema, the reference check, and the
 validators listed above. They are published on open and on save, and 200 ms after the last

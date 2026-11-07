@@ -4,16 +4,52 @@ A simple language server for [nomad](https://developer.hashicorp.com/nomad).
 
 ### Features
 
-- Autocomplete for blocks, attributes, values, and references
-- Diagnostics from the parser, the schema, and static validators
-- Document formatting
-- Hover information and signature help
-- Driver support (docker, exec, raw_exec, qemu, java)
+- Schema-driven completion for blocks, attributes, values, references, and driver configs
+- Diagnostics from the parser, the schema, and static validators: attribute types, enum values,
+  cross-field rules, and deprecated fields
+- Hover, signature help, go-to-definition, find-references, rename, and quick fixes
+- Document symbols, folding ranges, semantic tokens, document links, and documentation code lenses
+- Document, range, and on-type formatting
+- Workspace indexing with variable-file support, file watchers, and live settings
 - Supported document kinds: job, agent, ACL, namespace, node pool, resource quota, CSI
   volume, dynamic host volume, Nomad Variables, and job variable files
 
-The full feature list, the supported LSP methods, and the limitations are in
-[`FEATURES.md`](FEATURES.md).
+The full feature list and the model limitations are in [`FEATURES.md`](FEATURES.md).
+
+### Language server capabilities
+
+Several capabilities are advertised only when the client declares support for them.
+
+| Area | Methods | Notes |
+| --- | --- | --- |
+| Lifecycle | `initialize`, `initialized`, `shutdown`, `exit` | Reports the pinned Nomad spec in the log. |
+| Synchronization | `textDocument/didOpen`, `didChange`, `didSave`, `didClose` | Incremental sync. |
+| Diagnostics | `textDocument/publishDiagnostics`, `textDocument/diagnostic` | Push by default; pull when the client supports it and `diagnostics.mode` allows. |
+| Completion | `textDocument/completion`, `completionItem/resolve` | Trigger characters: `=` `.` `"` `{` `(` `,`. |
+| Hover and signatures | `textDocument/hover`, `textDocument/signatureHelp` | |
+| Navigation | `textDocument/definition`, `textDocument/references`, `textDocument/documentSymbol`, `textDocument/foldingRange`, `textDocument/selectionRange` | Definition and references resolve `var.*` and `local.*`; document symbols are hierarchical when the client asks. |
+| Edits | `textDocument/prepareRename`, `textDocument/rename`, `textDocument/codeAction` | Quick fixes: remove an unexpected field, add a required attribute, replace a deprecated field, declare a `var`/`local`, "did you mean" for unknown attributes, format document. |
+| Presentation | `textDocument/semanticTokens/full`, `textDocument/documentLink`, `textDocument/codeLens`, `workspace/executeCommand`, `textDocument/inlayHint` | Code lenses open the block documentation; inlay hints show missing required attributes. |
+| Formatting | `textDocument/formatting`, `textDocument/rangeFormatting`, `textDocument/onTypeFormatting` | HCL only. On-type formatting triggers on `}` and newline. |
+| Workspace | workspace folders, `workspace/configuration`, `workspace/didChangeConfiguration`, `workspace/didChangeWorkspaceFolders`, `workspace/didChangeWatchedFiles` | Registers file watchers through `client/registerCapability`. |
+
+### Not supported
+
+- `workspace/symbol` — workspace-wide symbol search
+- `textDocument/documentHighlight`, `textDocument/linkedEditingRange`, `textDocument/moniker`
+- `textDocument/declaration`, `textDocument/typeDefinition`, `textDocument/implementation`
+- `textDocument/semanticTokens/range` and `textDocument/semanticTokens/full/delta`
+- `codeAction/resolve`, `codeLens/resolve`, `documentLink/resolve`
+- `textDocument/willSave`, `textDocument/willSaveWaitUntil`
+- `workspace/diagnostic` (workspace-wide pull)
+- `workspace/didCreateFiles`, `workspace/didRenameFiles`, `workspace/didDeleteFiles`; the index
+  refreshes from watched-file events instead
+- `callHierarchy/*`, `typeHierarchy/*`, `textDocument/inlineValue`
+- `notebookDocument/*`
+
+Positions are always UTF-16, the LSP default. A client that advertises only `utf-8` or `utf-32`
+is still answered in UTF-16 and the mismatch is logged. JSON job specifications are not
+supported: a JSON file is reported as an unsupported file kind.
 
 ### Compatibility
 
