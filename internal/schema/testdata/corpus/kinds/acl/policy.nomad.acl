@@ -1,0 +1,41 @@
+namespace "default" {
+  capabilities = ["read-job", "list-jobs"]
+
+  variables {
+    path "nomad/jobs/example/*" {
+      capabilities = ["read", "list"]
+    }
+  }
+}
+
+namespace "platform" {
+  policy = "write"
+}
+
+node {
+  policy = "read"
+}
+
+node_pool "batch" {
+  policy = "write"
+}
+
+host_volume "data" {
+  capabilities = ["mount-readonly"]
+}
+
+operator {
+  capabilities = ["snapshot-save"]
+}
+
+sentinel {
+  policy = "read"
+}
+
+quota {
+  policy = "read"
+}
+
+plugin {
+  policy = "list"
+}

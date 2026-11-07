@@ -1,0 +1,49 @@
+name        = "production"
+description = "Production quota"
+
+limit {
+  region = "global"
+
+  region_limit {
+    cpu        = 2000
+    cores      = 8
+    memory     = 4096
+    memory_max = 8192
+    secrets    = 128
+
+    numa {
+      affinity = "require"
+      devices  = ["nvidia/gpu"]
+    }
+
+    device "nvidia/gpu" {
+      count = 2
+    }
+
+    storage {
+      variables    = "10 GiB"
+      host_volumes = "100 GiB"
+    }
+
+    node_pool "batch" {
+      cpu        = 1000
+      cores      = 4
+      memory     = 2048
+      memory_max = 4096
+      secrets    = 64
+
+      numa {
+        affinity = "prefer"
+      }
+
+      device "nvidia/gpu" {
+        count = 1
+      }
+
+      storage {
+        variables    = "1 GiB"
+        host_volumes = "10 GiB"
+      }
+    }
+  }
+}

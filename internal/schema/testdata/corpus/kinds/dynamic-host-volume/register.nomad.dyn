@@ -1,0 +1,14 @@
+type      = "host"
+name      = "data"
+node_id   = "f4e0b3c1-0000-0000-0000-000000000000"
+host_path = "/var/lib/nomad/volumes/data"
+capacity  = "50GiB"
+
+capability {
+  access_mode     = "single-node-writer"
+  attachment_mode = "file-system"
+}
+
+parameters {
+  uid = "1000"
+}

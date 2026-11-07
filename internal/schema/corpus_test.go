@@ -20,6 +20,7 @@ import (
 const (
 	corpusDir          = "testdata/corpus"
 	corpusInvalidDir   = "invalid"
+	kindCorpusDir      = "kinds"
 	minCorpusFiles     = 30
 	minInvalidCorpus   = 20
 	minNoFalsePositive = 4
@@ -189,6 +190,11 @@ func corpusFiles(t *testing.T, root string, invalid bool) []string {
 		}
 		if info.IsDir() {
 			return nil
+		}
+		if rel, err := filepath.Rel(corpusDir, path); err == nil {
+			if rel == kindCorpusDir || strings.HasPrefix(rel, kindCorpusDir+string(filepath.Separator)) {
+				return nil
+			}
 		}
 		if !strings.HasSuffix(path, ".nomad") && !strings.HasSuffix(path, ".nomad.hcl") && !strings.HasSuffix(path, ".hcl") {
 			return nil

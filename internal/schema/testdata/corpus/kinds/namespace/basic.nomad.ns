@@ -1,0 +1,30 @@
+name        = "apps"
+description = "Application workloads"
+quota       = "production"
+
+meta {
+  owner   = "platform"
+  contact = "platform@example.com"
+}
+
+capabilities {
+  enabled_task_drivers   = ["docker", "exec"]
+  disabled_task_drivers  = ["raw_exec"]
+  enabled_network_modes  = ["bridge"]
+  disabled_network_modes = ["host"]
+}
+
+node_pool_config {
+  default = "default"
+  allowed = ["default", "batch-*"]
+}
+
+vault {
+  default = "default"
+  allowed = ["default", "apps-*"]
+}
+
+consul {
+  default = "default"
+  denied  = ["legacy-*"]
+}

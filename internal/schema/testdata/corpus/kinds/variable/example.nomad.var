@@ -1,0 +1,7 @@
+path      = "nomad/jobs/example"
+namespace = "default"
+
+items {
+  api_key = "secret"
+  region  = "global"
+}

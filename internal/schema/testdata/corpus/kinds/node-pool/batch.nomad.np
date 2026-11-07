@@ -1,0 +1,42 @@
+node_pool "batch" {
+  description       = "Batch workloads"
+  node_identity_ttl = "1h"
+
+  meta {
+    owner = "platform"
+  }
+
+  scheduler_config {
+    scheduler_algorithm             = "binpack"
+    memory_oversubscription_enabled = true
+  }
+
+  batch_queue {
+    constraint_timeout = "10m"
+
+    fifo {}
+
+    dynamic_priority {
+      calc_interval = "15s"
+
+      tenant_fairshare {
+        tenant_type            = "namespace"
+        cpu_weight             = 2
+        memory_weight          = 1
+        exclude_alloc_statuses = ["complete", "failed"]
+      }
+
+      age {
+        weight = 3
+        max    = "72h"
+      }
+
+      job_size {
+        cpu_weight    = 5
+        cpu_max       = 16000
+        memory_weight = 1
+        memory_max    = 65536
+      }
+    }
+  }
+}

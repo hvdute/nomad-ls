@@ -1,0 +1,40 @@
+data_dir  = "/opt/nomad/data"
+bind_addr = "0.0.0.0"
+log_level = "INFO"
+
+http_disable_http2                  = false
+http_disable_websocket_origin_check = false
+
+client {
+  enabled                          = true
+  servers                          = ["127.0.0.1:4647"]
+  network_speed                    = 1000
+  reservable_cores                 = "1-3"
+  client_min_port                  = 14000
+  client_max_port                  = 14512
+  bind_wildcard_default_host_network = true
+  nomad_service_discovery          = true
+  default_ineligible               = false
+
+  server_join {
+    retry_join     = ["10.0.0.1:4647", "10.0.0.2:4647"]
+    retry_max      = 10
+    retry_interval = "15s"
+  }
+}
+
+server {
+  enabled          = true
+  bootstrap_expect = 3
+
+  plan_apply_pipeline     = 1
+  deploy_query_rate_limit = 50
+
+  server_join {
+    start_join = ["10.0.0.1:4647", "10.0.0.2:4647", "10.0.0.3:4647"]
+  }
+}
+
+telemetry {
+  disable_rpc_rate_metrics_labels = true
+}
