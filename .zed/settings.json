@@ -9,6 +9,6 @@
     "Nomad Namespace": ["**/*.nomad.ns"],
     "Nomad Node Pool": ["**/*.nomad.np"],
     "Nomad Resource Quota": ["**/*.nomad.rq"],
-    "Nomad Variable": ["**/*.nomad.var", "**/*.nomad.vars", "**/*.vars.hcl"],
+    "Nomad Variable": ["**/*.nomad.var"],
   },
 }
