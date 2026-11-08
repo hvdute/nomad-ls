@@ -7,12 +7,10 @@ minor versions mark milestones and may add features; patch versions fix defects.
 
 | Version | Ships after | Theme | Release notes |
 | --- | --- | --- | --- |
-| `v0.1.0` | M2 (job-spec parity and validation) | Nomad 2.1 job-spec parity: no false positives, real diagnostics | [`releases/v0.1.0.md`](releases/v0.1.0.md) |
-| `v0.3.0` | M3 (editor surface) | Document symbols, folding, semantic tokens, links, references, rename, code actions, pull diagnostics | written at cut time |
-| `v0.4.0` | M4 (workspace and JSON) | Extension-aware file kinds, workspace index, variable files, settings, JSON jobspec | written at cut time |
-| `v0.5.0` / `v1.0.0` | M5 (other kinds) and M6 | Agent, node pool, quota, volumes, namespace parity; documentation complete | written at cut time |
+| `v0.5.0` | M0-M5, shipped together | Job-spec parity and validation, the editor surface, workspace support and settings, and the other document kinds. JSON jobspec is deferred. | [`releases/v0.5.0.md`](releases/v0.5.0.md) |
+| `v1.0.0` | After M6 | Documentation complete and the API stable | written at cut time |
 
-A release may be cut early (for example a `v0.1.1` patch for a schema regression) without
+A release may be cut early (for example a `v0.5.1` patch for a schema regression) without
 moving to the next milestone. Skip a milestone only when its theme is dropped; record the
 decision in `CHANGELOG.md`.
 
@@ -61,7 +59,7 @@ Run the checklist in order. Do not tag a release while a step is incomplete.
    draft GitHub release. Tags are cut from `main` only, never from a feature branch.
 8. **Verify the draft release.** For every platform archive:
    - the archive contains the `nomad-ls` binary (or `nomad-ls.exe`) at its root,
-   - the archive contains `README.md`, `LICENSE`, `NOTICE`, `CHANGELOG.md`, `FEATURES.md`,
+   - the archive contains `README.md`, `NOTICE`, `CHANGELOG.md`, `FEATURES.md`,
      and the `docs/` directory,
    - the binary starts and answers an LSP `initialize` request.
 

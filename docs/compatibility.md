@@ -25,7 +25,7 @@ checkout must produce a byte-identical file.
 
 | nomad-ls version | Nomad spec version | Nomad release date | Status |
 | --- | --- | --- | --- |
-| unreleased (`v0.1.0`) | 2.1.1 | 2026-10-29 | Current pin. Job-spec parity, static validation, the editor surface, workspace indexing, and every listed document kind. |
+| `v0.5.0` | 2.1.1 | 2026-10-29 | Current pin. Job-spec parity, static validation, the editor surface, workspace indexing, and every listed document kind. |
 | `v0.0.8` | not pinned | — | Schema hand-maintained and unverified; no conformance or corpus test. |
 
 The matrix is part of the release checklist (see [`releasing.md`](releasing.md)). A new Nomad

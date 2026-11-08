@@ -9,7 +9,7 @@ The pin is [`internal/nomad/version.go`](internal/nomad/version.go); see the
 
 | nomad-ls version | Nomad spec version | Nomad release date |
 | --- | --- | --- |
-| unreleased (`v0.1.0`) | 2.1.1 | 2026-10-29 |
+| `v0.5.0` | 2.1.1 | 2026-10-29 |
 | `v0.0.8` | not pinned | — |
 
 ## Schema and validation

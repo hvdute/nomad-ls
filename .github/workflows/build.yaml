@@ -48,7 +48,7 @@ jobs:
         shell: bash
         run: |
           dest="./temp/${{ matrix.os }}_${{ matrix.arch }}"
-          cp README.md LICENSE NOTICE CHANGELOG.md FEATURES.md "$dest"/
+          cp README.md NOTICE CHANGELOG.md FEATURES.md "$dest"/
           mkdir -p "$dest/docs"
           cp -R docs/. "$dest/docs/"
 

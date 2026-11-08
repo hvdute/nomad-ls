@@ -59,7 +59,7 @@ against that release with a generated spec manifest.
 
 | nomad-ls version | Nomad spec version | Nomad release date | Notes |
 | ---------------- | ------------------ | ------------------ | ----- |
-| unreleased       | 2.1.1              | 2026-10-29         | Current pin. |
+| v0.5.0           | 2.1.1              | 2026-10-29         | Current pin. |
 | v0.0.8           | not pinned         |                    | Released before the specification was pinned. |
 
 The [compatibility matrix](docs/compatibility.md) records the known gaps per document kind and
@@ -287,7 +287,11 @@ See [`CHANGELOG.md`](CHANGELOG.md).
 
 ### License
 
-`nomad-ls` is licensed under the Apache License, Version 2.0. See [`LICENSE`](LICENSE).
+This repository grants no license. It carries no `LICENSE` file and no license terms, matching
+the original project it derives from. All rights are reserved by the copyright holder: the code
+may be viewed and forked on the hosting platform, but it may not be used, copied, modified, or
+redistributed without permission.
 
-The job fixtures under `internal/schema/testdata/corpus/upstream/` are third-party material
-and keep their own license (MPL-2.0). See [`NOTICE`](NOTICE) for the attribution.
+The job fixtures under `internal/schema/testdata/corpus/upstream/` are third-party material,
+licensed under MPL-2.0 by their authors. That license is unaffected by the absence of a license
+on this repository. See [`NOTICE`](NOTICE) for the attribution.

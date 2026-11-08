@@ -130,8 +130,8 @@ manifest, the conformance allowlist, and the documentation tables all derive fro
 
 Only add files whose license permits redistribution in this repository. Vendored job
 fixtures keep their SPDX header, and each one is listed in `NOTICE` under its upstream path
-and commit. The project license is Apache-2.0 (see `LICENSE`); the vendored fixtures remain
-under their own license.
+and commit. This repository grants no license of its own; the vendored fixtures remain under
+their upstream license (MPL-2.0), which `NOTICE` records.
 
 ## Releases
 

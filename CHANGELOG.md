@@ -10,7 +10,7 @@ specification version it applies to. The current pin is Nomad 2.1.1 (2026-10-29)
 [`internal/nomad/version.go`](internal/nomad/version.go) and listed in the
 [compatibility matrix](docs/compatibility.md).
 
-## [Unreleased]
+## [0.5.0] - 2026-11-07
 
 Nomad spec version: **2.1.1** (release date 2026-10-29, tag `v2.1.1`).
 
